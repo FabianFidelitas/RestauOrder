@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{menu/fragmentos :: head}"></head>
+<body class="pagina-cliente">
+    <svg th:replace="~{menu/fragmentos :: iconos}"></svg>
+    <button type="button" class="pc-fondo-lateral" id="fondoMenu" aria-label="Cerrar navegación" hidden></button>
+    <div class="pc-aplicacion">
+        <aside th:replace="~{menu/fragmentos :: lateral}"></aside>
+        <main class="pc-principal">
+            <header th:replace="~{menu/fragmentos :: cabecera}"></header>
+            <div class="pc-contenido">
+                <section th:replace="~{menu/fragmentos :: catalogo}"></section>
+                <aside th:replace="~{menu/fragmentos :: pedido}"></aside>
+            </div>
+        </main>
+    </div>
+    <section th:replace="~{menu/fragmentos :: modales}"></section>
+    <th:block th:replace="~{menu/fragmentos :: scripts}"></th:block>
+</body>
+</html>

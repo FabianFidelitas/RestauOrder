@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{cocina/fragmentos :: head}"></head>
+<body class="ck-pagina ck-pagina-interna">
+<svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
+<div class="ck-app">
+    <aside th:replace="~{cocina/fragmentos :: lateral}"></aside>
+    <main class="ck-main" id="contenidoCocina">
+        <header class="ck-inter-header">
+            <div class="ck-ruta"><span>RestauOrder</span><span>/</span><strong>Operación de cocina</strong></div>
+            <div class="ck-inter-actions">
+                <label class="ck-select-wrap"><span class="visually-hidden">Sucursal</span>
+                    <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}">
+                        <option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${sucursal != null and sucursal.id == s.id}" th:text="${s.nombre}"></option>
+                    </select><svg class="ck-ico"><use href="#ck-chevron"/></svg>
+                </label>
+                <a class="ck-btn ck-btn-oscuro" th:href="@{/}" title="Volver a la página principal">Salir</a>
+            </div>
+        </header>
+        <section class="ck-inicio-bienvenida">
+            <div><div class="ck-titulo-fila"><h1 th:text="|${saludo}, equipo de cocina|">Buenos días, equipo de cocina</h1><span class="ck-rol-etiqueta">COCINA</span></div>
+                <p>Gestiona las comandas y la producción en tiempo real.</p></div>
+            <span class="ck-operacion-badge"><span></span> Operación de cocina</span>
+        </section>
+        <div th:if="${sucursal == null}" class="ck-alerta ck-error">No hay sucursales activas. Activa una sucursal para ver las operaciones.</div>
+        <section class="ck-resumen-grid" aria-label="Resumen de cocina">
+            <article class="ck-inicio-card ck-inicio-principal">
+                <div class="ck-resumen-superior"><div><small class="ck-sobretitulo">SERVICIO DE COCINA</small><h2>Comandas activas</h2>
+                    <p th:if="${resumen.proximoPedidoId != null}" th:text="|Siguiente pedido por preparar: #${resumen.proximoPedidoId}|">Siguiente pedido</p>
+                    <p th:unless="${resumen.proximoPedidoId != null}">No hay comandas pendientes de preparación.</p>
+                </div><a class="ck-link-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Abrir comandas <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
+                <div class="ck-cifra"><small>Pedidos activos</small><strong th:text="${resumen.activos}">0</strong>
+                    <p th:text="|${resumen.pendientes} nuevos · ${resumen.preparacion} en preparación · ${resumen.listos} listos|">Sin pedidos</p></div>
+                <div class="ck-stock-aviso" th:classappend="${resumen.alertasStock == 0 ? ' sin-alertas' : ''}">
+                    <svg class="ck-ico"><use href="#ck-alert"/></svg>
+                    <span th:text="${resumen.alertasStock == 0 ? 'Sin alertas de existencias en esta sucursal' : resumen.alertasStock + ' producto(s) con existencias bajas o agotadas'}">Estado de stock</span>
+                </div>
+            </article>
+            <article class="ck-inicio-card ck-inicio-equipo">
+                <div class="ck-resumen-superior"><div><h2>Sucursal actual</h2><p th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal seleccionada'}">Sucursal</p></div><span class="ck-equipo-icono"><svg class="ck-ico"><use href="#ck-chef"/></svg></span></div>
+                <dl class="ck-equipo-datos">
+                    <div><dt>Empleados activos</dt><dd th:text="${resumen.empleadosActivos}">0</dd></div>
+                    <div><dt>Pedidos registrados hoy</dt><dd th:text="${resumen.registradosHoy}">0</dd></div>
+                    <div><dt>Entregados entre los de hoy</dt><dd th:text="${resumen.entregadosDeHoy}">0</dd></div>
+                    <div><dt>Requieren atención</dt><dd th:text="${resumen.demorados}">0</dd></div>
+                </dl>
+                <a class="ck-accion-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Ver tablero de cocina <svg class="ck-ico"><use href="#ck-arrow"/></svg></a>
+            </article>
+        </section>
+        <section class="ck-actividad-panel">
+            <div class="ck-section-head"><div><h2>Actividad reciente</h2><p>Últimos pedidos registrados hoy en esta sucursal</p></div><a th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Ver tablero <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
+            <div class="ck-actividad-grid" th:if="${!#lists.isEmpty(resumen.actividades)}">
+                <div class="ck-actividad" th:each="a : ${resumen.actividades}"><span class="ck-actividad-icon"><svg class="ck-ico"><use href="#ck-check"/></svg></span>
+                    <div><strong th:text="|Pedido #${a.pedidoId} · ${a.estado}|">Pedido</strong><span th:text="${a.tipo}">Tipo</span><small th:text="|Registrado a las ${a.hora}|">Hora</small></div>
+                </div>
+            </div>
+            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(resumen.actividades)}">Hoy todavía no se han registrado pedidos en esta sucursal.</p>
+        </section>
+        <section class="ck-stock-panel" th:if="${resumen.alertasStock > 0}">
+            <div class="ck-section-head"><div><h2>Existencias por revisar</h2><p>Productos que alcanzaron o bajaron del stock mínimo.</p></div><span class="ck-conteo-alerta" th:text="|${resumen.alertasStock} alertas|">0 alertas</span></div>
+            <div class="ck-stock-lista"><div th:each="a : ${resumen.alertas}" class="ck-stock-linea"><strong th:text="${a.producto}">Producto</strong><span th:text="|${a.existencias} disponibles · mínimo ${a.minimo}|">Stock</span></div></div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/modulos/cocina-interno.js}" defer></script>
+</body>
+</html>

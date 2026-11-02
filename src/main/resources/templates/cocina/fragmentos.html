@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RestauOrder | Cocina</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/cocina.css}">
+</head>
+<body>
+<svg th:fragment="iconos" class="ck-definiciones" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+        <symbol id="ck-chef" viewBox="0 0 24 24"><path d="M7 15V9a4 4 0 0 1-1-7 5 5 0 0 1 6 1 5 5 0 0 1 6-1 4 4 0 0 1-1 7v6M7 18h10v3H7z"/></symbol>
+        <symbol id="ck-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+        <symbol id="ck-utensils" viewBox="0 0 24 24"><path d="M5 2v8m-3-8v5a3 3 0 0 0 6 0V2M5 10v12M17 22V2c-4 3-5 8-5 13h5"/></symbol>
+        <symbol id="ck-flame" viewBox="0 0 24 24"><path d="M12 2c1 6 7 7 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3-7 0 4 2 5 3 5 2-3 2-7 1-11Z"/></symbol>
+        <symbol id="ck-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="ck-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+        <symbol id="ck-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3ZM12 9v5m0 3h.01"/></symbol>
+        <symbol id="ck-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></symbol>
+        <symbol id="ck-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="ck-note" viewBox="0 0 24 24"><path d="M4 3h16v15H9l-5 4V3Z"/><path d="M8 8h8m-8 4h7"/></symbol>
+        <symbol id="ck-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+        <symbol id="ck-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3h.01"/></symbol>
+        <symbol id="ck-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+        <symbol id="ck-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7ZM8 7V5a4 4 0 0 1 8 0v2"/></symbol>
+        <symbol id="ck-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    </defs>
+</svg>
+
+<aside th:fragment="lateral" class="ck-sidebar">
+    <a class="ck-logo" th:href="@{/cocina/inicio(sucursalId=${sucursal != null ? sucursal.id : null})}" aria-label="RestauOrder - Inicio de cocina">R!</a>
+    <nav class="ck-nav" aria-label="Secciones internas de Cocina">
+        <a th:href="@{/cocina/inicio(sucursalId=${sucursal != null ? sucursal.id : null})}"
+           class="ck-nav-item" th:classappend="${seccionCocina == 'inicio' ? ' activo' : ''}"
+           th:attr="aria-current=${seccionCocina == 'inicio' ? 'page' : null}"><svg class="ck-ico"><use href="#ck-grid"/></svg><span>Inicio</span></a>
+        <a th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}"
+           class="ck-nav-item" th:classappend="${seccionCocina == 'tablero' ? ' activo' : ''}"
+           th:attr="aria-current=${seccionCocina == 'tablero' ? 'page' : null}"><svg class="ck-ico"><use href="#ck-chef"/></svg><span>Cocina</span></a>
+        <a th:href="@{/cocina/recetas(sucursalId=${sucursal != null ? sucursal.id : null})}"
+           class="ck-nav-item" th:classappend="${seccionCocina == 'recetas' ? ' activo' : ''}"
+           th:attr="aria-current=${seccionCocina == 'recetas' ? 'page' : null}"><svg class="ck-ico"><use href="#ck-utensils"/></svg><span>Menú</span></a>
+    </nav>
+    <div class="ck-nav-abajo"><button type="button" class="ck-ayuda" id="ayudaCocina" title="Ayuda de cocina" aria-label="Ayuda"><svg class="ck-ico"><use href="#ck-help"/></svg></button><span class="ck-avatar">CK</span></div>
+</aside>
+
+<header th:fragment="cabecera" class="ck-header">
+    <div class="ck-header-titulo">
+        <div class="ck-titulo-fila"><h1>Cocina</h1><span class="ck-en-vivo"><i></i> EN VIVO</span></div>
+        <p><span id="fechaCocina">Tablero de pedidos</span> <span class="ck-separador">·</span> <span th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal'}">Sucursal</span> <span class="ck-separador">·</span> <span id="horaCocina" th:text="${tablero.actualizado}">--:--</span></p>
+    </div>
+    <div class="ck-acciones">
+        <label class="ck-select-wrap"><span class="visually-hidden">Seleccionar sucursal</span><select id="sucursalCocina" class="ck-selector" aria-label="Sucursal" th:disabled="${#lists.isEmpty(sucursales)}"><option th:each="s : ${sucursales}" th:value="${s.id}" th:text="${s.nombre}" th:selected="${sucursal != null and sucursal.id == s.id}"></option></select><svg class="ck-ico"><use href="#ck-chevron"/></svg></label>
+        <button type="button" id="vistaCompacta" class="ck-btn ck-btn-blanco" aria-pressed="false"><svg class="ck-ico"><use href="#ck-grid"/></svg><span>Vista compacta</span></button>
+        <button type="button" id="actualizacionAutomatica" class="ck-btn ck-btn-oscuro" aria-pressed="true" title="Detener o reanudar la actualización automática">Pausar actualización</button>
+        <a class="ck-btn ck-btn-oscuro" th:href="@{/}" title="Volver al inicio (no cierra una sesión)">Salir</a>
+    </div>
+</header>
+
+<div th:fragment="estadisticas" class="ck-stats" aria-label="Estadísticas de la cocina">
+    <div class="ck-stat"><span class="ck-stat-icon rojo"><svg class="ck-ico"><use href="#ck-flame"/></svg></span><div><strong th:text="${tablero.activos}">0</strong><small>Pedidos activos</small></div><span class="ck-stat-pie">En esta sucursal</span></div>
+    <div class="ck-stat"><span class="ck-stat-icon amarillo"><svg class="ck-ico"><use href="#ck-clock"/></svg></span><div><strong th:text="${#lists.size(tablero.pendientes)}">0</strong><small>Por confirmar</small></div><span class="ck-stat-pie">Pendientes</span></div>
+    <div class="ck-stat"><span class="ck-stat-icon verde"><svg class="ck-ico"><use href="#ck-check"/></svg></span><div><strong th:text="${#lists.size(tablero.preparacion)}">0</strong><small>En preparación</small></div><span class="ck-stat-pie">Cocinándose</span></div>
+    <div class="ck-stat"><span class="ck-stat-icon coral"><svg class="ck-ico"><use href="#ck-alert"/></svg></span><div><strong th:text="${tablero.demorados}">0</strong><small>Requieren atención</small></div><span class="ck-stat-pie">Por tiempo de espera</span></div>
+</div>
+
+<div th:fragment="filtros" class="ck-barra-filtros">
+    <div class="ck-tabs" role="group" aria-label="Filtrar por tipo de pedido">
+        <button type="button" class="ck-tab activo" data-filtro="TODOS" aria-pressed="true">Todos <span id="cantidadTodos" th:text="${tablero.activos}">0</span></button>
+        <button type="button" class="ck-tab" data-filtro="SALON" aria-pressed="false">Local <span id="cantidadSalon">0</span></button>
+        <button type="button" class="ck-tab" data-filtro="LLEVAR" aria-pressed="false">Para llevar <span id="cantidadLlevar">0</span></button>
+        <button type="button" class="ck-tab" data-filtro="DOMICILIO" aria-pressed="false">Delivery <span id="cantidadDomicilio">0</span></button>
+    </div>
+    <div class="ck-barra-info"><span class="ck-actualizacion"><span class="ck-punto"></span><span id="estadoActualizacion">Actualización automática activa</span></span><button id="recargarCocina" type="button" class="ck-btn ck-btn-blanco"><svg class="ck-ico"><use href="#ck-refresh"/></svg> Ahora</button></div>
+</div>
+
+<div th:fragment="tableroPedidos" class="ck-tablero" id="tableroCocina">
+    <section class="ck-columna ck-columna-nuevos" aria-labelledby="tituloNuevos">
+        <div class="ck-columna-header"><div class="ck-columna-titulo"><span class="ck-columna-icon"><svg class="ck-ico"><use href="#ck-flame"/></svg></span><div><h2 id="tituloNuevos">Nuevos <span class="ck-col-count" data-contador-col="PENDIENTE" th:text="${#lists.size(tablero.pendientes)}">0</span></h2><small>Por confirmar</small></div></div><svg class="ck-ico ck-puntos"><use href="#ck-more"/></svg></div>
+        <div class="ck-lista">
+            <th:block th:each="p : ${tablero.pendientes}"><article th:replace="~{cocina/fragmentos :: tarjeta(p=${p}, estado='PENDIENTE', boton='Empezar preparación', siguiente='EN_PREPARACION')}"></article></th:block>
+            <p class="ck-vacio">No hay pedidos nuevos.</p>
+        </div>
+    </section>
+    <section class="ck-columna ck-columna-preparacion" aria-labelledby="tituloPreparacion">
+        <div class="ck-columna-header"><div class="ck-columna-titulo"><span class="ck-columna-icon"><svg class="ck-ico"><use href="#ck-flame"/></svg></span><div><h2 id="tituloPreparacion">En preparación <span class="ck-col-count" data-contador-col="EN_PREPARACION" th:text="${#lists.size(tablero.preparacion)}">0</span></h2><small>Cocinando ahora</small></div></div><svg class="ck-ico ck-puntos"><use href="#ck-more"/></svg></div>
+        <div class="ck-lista">
+            <th:block th:each="p : ${tablero.preparacion}"><article th:replace="~{cocina/fragmentos :: tarjeta(p=${p}, estado='EN_PREPARACION', boton='Marcar como listo', siguiente='LISTO')}"></article></th:block>
+            <p class="ck-vacio">No hay pedidos en preparación.</p>
+        </div>
+    </section>
+    <section class="ck-columna ck-columna-listos" aria-labelledby="tituloListos">
+        <div class="ck-columna-header"><div class="ck-columna-titulo"><span class="ck-columna-icon"><svg class="ck-ico"><use href="#ck-check"/></svg></span><div><h2 id="tituloListos">Listos <span class="ck-col-count" data-contador-col="LISTO" th:text="${#lists.size(tablero.listos)}">0</span></h2><small>Esperando entrega</small></div></div><svg class="ck-ico ck-puntos"><use href="#ck-more"/></svg></div>
+        <div class="ck-lista">
+            <th:block th:each="p : ${tablero.listos}"><article th:replace="~{cocina/fragmentos :: tarjeta(p=${p}, estado='LISTO', boton='Entregar pedido', siguiente='ENTREGADO')}"></article></th:block>
+            <p class="ck-vacio">No hay pedidos listos.</p>
+        </div>
+    </section>
+</div>
+
+<article th:fragment="tarjeta(p,estado,boton,siguiente)" class="ck-pedido"
+         th:attr="data-tipo=${p.tipo},data-estado=${estado},data-creado=${p.epochCreado}">
+    <div class="ck-pedido-cabecera"><strong th:text="|#${p.id}|">#0</strong><span class="ck-etiqueta" th:classappend="${estado == 'PENDIENTE' ? ' etiqueta-nuevo' : (estado == 'EN_PREPARACION' ? ' etiqueta-cocinando' : ' etiqueta-listo')}" th:text="${estado == 'PENDIENTE' ? 'NUEVO' : (estado == 'EN_PREPARACION' ? 'COCINANDO' : 'LISTO')}">NUEVO</span></div>
+    <div class="ck-info-pedido"><span><svg class="ck-ico"><use href="#ck-bag"/></svg><span th:text="${p.ubicacion}">Local</span></span><span th:text="${p.hora}">--:--</span><span class="ck-tiempo" th:classappend="${p.demorado ? ' demorado' : ''}"><svg class="ck-ico"><use href="#ck-clock"/></svg><span class="ck-tiempo-texto" th:text="|${p.minutosTranscurridos} min|">0 min</span></span></div>
+    <div class="ck-productos">
+        <div th:each="d : ${p.lineas}" class="ck-producto"><span class="ck-cantidad" th:text="|${d.cantidad}×|">1×</span><span th:text="${d.nombre}">Producto</span></div>
+        <p th:if="${#lists.isEmpty(p.lineas)}" class="ck-sin-detalles">Este pedido no tiene productos registrados.</p>
+    </div>
+    <div class="ck-notas" th:if="${!#lists.isEmpty(p.notas)}"><svg class="ck-ico"><use href="#ck-note"/></svg><span><span th:each="nota,stat : ${p.notas}" th:text="${nota + (!stat.last ? ' · ' : '')}">Nota</span></span></div>
+    <form class="ck-form-estado" th:action="@{/cocina/estado}" method="post">
+        <input type="hidden" name="idPedido" th:value="${p.id}">
+        <input type="hidden" name="sucursalId" th:value="${sucursal.id}">
+        <input type="hidden" name="nuevoEstado" th:value="${siguiente}">
+        <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="ck-accion" type="submit" th:classappend="${estado == 'PENDIENTE' ? ' accion-nuevo' : (estado == 'EN_PREPARACION' ? ' accion-preparacion' : ' accion-listo')}" th:text="${boton}">Actualizar estado</button>
+    </form>
+</article>
+
+<th:block th:fragment="scripts"><script th:src="@{/js/modulos/cocina.js}" defer></script></th:block>
+</body>
+</html>

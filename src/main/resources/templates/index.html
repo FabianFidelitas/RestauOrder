@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body class="pagina-login">
+    <svg th:replace="~{general/fragmentos :: iconos}"></svg>
+    <main class="contenedor-login">
+        <aside th:replace="~{login/fragmentos :: presentacion}"></aside>
+        <section class="panel-acceso" aria-label="Portal operativo">
+            <div class="barra-portal"><span>PORTAL OPERATIVO</span><span class="etiqueta-segura"><svg class="icono " aria-hidden="true"><use href="#icono-lock"></use></svg>ACCESO SEGURO</span></div>
+            <div class="zona-formulario"><section th:replace="~{login/fragmentos :: formulario}"></section></div>
+            <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        </section>
+    </main>
+    <section th:replace="~{general/fragmentos :: avisos}"></section>
+    <th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
+</body>
+</html>

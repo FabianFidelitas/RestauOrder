@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Fragmentos de acceso</title></head>
+<body>
+<aside th:fragment="presentacion" class="panel-presentacion" aria-label="Restaurante y sucursales">
+    <header th:replace="~{general/fragmentos :: header}"></header>
+    <div class="presentacion-texto">
+        <span class="etiqueta-vivo"><span class="punto-luz" aria-hidden="true"></span>SERVICIO EN VIVO</span>
+        <h1>Todo listo para una<br class="salto-escritorio"> hamburguesa!</h1>
+        <p>Tu perfil es muy importante para nosotros y para beneficio tuyo con notificaciones de descuentos y más.</p>
+    </div>
+    <!-- Tarjetas de muestra del diseño. -->
+    <div class="sucursales-presentacion" aria-label="Sucursales de muestra">
+        <article class="tarjeta-sucursal">
+            <div class="sucursal-fila"><span class="sucursal-icono"><svg class="icono " aria-hidden="true"><use href="#icono-flame"></use></svg></span>
+                <div class="sucursal-datos"><h2>Sucursal Mall Paseo Metrópoli</h2><p>Horario: 10:00 a. m. a 9:00 p. m.</p></div>
+                <span class="estado-sucursal"><span class="punto-luz" aria-hidden="true"></span>SISTEMAS ACTIVOS</span>
+            </div><div class="sucursal-linea"></div>
+        </article>
+        <article class="tarjeta-sucursal">
+            <div class="sucursal-fila"><span class="sucursal-icono"><svg class="icono " aria-hidden="true"><use href="#icono-flame"></use></svg></span>
+                <div class="sucursal-datos"><h2>Sucursal Centro</h2><p>Horario: 10:00 a. m. a 6:00 p. m.</p></div>
+                <span class="estado-sucursal"><span class="punto-luz" aria-hidden="true"></span>SISTEMAS ACTIVOS</span>
+            </div><div class="sucursal-linea"></div>
+        </article>
+    </div>
+</aside>
+<section th:fragment="formulario" class="tarjeta-acceso" aria-labelledby="tituloLogin">
+    <h2 id="tituloLogin">Hola de nuevo</h2>
+    <p class="introduccion-acceso">Ingresa tus credenciales y elige el área desde la que vas a operar.</p>
+    <!-- Vista solamente -->
+    <form id="loginForm" method="post" action="#">
+        <fieldset class="selector-rol">
+            <legend><span>Selecciona tu rol</span><span class="ayuda-rol">Puedes cambiarlo después</span></legend>
+            <div class="roles-grid"><label class="opcion-rol">
+    <input class="radio-rol" type="radio" name="rolVista" value="COCINA" data-nombre="Cocina" >
+    <span class="rol-caja"><span class="rol-superior"><span class="rol-icono"><svg class="icono " aria-hidden="true"><use href="#icono-chef"></use></svg></span><span class="rol-marcador"><svg class="icono " aria-hidden="true"><use href="#icono-check"></use></svg></span></span>
+        <span class="rol-titulo">Cocina</span><span class="rol-descripcion">Pedidos y tiempos</span></span>
+</label>
+<label class="opcion-rol">
+    <input class="radio-rol" type="radio" name="rolVista" value="MANTENIMIENTO" data-nombre="Mantenimiento" >
+    <span class="rol-caja"><span class="rol-superior"><span class="rol-icono"><svg class="icono " aria-hidden="true"><use href="#icono-wrench"></use></svg></span><span class="rol-marcador"><svg class="icono " aria-hidden="true"><use href="#icono-check"></use></svg></span></span>
+        <span class="rol-titulo">Mantenimiento</span><span class="rol-descripcion">Equipos e incidencias</span></span>
+</label>
+<label class="opcion-rol">
+    <input class="radio-rol" type="radio" name="rolVista" value="ADMIN" data-nombre="Administración" >
+    <span class="rol-caja"><span class="rol-superior"><span class="rol-icono"><svg class="icono " aria-hidden="true"><use href="#icono-shield"></use></svg></span><span class="rol-marcador"><svg class="icono " aria-hidden="true"><use href="#icono-check"></use></svg></span></span>
+        <span class="rol-titulo">Administración</span><span class="rol-descripcion">Gestión y reportes</span></span>
+</label>
+<label class="opcion-rol">
+    <input class="radio-rol" type="radio" name="rolVista" value="CLIENTE" data-nombre="Cliente" checked>
+    <span class="rol-caja"><span class="rol-superior"><span class="rol-icono"><svg class="icono " aria-hidden="true"><use href="#icono-user"></use></svg></span><span class="rol-marcador"><svg class="icono " aria-hidden="true"><use href="#icono-check"></use></svg></span></span>
+        <span class="rol-titulo">Cliente</span><span class="rol-descripcion">Mesa y pedido</span></span>
+                        <li class="nav-item px-2"><a class="nav-link" th:href="@{/menu/menu}"></a></li>
+</label>
+</div>
+        </fieldset>
+        <div class="campo-acceso">
+            <label class="form-label" for="correo">Usuario o correo</label>
+            <div class="entrada-con-icono"><svg class="icono " aria-hidden="true"><use href="#icono-user"></use></svg>
+                <input class="form-control" id="correo" type="email" placeholder="cliente@rest.co.cr" autocomplete="username" maxlength="100" required>
+            </div>
+        </div>
+        <div class="campo-acceso campo-contrasena">
+            <label class="form-label" for="contrasena">Contraseña</label>
+            <div class="entrada-con-icono"><svg class="icono " aria-hidden="true"><use href="#icono-key"></use></svg>
+                <input class="form-control" id="contrasena" type="password" placeholder="••••••••••" autocomplete="current-password" required>
+                <button class="alternar-contrasena" id="alternarContrasena" type="button" aria-label="Mostrar contraseña" aria-controls="contrasena" aria-pressed="false"><svg class="icono " aria-hidden="true"><use href="#icono-eye"></use></svg></button>
+            </div>
+            <p class="aviso-mayusculas" id="avisoMayusculas" hidden>Bloq Mayús está activado.</p>
+        </div>
+        <div class="opciones-acceso">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="recordarme" checked><label class="form-check-label" for="recordarme">Mantener sesión iniciada</label></div>
+            <button class="enlace-ayuda" type="button" data-bs-toggle="modal" data-bs-target="#ayudaAcceso">¿Olvidaste tu contraseña?</button>
+        </div>
+        <button class="btn btn-primary boton-ingresar" id="botonIngresar" type="submit" disabled><span id="textoIngresar">Ingresar como Cliente</span><svg class="icono " aria-hidden="true"><use href="#icono-arrow"></use></svg></button>
+        <noscript><p class="mt-3 mb-0">Activa JavaScript para usar los controles de esta vista.</p></noscript>
+    </form>
+</section>
+</body>
+</html>

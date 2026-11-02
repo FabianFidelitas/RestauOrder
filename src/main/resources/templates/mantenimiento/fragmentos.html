@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RestauOrder | Mantenimiento empresarial</title><link rel="stylesheet" th:href="@{/css/mantenimiento.css}">
+</head><body>
+<svg th:fragment="iconos" class="mt-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="mt-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="mt-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.2"/></symbol>
+<symbol id="mt-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 14-2l1 5M4 12l1 5a8 8 0 0 0 14-2"/></symbol>
+<symbol id="mt-gauge" viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 16 0"/><path d="m12 14 5-5"/><circle cx="12" cy="14" r="1"/></symbol>
+<symbol id="mt-list" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M11 7h10M3 13l2 2 3-3m3 1h10M3 20l2 2 3-3m3 1h10"/></symbol>
+<symbol id="mt-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="mt-extern" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M20 14v6H4V4h6"/></symbol>
+<symbol id="mt-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="mt-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="mt-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="mt-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="mt-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3v.2"/></symbol>
+<symbol id="mt-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h7M11 17h7"/></symbol>
+<symbol id="mt-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18"/></symbol>
+<symbol id="mt-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</defs></svg>
+<aside th:fragment="lateral" class="mt-sidebar" id="mtSidebar">
+<a class="mt-brand" th:href="@{/mantenimiento/estado}" title="Inicio de mantenimiento"><span class="mt-brand-logo">H</span><span class="mt-brand-copy"><strong>Maintenance</strong><small>GESTIÓN EMPRESARIAL</small></span></a>
+<nav class="mt-nav" aria-label="Secciones internas de mantenimiento">
+<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'estado' ? ' activo' : ''}" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-globe"/></svg><span>Resumen empresa</span></a>
+<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'incidencias' ? ' activo' : ''}" th:href="@{/mantenimiento/incidencias}"><svg class="mt-ico"><use href="#mt-alert"/></svg><span>Incidencias</span></a>
+<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'actualizaciones' ? ' activo' : ''}" th:href="@{/mantenimiento/actualizaciones}"><svg class="mt-ico"><use href="#mt-refresh"/></svg><span>Actualizaciones</span></a>
+<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'rendimiento' ? ' activo' : ''}" th:href="@{/mantenimiento/rendimiento}"><svg class="mt-ico"><use href="#mt-gauge"/></svg><span>Indicadores</span></a>
+<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'tareas' ? ' activo' : ''}" th:href="@{/mantenimiento/tareas}"><svg class="mt-ico"><use href="#mt-list"/></svg><span>Tareas operativas</span></a>
+</nav><div class="mt-sidebar-footer"><a class="mt-ayuda" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-help"/></svg><strong>¿Necesitas ayuda?</strong><small>Consulta los indicadores del negocio y registra incidencias.</small></a><div class="mt-perfil"><span class="mt-avatar">M</span><div><strong>RestauOrder</strong><small>Mantenimiento</small></div></div></div></aside>
+<header th:fragment="cabecera" class="mt-topbar"><button class="mt-mobile-menu" type="button" id="mtAbrirMenu" aria-controls="mtSidebar" aria-label="Abrir navegación"><svg class="mt-ico"><use href="#mt-menu"/></svg></button><div class="mt-ruta"><span>RestauOrder</span><span>/</span><strong>Mantenimiento empresarial</strong></div><div class="mt-top-actions"><a class="mt-btn mt-btn-claro" th:href="@{/menu/menu}" title="Abrir el catálogo del cliente"><svg class="mt-ico"><use href="#mt-extern"/></svg><span>Ver catálogo</span></a><a class="mt-btn mt-btn-oscuro" th:href="@{/mantenimiento/actualizaciones(nuevo=1)}"><svg class="mt-ico"><use href="#mt-refresh"/></svg><span>Nueva actualización</span></a><a class="mt-btn mt-btn-oscuro" th:href="@{/}">Sign Out</a></div></header>
+<div th:fragment="mensajes" class="mt-mensajes"><div th:if="${mensajeMantenimiento != null}" class="mt-alerta mt-alerta-ok" role="status" th:text="${mensajeMantenimiento}"></div><div th:if="${errorMantenimiento != null}" class="mt-alerta mt-alerta-error" role="alert" th:text="${errorMantenimiento}"></div></div>
+<th:block th:fragment="scripts"><script defer th:src="@{/js/modulos/mantenimiento.js}"></script></th:block>
+</body></html>

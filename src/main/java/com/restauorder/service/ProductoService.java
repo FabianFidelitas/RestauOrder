@@ -1,0 +1,250 @@
+package com.restauorder.service;
+
+import com.restauorder.domain.Categoria;
+import com.restauorder.domain.Empresa;
+import com.restauorder.domain.Producto;
+import com.restauorder.repository.CategoriaRepository;
+import com.restauorder.repository.EmpresaRepository;
+import com.restauorder.repository.ProductoRepository;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ProductoService {
+
+    private final ProductoRepository productoRepository;
+    private final EmpresaRepository empresaRepository;
+    private final CategoriaRepository categoriaRepository;
+    private final Validator validator;
+
+    // Obtener todos los productos o solamente los activos.
+    @Transactional(readOnly = true)
+    public List<Producto> getProductos(boolean activo) {
+        if (activo) {
+            return productoRepository.findByActivoTrue();
+        }
+
+        return productoRepository.findAll();
+    }
+
+    // Obtener un producto por ID.
+    @Transactional(readOnly = true)
+    public Optional<Producto> getProducto(Integer id) {
+        validarId(id);
+        return productoRepository.findById(id);
+    }
+
+    // Obtener productos de una empresa.
+    @Transactional(readOnly = true)
+    public List<Producto> getProductosPorEmpresa(Integer empresaId) {
+        validarId(empresaId);
+
+        return productoRepository.findByEmpresa_Id(empresaId);
+    }
+
+    // Obtener productos activos de una empresa.
+    @Transactional(readOnly = true)
+    public List<Producto> getProductosActivosPorEmpresa(
+            Integer empresaId) {
+
+        validarId(empresaId);
+
+        return productoRepository.findByEmpresa_IdAndActivoTrue(
+                empresaId
+        );
+    }
+
+    // Obtener productos de una categoría.
+    @Transactional(readOnly = true)
+    public List<Producto> getProductosPorCategoria(Integer categoriaId) {
+        validarId(categoriaId);
+
+        return productoRepository.findByCategoria_Id(categoriaId);
+    }
+
+    // Obtener productos activos de una categoría.
+    @Transactional(readOnly = true)
+    public List<Producto> getProductosActivosPorCategoria(
+            Integer categoriaId) {
+
+        validarId(categoriaId);
+
+        return productoRepository.findByCategoria_IdAndActivoTrue(
+                categoriaId
+        );
+    }
+
+    // Registrar o modificar un producto.
+    @Transactional
+    public void save(Producto producto) {
+
+        if (producto == null) {
+            throw new IllegalArgumentException(
+                    "Debe proporcionar los datos del producto."
+            );
+        }
+
+        Producto productoGuardar;
+
+        if (producto.getId() == null) {
+            productoGuardar = new Producto();
+        } else {
+            validarId(producto.getId());
+
+            productoGuardar = productoRepository
+                    .findById(producto.getId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "El producto que desea modificar no existe."
+                    ));
+        }
+
+        // Validar los identificadores de las relaciones.
+        if (producto.getEmpresa() == null
+                || producto.getEmpresa().getId() == null) {
+            throw new IllegalArgumentException(
+                    "Debe seleccionar una empresa para el producto."
+            );
+        }
+
+        if (producto.getCategoria() == null
+                || producto.getCategoria().getId() == null) {
+            throw new IllegalArgumentException(
+                    "Debe seleccionar una categoría para el producto."
+            );
+        }
+
+        Integer empresaId = producto.getEmpresa().getId();
+        Integer categoriaId = producto.getCategoria().getId();
+
+        validarId(empresaId);
+        validarId(categoriaId);
+
+        // Recuperar las relaciones desde la base de datos.
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "La empresa seleccionada no existe."
+                ));
+
+        Categoria categoria = categoriaRepository.findById(categoriaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "La categoría seleccionada no existe."
+                ));
+
+        // Comprobar que la categoría pertenezca a la empresa.
+        if (!Objects.equals(
+                empresa.getId(),
+                categoria.getEmpresa().getId())) {
+            throw new IllegalArgumentException(
+                    "La categoría seleccionada no pertenece "
+                    + "a la empresa del producto."
+            );
+        }
+
+        // Conservar la empresa de un producto existente.
+        if (productoGuardar.getId() != null
+                && !Objects.equals(
+                        productoGuardar.getEmpresa().getId(),
+                        empresaId)) {
+            throw new IllegalArgumentException(
+                    "No se puede cambiar la empresa "
+                    + "de un producto existente."
+            );
+        }
+
+        String nombre = limpiarTexto(producto.getNombre());
+        String descripcion = limpiarTexto(producto.getDescripcion());
+
+        // Validar antes de modificar el registro existente.
+        Producto datos = new Producto();
+
+        datos.setEmpresa(empresa);
+        datos.setCategoria(categoria);
+        datos.setNombre(nombre);
+        datos.setDescripcion(descripcion);
+        datos.setPrecio(producto.getPrecio());
+        datos.setImpuestoPct(producto.getImpuestoPct());
+        datos.setActivo(producto.isActivo());
+
+        Set<ConstraintViolation<Producto>> errores =
+                validator.validate(datos);
+
+        if (!errores.isEmpty()) {
+            throw new IllegalArgumentException(
+                    errores.iterator().next().getMessage()
+            );
+        }
+
+        // Actualizar únicamente los campos permitidos.
+        productoGuardar.setEmpresa(empresa);
+        productoGuardar.setCategoria(categoria);
+        productoGuardar.setNombre(nombre);
+        productoGuardar.setDescripcion(descripcion);
+        productoGuardar.setPrecio(producto.getPrecio());
+        productoGuardar.setImpuestoPct(producto.getImpuestoPct());
+        productoGuardar.setActivo(producto.isActivo());
+
+        try {
+            productoRepository.saveAndFlush(productoGuardar);
+
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException(
+                    "No se pudo guardar el producto. "
+                    + "Verifique que el nombre no esté repetido "
+                    + "en la empresa y que los datos sean válidos.",
+                    e
+            );
+        }
+    }
+
+    // Eliminar un producto.
+    @Transactional
+    public void delete(Integer id) {
+
+        validarId(id);
+
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El producto con ID " + id + " no existe."
+                ));
+
+        try {
+            productoRepository.delete(producto);
+            productoRepository.flush();
+
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException(
+                    "No se puede eliminar el producto porque tiene "
+                    + "inventarios, compras o pedidos asociados. "
+                    + "Puede desactivarlo en lugar de eliminarlo.",
+                    e
+            );
+        }
+    }
+
+    // Validar identificadores.
+    private void validarId(Integer id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException(
+                    "Debe indicar un ID válido."
+            );
+        }
+    }
+
+    // Quitar espacios externos y convertir textos vacíos en null.
+    private String limpiarTexto(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+
+        return texto.trim();
+    }
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{cocina/fragmentos :: head}"></head>
+<body class="ck-pagina">
+    <svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
+    <div class="ck-app">
+        <aside th:replace="~{cocina/fragmentos :: lateral}"></aside>
+        <main class="ck-main" id="contenidoCocina">
+            <header th:replace="~{cocina/fragmentos :: cabecera}"></header>
+            <section class="ck-body" aria-label="Tablero de cocina">
+                <div th:if="${mensajeCocina}" class="ck-alerta ck-exito" role="status" th:text="${mensajeCocina}"></div>
+                <div th:if="${errorCocina}" class="ck-alerta ck-error" role="alert" th:text="${errorCocina}"></div>
+                <div th:replace="~{cocina/fragmentos :: estadisticas}"></div>
+                <div th:replace="~{cocina/fragmentos :: filtros}"></div>
+                <div th:if="${sucursal == null}" class="ck-alerta ck-error">No hay sucursales activas. Registra o activa una sucursal para visualizar sus pedidos.</div>
+                <div th:replace="~{cocina/fragmentos :: tableroPedidos}"></div>
+            </section>
+        </main>
+    </div>
+    <th:block th:replace="~{cocina/fragmentos :: scripts}"></th:block>
+</body>
+</html>

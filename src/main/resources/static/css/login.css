@@ -1,0 +1,138 @@
+/* RestauOrder: primera pantalla de acceso. */
+:root {
+    --ro-naranja: #fa4821;
+    --ro-naranja-oscuro: #dc3512;
+    --ro-crema: #f3f0e9;
+    --ro-texto: #27231f;
+    --ro-secundario: #716961;
+    --ro-borde: #e6d9cd;
+}
+* { box-sizing: border-box; }
+body.pagina-login { margin: 0; color: var(--ro-texto); background: var(--ro-crema); font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+.icono { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.iconos-definiciones { position: absolute; width: 0; height: 0; overflow: hidden; }
+.contenedor-login { display: grid; grid-template-columns: 41% 59%; min-height: 100vh; min-height: 100svh; }
+.panel-presentacion { position: relative; isolation: isolate; min-width: 0; display: flex; flex-direction: column; padding: 42px 46px 24px; color: #fff; background: #262119 url('../img/restaurante-login.png') center 58% / cover no-repeat; }
+.panel-presentacion::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.13) 55%,rgba(0,0,0,.7) 100%); }
+.marca-enlace { display: inline-flex; gap: 17px; align-items: center; color: #fff; text-decoration: none; }
+.marca-enlace:hover { color: #fff; }
+.marca-simbolo { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: var(--ro-naranja); font-size: 24px; font-weight: 700; transform: rotate(-4deg); }
+.marca-texto { display: flex; flex-direction: column; font-size: 21px; line-height: 1.3; }
+.marca-texto small { font-size: 10px; letter-spacing: .5px; font-weight: 600; color: #eee4da; }
+.presentacion-texto { margin-top: clamp(80px,16vh,160px); padding: 0 17px; max-width: 470px; }
+.etiqueta-vivo { display: inline-flex; gap: 7px; align-items: center; padding: 5px 9px; border: 1px solid #ffffff45; background: #ffffff1a; border-radius: 30px; font-size: 9px; font-weight: 700; backdrop-filter: blur(8px); }
+.punto-luz { display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 50%; flex-shrink: 0; }
+.etiqueta-vivo .punto-luz { color: #d8f2e4; }
+.presentacion-texto h1 { margin: 18px 0; font-weight: 400; font-size: clamp(29px,2.85vw,42px); line-height: 1.06; letter-spacing: -.7px; }
+.presentacion-texto p { color: #ece4da; font-size: 15px; line-height: 1.6; margin: 0; max-width: 400px; }
+.sucursales-presentacion { display: grid; gap: 14px; margin-top: auto; padding-top: 270px; }
+.tarjeta-sucursal { padding: 15px 16px; border: 1px solid #ffffff29; border-radius: 15px; background: #29241ed9; backdrop-filter: blur(10px); }
+.sucursal-fila { display: flex; align-items: center; gap: 9px; }
+.sucursal-icono { display: grid; place-items: center; width: 30px; height: 30px; background: var(--ro-naranja); border-radius: 9px; flex-shrink: 0; }
+.sucursal-icono .icono { width: 18px; height: 18px; }
+.sucursal-datos { min-width: 0; }
+.sucursal-datos h2 { font-size: 11px; font-weight: 700; margin: 0 0 3px; line-height: 1.3; }
+.sucursal-datos p { color: #bbb1a7; font-size: 9px; margin: 0; line-height: 1.4; }
+.estado-sucursal { display: inline-flex; gap: 5px; align-items: center; background: #1d45364d; color: #a6e6cd; font-size: 8px; font-weight: 700; padding: 5px 7px; border-radius: 20px; white-space: nowrap; margin-left: auto; }
+.estado-sucursal .punto-luz { color: #57dca5; width: 5px; height: 5px; }
+.sucursal-linea { height: 1px; background: #ffffff17; margin-top: 14px; }
+.panel-acceso { min-width: 0; padding: 30px clamp(30px,5vw,74px) 16px; display: flex; flex-direction: column; }
+.barra-portal { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 11px; font-weight: 700; color: #605a53; }
+.etiqueta-segura { display: inline-flex; align-items: center; gap: 6px; color: #168154; background: #e6f4eb; padding: 6px 10px; border-radius: 20px; font-size: 9px; }
+.etiqueta-segura .icono { width: 13px; height: 13px; }
+.zona-formulario { flex: 1; display: flex; align-items: center; justify-content: center; padding: 60px 0 35px; }
+.tarjeta-acceso { width: 100%; max-width: 535px; background: #fff; border-radius: 23px; padding: 34px; box-shadow: 0 17px 40px #49351d0c; }
+.tarjeta-acceso h2 { font-size: 29px; font-weight: 400; letter-spacing: -.5px; line-height: 1.2; margin: 0 0 8px; }
+.introduccion-acceso { color: #6e655e; font-size: 13px; line-height: 1.6; margin-bottom: 24px; }
+.selector-rol { position: relative; margin: 0 0 25px; padding: 0; border: 0; min-width: 0; }
+.selector-rol legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; float: none; width: 100%; font-size: 11px; font-weight: 700; margin: 0 0 10px; }
+.ayuda-rol { font-weight: 400; font-size: 10px; color: #938980; margin: 0; }
+.roles-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; max-width: 373px; }
+.opcion-rol { display: block; position: relative; cursor: pointer; min-width: 0; }
+.radio-rol { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rol-caja { display: flex; flex-direction: column; border: 1px solid var(--ro-borde); border-radius: 12px; min-height: 105px; padding: 12px; transition: border-color .15s,background-color .15s; }
+.opcion-rol:hover .rol-caja { border-color: #ef967e; }
+.radio-rol:checked + .rol-caja { background: #fff0e9; border: 2px solid var(--ro-naranja); padding: 11px; }
+.radio-rol:focus-visible + .rol-caja { outline: 3px solid #f9997c; outline-offset: 3px; }
+.rol-superior { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rol-icono { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: #6b6259; background: #faf6f0; }
+.rol-icono .icono { width: 19px; height: 19px; }
+.rol-marcador { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--ro-borde); opacity: 0; }
+.opcion-rol:first-child .rol-marcador, .opcion-rol:hover .rol-marcador, .radio-rol:checked + .rol-caja .rol-marcador { opacity: 1; }
+.rol-marcador .icono { width: 12px; height: 12px; visibility: hidden; stroke-width: 3; }
+.radio-rol:checked + .rol-caja .rol-icono, .radio-rol:checked + .rol-caja .rol-marcador { background: var(--ro-naranja); color: white; border-color: var(--ro-naranja); }
+.radio-rol:checked + .rol-caja .rol-marcador .icono { visibility: visible; }
+.rol-titulo { font-size: 12px; line-height: 1.3; }
+.radio-rol:checked + .rol-caja .rol-titulo { font-weight: 700; }
+.rol-descripcion { margin-top: 3px; font-size: 9px; color: #938980; line-height: 1.3; }
+.campo-acceso { margin-bottom: 14px; }
+.form-label { font-size: 11px; margin-bottom: 6px; }
+.entrada-con-icono { position: relative; }
+.entrada-con-icono > .icono { position: absolute; left: 14px; top: 15px; color: #978b7f; width: 19px; height: 19px; pointer-events: none; }
+.entrada-con-icono .form-control { min-height: 49px; border-radius: 11px; border-color: var(--ro-borde); padding: 12px 43px 12px 41px; color: var(--ro-texto); font-size: 13px; }
+.form-control::placeholder { color: #91857b; opacity: 1; }
+.form-control:focus { border-color: var(--ro-naranja); box-shadow: 0 0 0 3px #fa48211a; }
+.alternar-contrasena { position: absolute; right: 5px; top: 4px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: #96897d; }
+.alternar-contrasena:hover { color: var(--ro-naranja); background: #fff5ef; }
+.aviso-mayusculas { color: #a34e18; font-size: 11px; margin: 6px 0 0; }
+.opciones-acceso { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 21px 0 25px; }
+.form-check { margin: 0; min-height: 18px; padding-left: 24px; }
+.form-check-input { margin-left: -24px !important; margin-top: 1px; width: 17px; height: 17px; border-color: var(--ro-borde); }
+.form-check-input:checked { background-color: var(--ro-naranja); border-color: var(--ro-naranja); }
+.form-check-input:focus { border-color: var(--ro-naranja); box-shadow: 0 0 0 3px #fa482126; }
+.form-check-label { display: block; color: #635b54; font-size: 11px; line-height: 18px; }
+.enlace-ayuda { padding: 0; border: 0; background: none; color: var(--ro-naranja); font-size: 11px; line-height: 1.5; text-align: right; }
+.enlace-ayuda:hover { text-decoration: underline; color: var(--ro-naranja-oscuro); }
+.btn-primary { --bs-btn-bg: var(--ro-naranja); --bs-btn-border-color: var(--ro-naranja); --bs-btn-hover-bg: var(--ro-naranja-oscuro); --bs-btn-hover-border-color: var(--ro-naranja-oscuro); --bs-btn-active-bg: var(--ro-naranja-oscuro); --bs-btn-active-border-color: var(--ro-naranja-oscuro); --bs-btn-disabled-bg: var(--ro-naranja); --bs-btn-disabled-border-color: var(--ro-naranja); --bs-btn-focus-shadow-rgb: 250,72,33; }
+.boton-ingresar { display: flex; justify-content: center; align-items: center; gap: 12px; width: 100%; min-height: 50px; border-radius: 11px; font-size: 13px; box-shadow: 0 8px 15px #fa482126; }
+.boton-ingresar .icono { width: 18px; height: 18px; }
+.pie-acceso { font-size: 10px; color: #968c81; text-align: center; line-height: 1.6; }
+.pie-acceso span { padding: 0 6px; }
+.modal-content { border: 0; border-radius: 18px; }
+.modal-header, .modal-footer { border-color: #f0e9e2; }
+.modal-body { color: #716961; line-height: 1.7; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fa9276; outline-offset: 3px; }
+@media (min-width: 1600px) { .panel-presentacion { padding-left: 8%; padding-right: 8%; } .presentacion-texto { max-width: 530px; } }
+@media (max-width: 1199px) {
+    .panel-presentacion { padding: 32px 28px 24px; }
+    .presentacion-texto { padding: 0; }
+    .panel-acceso { padding: 28px 30px 16px; }
+    .tarjeta-acceso { padding: 28px; }
+    .estado-sucursal { font-size: 7px; padding: 5px; }
+    .sucursal-datos h2 { font-size: 10px; }
+}
+@media (max-width: 991px) {
+    .contenedor-login { grid-template-columns: 36% 64%; }
+    .panel-presentacion { padding: 30px 22px 24px; }
+    .marca-texto { font-size: 17px; }
+    .marca-simbolo { width: 44px; height: 44px; }
+    .marca-enlace { gap: 10px; }
+    .presentacion-texto h1 { font-size: 31px; }
+    .presentacion-texto p { font-size: 13px; }
+    .sucursal-fila { flex-wrap: wrap; }
+    .estado-sucursal { margin-left: 39px; }
+    .tarjeta-sucursal { padding: 12px; }
+    .panel-acceso { padding: 25px 24px 14px; }
+    .tarjeta-acceso { padding: 26px; }
+}
+@media (max-width: 767px) {
+    .contenedor-login { display: flex; flex-direction: column; }
+    .panel-presentacion { min-height: 360px; padding: 24px; background-position: center 63%; }
+    .panel-presentacion::before { background: linear-gradient(90deg,#000b,#0003); }
+    .presentacion-texto { margin-top: 32px; max-width: 350px; }
+    .presentacion-texto h1 { font-size: 32px; margin: 14px 0; }
+    .presentacion-texto p { font-size: 13px; max-width: 300px; }
+    .sucursales-presentacion { display: none; }
+    .panel-acceso { padding: 24px 18px 18px; }
+    .zona-formulario { padding: 24px 0; }
+    .tarjeta-acceso { padding: 26px; }
+    .tarjeta-acceso h2 { font-size: 27px; }
+}
+@media (max-width: 399px) {
+    .tarjeta-acceso { padding: 22px 18px; }
+    .roles-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ayuda-rol { font-size: 9px; }
+    .opciones-acceso { align-items: flex-start; }
+    .enlace-ayuda, .form-check-label { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
