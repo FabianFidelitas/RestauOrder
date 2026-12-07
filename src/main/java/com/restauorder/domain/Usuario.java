@@ -29,14 +29,14 @@ public class Usuario implements Serializable {
     private Cliente cliente;
 
     @Column(nullable = false, unique = true, length = 100)
-    @NotBlank(message = "El correo es obligatorio.")
-    @Email(message = "Debe ingresar un correo válido.")
-    @Size(max = 100,message = "El correo no puede superar los 100 caracteres.")
+    @NotBlank(message = "{validacion.el.correo.es.obligatorio}")
+    @Email(message = "{validacion.debe.ingresar.un.correo.valido}")
+    @Size(max = 100,message = "{validacion.el.correo.no.puede.superar.los.100.caracteres}")
     private String correo;
 
     @Column(name = "contrasena", nullable = false, length = 255)
-    @NotBlank(message = "La contraseña es obligatoria.")
-    @Size(max = 255,message = "La contraseña almacenada no puede superar los 255 caracteres.")
+    @NotBlank(message = "{validacion.la.contrasena.es.obligatoria}")
+    @Size(max = 255,message = "{validacion.la.contrasena.almacenada.no.puede.superar.los.255.caracteres}")
     private String contrasena;
 
     @ManyToOne(optional = false)

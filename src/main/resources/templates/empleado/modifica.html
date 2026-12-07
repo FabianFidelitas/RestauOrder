@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,20 +9,20 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">GESTIÓN DEL EQUIPO</span><h1>Modificar empleado</h1><p>Actualiza la información del personal registrado.</p></div><a class="ad-btn ad-btn-light" th:href="@{/empleado/listado}">Volver al listado</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.gestion.del.equipo}]]</span><h1>[[#{ui.modificar.empleado}]]</h1><p>[[#{ui.actualiza.la.informacion.del.personal.registrado}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{/empleado/listado}">[[#{ui.volver.al.listado}]]</a></section>
             <section class="ad-panel ad-form-panel">
                 <form th:action="@{/empleado/guardar}" th:object="${empleado}" method="post" class="ad-form-grid">
                     <input type="hidden" th:field="*{id}">
-                    <div class="ad-field"><label for="nombre">Nombre</label><input id="nombre" class="form-control" th:field="*{nombre}" maxlength="60" required></div>
-                    <div class="ad-field"><label for="primerApellido">Primer apellido</label><input id="primerApellido" class="form-control" th:field="*{primerApellido}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="segundoApellido">Segundo apellido</label><input id="segundoApellido" class="form-control" th:field="*{segundoApellido}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="identificacion">Identificación</label><input id="identificacion" class="form-control" th:field="*{identificacion}" maxlength="30" required></div>
-                    <div class="ad-field"><label for="correoEmpleado">Correo electrónico</label><input id="correoEmpleado" type="email" class="form-control" th:field="*{correo}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="sucursalEmpleado">Sucursal asignada</label><input id="sucursalEmpleado" class="form-control" type="text" th:value="${empleado.sucursal.nombre}" readonly><input type="hidden" name="sucursal.id" th:value="${empleado.sucursal.id}"><small>La sucursal no se puede cambiar después de registrar al empleado.</small></div>
-                    <div class="ad-field"><label for="rolEmpleado">Rol</label><select id="rolEmpleado" th:field="*{rol}" class="form-select" required><option th:each="rol : ${roles}" th:value="${rol}" th:text="${rol}"></option></select></div>
-                    <div class="ad-field"><label for="fechaIngreso">Fecha de ingreso</label><input id="fechaIngreso" type="date" class="form-control" th:field="*{fechaIngreso}" required></div>
-                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Empleado activo</label></div>
-                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/empleado/listado}">Cancelar</a></div>
+                    <div class="ad-field"><label for="nombre">[[#{ui.nombre}]]</label><input id="nombre" class="form-control" th:field="*{nombre}" maxlength="60" required></div>
+                    <div class="ad-field"><label for="primerApellido">[[#{ui.primer.apellido}]]</label><input id="primerApellido" class="form-control" th:field="*{primerApellido}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="segundoApellido">[[#{ui.segundo.apellido}]]</label><input id="segundoApellido" class="form-control" th:field="*{segundoApellido}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="identificacion">[[#{ui.identificacion}]]</label><input id="identificacion" class="form-control" th:field="*{identificacion}" maxlength="30" required></div>
+                    <div class="ad-field"><label for="correoEmpleado">[[#{ui.correo.electronico}]]</label><input id="correoEmpleado" type="email" class="form-control" th:field="*{correo}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="sucursalEmpleado">[[#{ui.sucursal.asignada}]]</label><input id="sucursalEmpleado" class="form-control" type="text" th:value="${empleado.sucursal.nombre}" readonly><input type="hidden" name="sucursal.id" th:value="${empleado.sucursal.id}"><small>[[#{ui.la.sucursal.no.se.puede.cambiar.despues.de.registrar.al.em}]]</small></div>
+                    <div class="ad-field"><label for="rolEmpleado">[[#{ui.rol}]]</label><select id="rolEmpleado" th:field="*{rol}" class="form-select" required><option th:each="rol : ${roles}" th:value="${rol}" th:text="${(#messages.msgOrNull('valor.' + rol) ?: rol)}"></option></select></div>
+                    <div class="ad-field"><label for="fechaIngreso">[[#{ui.fecha.de.ingreso}]]</label><input id="fechaIngreso" type="date" class="form-control" th:field="*{fechaIngreso}" required></div>
+                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> [[#{ui.empleado.activo}]]</label></div>
+                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/empleado/listado}">[[#{ui.cancelar}]]</a></div>
                 </form>
             </section>
         </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,18 +9,18 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">CATÁLOGO</span><h1>Modificar producto</h1><p>Actualiza la información del producto.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.catalogo}]]</span><h1>[[#{ui.modificar.producto}]]</h1><p>[[#{ui.actualiza.la.informacion.del.producto}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar producto</h2><p>Asegúrate de seleccionar la empresa y categoría correctas.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.producto}]]</h2><p>[[#{ui.asegurate.de.seleccionar.la.empresa.y.categoria.correctas}]]</p></div></div>
 <form th:action="@{/producto/guardar}" th:object="${producto}" method="post" enctype="multipart/form-data" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label>Categoría</label><select class="form-select" th:field="*{categoria.id}"><option value="">Seleccione</option><option th:each="op : ${categorias}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre del producto</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_precio">Precio</label><input id="f_precio" class="form-control" type="number" th:field="*{precio}" min="0" step="0.01" required></div><div class="ad-field"><label for="f_impuestoPct">Impuesto (%)</label><input id="f_impuestoPct" class="form-control" type="number" th:field="*{impuestoPct}" min="0" max="100" step="0.01" required></div><div class="ad-field ad-field-wide"><label>Descripción</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Producto activo</label></div>
+<div class="ad-field"><label>[[#{ui.empresa}]]</label><select class="form-select" th:field="*{empresa.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label>[[#{ui.categoria}]]</label><select class="form-select" th:field="*{categoria.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${categorias}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_nombre">[[#{ui.nombre.del.producto}]]</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_precio">[[#{ui.precio}]]</label><input id="f_precio" class="form-control" type="number" th:field="*{precio}" min="0" step="0.01" required></div><div class="ad-field"><label for="f_impuestoPct">[[#{ui.impuesto.2}]]</label><input id="f_impuestoPct" class="form-control" type="number" th:field="*{impuestoPct}" min="0" max="100" step="0.01" required></div><div class="ad-field ad-field-wide"><label>[[#{ui.descripcion}]]</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> [[#{ui.producto.activo}]]</label></div>
 <div class="ad-field ad-field-wide">
-    <label for="archivoImagen">Imagen (opcional)</label><img th:if="*{tieneImagen}" th:src="@{/catalogo/imagenes/producto/{id}(id=${producto.id})}" width="80" height="64" style="object-fit:cover" alt="Imagen actual">
+    <label for="archivoImagen">[[#{ui.imagen.opcional}]]</label><img th:if="*{tieneImagen}" th:src="@{/catalogo/imagenes/producto/{id}(id=${producto.id})}" width="80" height="64" style="object-fit:cover" alt="Imagen actual" th:alt="#{ui.imagen.actual}">
     <input class="form-control" type="file" id="archivoImagen" name="archivoImagen" accept="image/jpeg,image/png" aria-describedby="ayudaImagen">
-    <small id="ayudaImagen">JPG o PNG de hasta 5 MB.</small>
+    <small id="ayudaImagen">[[#{ui.jpg.o.png.de.hasta.5.mb}]]</small>
 </div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/producto/listado}">Cancelar</a></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/producto/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

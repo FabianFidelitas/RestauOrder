@@ -26,50 +26,50 @@ public class Compra implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "sucursal_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una sucursal.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.sucursal}")
     private Sucursal sucursal;
 
     @ManyToOne
     @JoinColumn(name = "proveedor_id", nullable = false)
-    @NotNull(message = "Debe seleccionar un proveedor.")
+    @NotNull(message = "{validacion.debe.seleccionar.un.proveedor}")
     private Proveedor proveedor;
 
     @ManyToOne
     @JoinColumn(name = "empleado_id", nullable = false)
-    @NotNull(message = "Debe seleccionar un empleado.")
+    @NotNull(message = "{validacion.debe.seleccionar.un.empleado}")
     private Empleado empleado;
 
     @Column(name = "fecha_hora", nullable = false)
-    @NotNull(message = "La fecha de la compra es obligatoria.")
+    @NotNull(message = "{validacion.la.fecha.de.la.compra.es.obligatoria}")
     private LocalDateTime fechaHora = LocalDateTime.now();
 
     @Column(nullable = false, precision = 12, scale = 2)
-    @NotNull(message = "El subtotal es obligatorio.")
-    @DecimalMin(value = "0.00",message = "El subtotal no puede ser negativo."
+    @NotNull(message = "{validacion.el.subtotal.es.obligatorio}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.subtotal.no.puede.ser.negativo}"
     )
-    @Digits(integer = 10,fraction = 2,message = "El subtotal admite hasta 10 enteros y 2 decimales."
+    @Digits(integer = 10,fraction = 2,message = "{validacion.el.subtotal.admite.hasta.10.enteros.y.2.decimales}"
     )
     private BigDecimal subtotal = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    @NotNull(message = "El impuesto es obligatorio.")
-    @DecimalMin(value = "0.00",message = "El impuesto no puede ser negativo."
+    @NotNull(message = "{validacion.el.impuesto.es.obligatorio}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.impuesto.no.puede.ser.negativo}"
     )
-    @Digits(integer = 10,fraction = 2,message = "El impuesto admite hasta 10 enteros y 2 decimales."
+    @Digits(integer = 10,fraction = 2,message = "{validacion.el.impuesto.admite.hasta.10.enteros.y.2.decimales}"
     )
     private BigDecimal impuesto = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    @NotNull(message = "El total es obligatorio.")
-    @DecimalMin(value = "0.00",message = "El total no puede ser negativo."
+    @NotNull(message = "{validacion.el.total.es.obligatorio}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.total.no.puede.ser.negativo}"
     )
-    @Digits(integer = 10,fraction = 2,message = "El total admite hasta 10 enteros y 2 decimales."
+    @Digits(integer = 10,fraction = 2,message = "{validacion.el.total.admite.hasta.10.enteros.y.2.decimales}"
     )
     private BigDecimal total = BigDecimal.ZERO;
 
     @Column(nullable = false, length = 20)
-    @NotNull(message = "El estado de la compra es obligatorio.")
-    @Pattern(regexp = "REGISTRADA|RECIBIDA|ANULADA",message = "El estado de la compra no es válido."
+    @NotNull(message = "{validacion.el.estado.de.la.compra.es.obligatorio}")
+    @Pattern(regexp = "REGISTRADA|RECIBIDA|ANULADA",message = "{validacion.el.estado.de.la.compra.no.es.valido}"
     )
     private String estado = "REGISTRADA";
 

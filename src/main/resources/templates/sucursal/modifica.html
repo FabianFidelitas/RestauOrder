@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,13 +9,13 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">OPERACIÓN</span><h1>Modificar sucursal</h1><p>Actualiza los datos de la sede seleccionada.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.operacion}]]</span><h1>[[#{ui.modificar.sucursal}]]</h1><p>[[#{ui.actualiza.los.datos.de.la.sede.seleccionada}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar sucursal</h2><p>Revisa los horarios y la empresa asociada.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.sucursal}]]</h2><p>[[#{ui.revisa.los.horarios.y.la.empresa.asociada}]]</p></div></div>
 <form th:action="@{/sucursal/guardar}" th:object="${sucursal}" method="post" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_direccion">Dirección</label><input id="f_direccion" class="form-control" type="text" th:field="*{direccion}" maxlength="255" required></div><div class="ad-field"><label for="f_telefono">Teléfono</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20" required></div><div class="ad-field"><label for="f_horaApertura">Hora de apertura</label><input id="f_horaApertura" class="form-control" type="time" th:field="*{horaApertura}" required></div><div class="ad-field"><label for="f_horaCierre">Hora de cierre</label><input id="f_horaCierre" class="form-control" type="time" th:field="*{horaCierre}" required></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activa}"> Sucursal activa</label></div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/sucursal/listado}">Cancelar</a></div>
+<div class="ad-field"><label>[[#{ui.empresa}]]</label><select class="form-select" th:field="*{empresa.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">[[#{ui.nombre}]]</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_direccion">[[#{ui.direccion}]]</label><input id="f_direccion" class="form-control" type="text" th:field="*{direccion}" maxlength="255" required></div><div class="ad-field"><label for="f_telefono">[[#{ui.telefono}]]</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20" required></div><div class="ad-field"><label for="f_horaApertura">[[#{ui.hora.de.apertura}]]</label><input id="f_horaApertura" class="form-control" type="time" th:field="*{horaApertura}" required></div><div class="ad-field"><label for="f_horaCierre">[[#{ui.hora.de.cierre}]]</label><input id="f_horaCierre" class="form-control" type="time" th:field="*{horaCierre}" required></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activa}"> [[#{ui.sucursal.activa}]]</label></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/sucursal/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

@@ -40,7 +40,7 @@
     filtrar(filtro);
 
     const estadoActualizacion = document.getElementById("estadoActualizacion");
-    if (estadoActualizacion) estadoActualizacion.textContent = "Actualización automática cada 30 s";
+    if (estadoActualizacion) estadoActualizacion.textContent = window.roText["ui.actualizacion.automatica.cada.30.s"];
 
     const botonRecargar = document.getElementById("recargarCocina");
     if (botonRecargar) {
@@ -57,7 +57,7 @@
     document.querySelectorAll(".ck-form-estado").forEach(function (form) {
         form.addEventListener("submit", function () {
             const button = form.querySelector("button[type='submit']");
-            if (button) { button.disabled = true; button.textContent = "Guardando…"; }
+            if (button) { button.disabled = true; button.textContent = window.roText["ui.guardando"]; }
         });
     });
 

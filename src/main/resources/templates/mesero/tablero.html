@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{mesero/fragmentos :: head}">
     </head>
     <body class="ad-page">
@@ -16,27 +16,27 @@
                     </div>
                     <section class="ad-heading">
                         <div>
-                            <span class="ad-eyebrow">SERVICIO EN SALÓN</span>
-                            <h1>Panel de mesero</h1>
-                            <p>Consulta el estado de las mesas y registra nuevos pedidos.</p>
+                            <span class="ad-eyebrow">[[#{ui.servicio.en.salon}]]</span>
+                            <h1>[[#{ui.panel.de.mesero}]]</h1>
+                            <p>[[#{ui.consulta.el.estado.de.las.mesas.y.registra.nuevos.pedidos}]]</p>
                         </div>
-                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">+ Nuevo pedido</a>
+                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">[[#{ui.nuevo.pedido.2}]]</a>
                     </section>
                     <section class="ad-stats">
                         <article class="ad-stat ad-stat-dark">
-                            <span class="ad-stat-top">Pedidos activos</span>
+                            <span class="ad-stat-top">[[#{ui.pedidos.activos}]]</span>
                             <strong th:text="${pedidosActivos}">0</strong>
                         </article>
                         <article class="ad-stat">
-                            <span class="ad-stat-top">Mesas disponibles</span>
+                            <span class="ad-stat-top">[[#{ui.mesas.disponibles}]]</span>
                             <strong th:text="${mesasDisponibles}">0</strong>
                         </article>
                         <article class="ad-stat">
-                            <span class="ad-stat-top">Mesas ocupadas</span>
+                            <span class="ad-stat-top">[[#{ui.mesas.ocupadas}]]</span>
                             <strong th:text="${mesasOcupadas}">0</strong>
                         </article>
                         <article class="ad-stat">
-                            <span class="ad-stat-top">Sucursales activas</span>
+                            <span class="ad-stat-top">[[#{ui.sucursales.activas}]]</span>
                             <strong th:text="${#lists.size(sucursales)}">0</strong>
                         </article>
                     </section>
@@ -45,21 +45,21 @@
                             <article class="ad-panel">
                                 <div class="ad-panel-head">
                                     <div>
-                                        <h2>Actividad reciente</h2>
-                                        <p>Pedidos registrados en RestauOrder.</p>
+                                        <h2>[[#{ui.actividad.reciente}]]</h2>
+                                        <p>[[#{ui.pedidos.registrados.en.restauorder}]]</p>
                                     </div>
-                                    <a class="ad-text-link" th:href="@{/pedido/listado}">Ver pedidos</a>
+                                    <a class="ad-text-link" th:href="@{/pedido/listado}">[[#{ui.ver.pedidos}]]</a>
                                 </div>
                                 <div class="ad-table-wrap">
                                     <table class="ad-table">
                                         <thead>
                                             <tr>
-                                                <th>Pedido</th>
-                                                <th>Sucursal</th>
-                                                <th>Mesa</th>
-                                                <th>Tipo</th>
-                                                <th>Total</th>
-                                                <th>Estado</th>
+                                                <th>[[#{ui.pedido}]]</th>
+                                                <th>[[#{ui.sucursal}]]</th>
+                                                <th>[[#{ui.mesa}]]</th>
+                                                <th>[[#{ui.tipo}]]</th>
+                                                <th>[[#{ui.total}]]</th>
+                                                <th>[[#{ui.estado}]]</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -68,15 +68,15 @@
                                                     <strong th:text="|#${pedido.id}|">#1</strong>
                                                 </td>
                                                 <td th:text="${pedido.sucursal.nombre}">Sucursal</td>
-                                                <td th:text="${pedido.mesa != null ? 'Mesa ' + pedido.mesa.numero : '—'}">Mesa</td>
-                                                <td th:text="${pedido.tipo}">SALON</td>
+                                                <td th:text="${pedido.mesa != null ? #messages.msg('ui.mesa') + ' ' + pedido.mesa.numero : '—'}">Mesa</td>
+                                                <td th:text="${(#messages.msgOrNull('valor.' + pedido.tipo) ?: pedido.tipo)}">SALON</td>
                                                 <td th:text="${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}">0,00</td>
                                                 <td>
-                                                    <span class="ad-pill" th:classappend="${pedido.estado == 'LISTO' ? ' ad-pill-ok' : ''}" th:text="${pedido.estado}">PENDIENTE</span>
+                                                    <span class="ad-pill" th:classappend="${pedido.estado == 'LISTO' ? ' ad-pill-ok' : ''}" th:text="${(#messages.msgOrNull('valor.' + pedido.estado) ?: pedido.estado)}">PENDIENTE</span>
                                                 </td>
                                             </tr>
                                             <tr th:if="${#lists.isEmpty(pedidos)}">
-                                                <td colspan="6" class="ad-empty">Todavía no hay pedidos registrados.</td>
+                                                <td colspan="6" class="ad-empty">[[#{ui.todavia.no.hay.pedidos.registrados}]]</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -87,31 +87,31 @@
                             <article class="ad-panel">
                                 <div class="ad-panel-head">
                                     <div>
-                                        <h2>Estado de las mesas</h2>
-                                        <p>Distribución actual por estado.</p>
+                                        <h2>[[#{ui.estado.de.las.mesas}]]</h2>
+                                        <p>[[#{ui.distribucion.actual.por.estado}]]</p>
                                     </div>
                                 </div>
                                 <div class="d-grid">
                                     <div class="ad-overview-row" th:each="mesa : ${mesas}">
                                         <div>
-                                            <strong th:text="|Mesa ${mesa.numero}|">Mesa</strong>
+                                            <strong th:text="#{ui.mesa.0(${mesa.numero})}">Mesa</strong>
                                             <small class="d-block" th:text="${mesa.sucursal.nombre}">Sucursal</small>
                                         </div>
-                                        <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${mesa.estado}">DISPONIBLE</span>
+                                        <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${(#messages.msgOrNull('valor.' + mesa.estado) ?: mesa.estado)}">DISPONIBLE</span>
                                     </div>
-                                    <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">No hay mesas registradas.</p>
+                                    <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">[[#{ui.no.hay.mesas.registradas}]]</p>
                                 </div>
-                                <a class="ad-text-link" th:href="@{/mesero/mesas}">Ver mesas</a>
+                                <a class="ad-text-link" th:href="@{/mesero/mesas}">[[#{ui.ver.mesas}]]</a>
                             </article>
                             <article class="ad-panel">
                                 <div class="ad-panel-head">
                                     <div>
-                                        <h2>Acciones rápidas</h2>
-                                        <p>Atajos para el servicio.</p>
+                                        <h2>[[#{ui.acciones.rapidas}]]</h2>
+                                        <p>[[#{ui.atajos.para.el.servicio}]]</p>
                                     </div>
                                 </div>
-                                <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">Registrar pedido</a>
-                                <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">Consultar pedidos</a>
+                                <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">[[#{ui.registrar.pedido}]]</a>
+                                <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">[[#{ui.consultar.pedidos}]]</a>
                             </article>
                         </div>
                     </section>

@@ -242,7 +242,7 @@ public class MantenimientoService {
                 argumentosSucursal(sucursalId, empresaId, inicioSemana, inicioManana));
         long maximo = Math.max(1, porDia.values().stream().mapToLong(Long::longValue).max().orElse(0));
         List<DiaPedidos> semana = new ArrayList<>();
-        DateTimeFormatter diaFormato = DateTimeFormatter.ofPattern("EEE", new java.util.Locale("es", "CR"));
+        DateTimeFormatter diaFormato = DateTimeFormatter.ofPattern("EEE", org.springframework.context.i18n.LocaleContextHolder.getLocale());
         for (int n = 6; n >= 0; n--) {
             LocalDate dia = hoy.minusDays(n);
             long cantidad = porDia.getOrDefault(dia, 0L);

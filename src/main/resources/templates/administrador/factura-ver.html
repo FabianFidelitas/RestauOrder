@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
 <div class="ad-layout"><aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
 <main class="ad-main"><header th:replace="~{administrador/fragmentos :: cabecera}"></header><div class="ad-content">
     <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-    <section class="ad-heading"><div><span class="ad-eyebrow">DOCUMENTO DE VENTA</span><h1>Factura <span th:text="${factura.numeroFactura}">RO-0001</span></h1><p>Comprobante asociado al pedido <strong th:text="|#${factura.pedido.id}|">#1</strong>.</p></div><a class="ad-btn ad-btn-light" th:href="@{/factura/listado}">Volver a facturación</a></section>
+    <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.documento.de.venta}]]</span><h1>[[#{ui.factura}]] <span th:text="${factura.numeroFactura}">RO-0001</span></h1><p>[[#{ui.comprobante.asociado.al.pedido}]] <strong th:text="|#${factura.pedido.id}|">#1</strong>.</p></div><a class="ad-btn ad-btn-light" th:href="@{/factura/listado}">[[#{ui.volver.a.facturacion}]]</a></section>
     <section class="ad-panel ad-invoice-card">
-        <div class="ad-invoice-header"><div><strong>RestauOrder</strong><span>Comprobante de venta</span></div><span class="ad-pill" th:classappend="${factura.estado == 'EMITIDA' ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${factura.estado}">EMITIDA</span></div>
+        <div class="ad-invoice-header"><div><strong>RestauOrder</strong><span>[[#{ui.comprobante.de.venta}]]</span></div><span class="ad-pill" th:classappend="${factura.estado == 'EMITIDA' ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${(#messages.msgOrNull('valor.' + factura.estado) ?: factura.estado)}">EMITIDA</span></div>
         <div class="ad-invoice-meta">
-            <div><small>Número</small><strong th:text="${factura.numeroFactura}">RO-0001</strong></div>
-            <div><small>Fecha</small><strong th:text="${#temporals.format(factura.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</strong></div>
-            <div><small>Sucursal</small><strong th:text="${factura.pedido.sucursal.nombre}">Sucursal</strong></div>
-            <div><small>Pedido</small><strong th:text="|#${factura.pedido.id}|">#1</strong></div>
+            <div><small>[[#{ui.numero}]]</small><strong th:text="${factura.numeroFactura}">RO-0001</strong></div>
+            <div><small>[[#{ui.fecha}]]</small><strong th:text="${#temporals.format(factura.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</strong></div>
+            <div><small>[[#{ui.sucursal}]]</small><strong th:text="${factura.pedido.sucursal.nombre}">Sucursal</strong></div>
+            <div><small>[[#{ui.pedido}]]</small><strong th:text="|#${factura.pedido.id}|">#1</strong></div>
         </div>
-        <div class="ad-overview-row"><span>Subtotal</span><strong th:text="|₡${#numbers.formatDecimal(factura.subtotal,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
-        <div class="ad-overview-row"><span>Impuesto</span><strong th:text="|₡${#numbers.formatDecimal(factura.impuesto,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
-        <div class="ad-invoice-total"><span>Total</span><strong th:text="|₡${#numbers.formatDecimal(factura.total,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
-        <div class="ad-row-actions ad-invoice-actions"><button type="button" class="ad-btn ad-btn-light" onclick="window.print()">Imprimir</button><form th:if="${factura.estado == 'EMITIDA'}" th:action="@{/factura/anular}" method="post" onsubmit="return confirm('¿Deseas anular esta factura?')"><input type="hidden" name="idFactura" th:value="${factura.id}"><button class="ad-btn ad-btn-primary" type="submit">Anular factura</button></form></div>
+        <div class="ad-overview-row"><span>[[#{ui.subtotal}]]</span><strong th:text="|₡${#numbers.formatDecimal(factura.subtotal,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
+        <div class="ad-overview-row"><span>[[#{ui.impuesto}]]</span><strong th:text="|₡${#numbers.formatDecimal(factura.impuesto,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
+        <div class="ad-invoice-total"><span>[[#{ui.total}]]</span><strong th:text="|₡${#numbers.formatDecimal(factura.total,1,'POINT',2,'COMMA')}|">₡0,00</strong></div>
+        <div class="ad-row-actions ad-invoice-actions"><button type="button" class="ad-btn ad-btn-light" onclick="window.print()">[[#{ui.imprimir}]]</button><form th:if="${factura.estado == 'EMITIDA'}" th:action="@{/factura/anular}" method="post" th:data-confirm="#{ui.deseas.anular.esta.factura}" onsubmit="return confirm(this.dataset.confirm)"><input type="hidden" name="idFactura" th:value="${factura.id}"><button class="ad-btn ad-btn-primary" type="submit">[[#{ui.anular.factura}]]</button></form></div>
     </section>
 </div></main></div>
 <th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,16 +9,16 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">SEGURIDAD Y ACCESO</span><h1>Modificar usuario</h1><p>Actualiza el correo o el estado de la cuenta.</p></div><a class="ad-btn ad-btn-light" th:href="@{/usuario/listado}">Volver al listado</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.seguridad.y.acceso}]]</span><h1>[[#{ui.modificar.usuario}]]</h1><p>[[#{ui.actualiza.el.correo.o.el.estado.de.la.cuenta}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{/usuario/listado}">[[#{ui.volver.al.listado}]]</a></section>
             <section class="ad-panel ad-form-panel">
                 <form th:action="@{/usuario/guardar}" th:object="${usuario}" method="post" class="ad-form-grid">
                     <input type="hidden" th:field="*{id}">
                     <input type="hidden" th:field="*{empleadoId}">
                     <input type="hidden" th:field="*{clienteId}">
-                    <div class="ad-field"><label for="correoUsuario">Correo electrónico</label><input id="correoUsuario" class="form-control" type="email" th:field="*{correo}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="contrasenaUsuario">Nueva contraseña (opcional)</label><input id="contrasenaUsuario" class="form-control" type="password" th:field="*{contrasena}" minlength="8" maxlength="72" autocomplete="new-password"><small>Déjala en blanco para conservar la contraseña actual.</small></div>
-                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Cuenta activa</label></div>
-                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/usuario/listado}">Cancelar</a></div>
+                    <div class="ad-field"><label for="correoUsuario">[[#{ui.correo.electronico}]]</label><input id="correoUsuario" class="form-control" type="email" th:field="*{correo}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="contrasenaUsuario">[[#{ui.nueva.contrasena.opcional}]]</label><input id="contrasenaUsuario" class="form-control" type="password" th:field="*{contrasena}" minlength="8" maxlength="72" autocomplete="new-password"><small>[[#{ui.dejala.en.blanco.para.conservar.la.contrasena.actual}]]</small></div>
+                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> [[#{ui.cuenta.activa}]]</label></div>
+                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/usuario/listado}">[[#{ui.cancelar}]]</a></div>
                 </form>
             </section>
         </div>

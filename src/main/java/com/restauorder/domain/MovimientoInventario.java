@@ -25,12 +25,12 @@ public class MovimientoInventario implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "inventario_id", nullable = false)
-    @NotNull(message = "Debe indicar el inventario.")
+    @NotNull(message = "{validacion.debe.indicar.el.inventario}")
     private Inventario inventario;
 
     @ManyToOne
     @JoinColumn(name = "empleado_id", nullable = false)
-    @NotNull(message = "Debe indicar el empleado responsable.")
+    @NotNull(message = "{validacion.debe.indicar.el.empleado.responsable}")
     private Empleado empleado;
 
     @ManyToOne
@@ -42,30 +42,30 @@ public class MovimientoInventario implements Serializable {
     private Pedido pedido;
 
     @Column(nullable = false, length = 30)
-    @NotBlank(message = "El tipo de movimiento es obligatorio.")
-    @Pattern(regexp = "ENTRADA_COMPRA|SALIDA_PEDIDO|AJUSTE_ENTRADA|AJUSTE_SALIDA|DEVOLUCION",message = "El tipo de movimiento no es válido.")
+    @NotBlank(message = "{validacion.el.tipo.de.movimiento.es.obligatorio}")
+    @Pattern(regexp = "ENTRADA_COMPRA|SALIDA_PEDIDO|AJUSTE_ENTRADA|AJUSTE_SALIDA|DEVOLUCION",message = "{validacion.el.tipo.de.movimiento.no.es.valido}")
     private String tipo;
 
     @Column(nullable = false)
-    @NotNull(message = "Debe indicar la cantidad.")
-    @Min(value = 1,message = "La cantidad debe ser mayor que cero.")
+    @NotNull(message = "{validacion.debe.indicar.la.cantidad}")
+    @Min(value = 1,message = "{validacion.la.cantidad.debe.ser.mayor.que.cero}")
     private Integer cantidad;
 
     @Column(name = "stock_anterior", nullable = false)
-    @NotNull(message = "Debe indicar las existencias anteriores.")
-    @Min(value = 0,message = "Las existencias anteriores no pueden ser negativas.")
+    @NotNull(message = "{validacion.debe.indicar.las.existencias.anteriores}")
+    @Min(value = 0,message = "{validacion.las.existencias.anteriores.no.pueden.ser.negativas}")
     private Integer stockAnterior;
 
     @Column(name = "stock_nuevo", nullable = false)
-    @NotNull(message = "Debe indicar las existencias nuevas.")
-    @Min(value = 0,message = "Las existencias nuevas no pueden ser negativas.")
+    @NotNull(message = "{validacion.debe.indicar.las.existencias.nuevas}")
+    @Min(value = 0,message = "{validacion.las.existencias.nuevas.no.pueden.ser.negativas}")
     private Integer stockNuevo;
 
     @Column(name = "fecha_hora", nullable = false)
-    @NotNull(message = "La fecha del movimiento es obligatoria.")
+    @NotNull(message = "{validacion.la.fecha.del.movimiento.es.obligatoria}")
     private LocalDateTime fechaHora = LocalDateTime.now();
 
     @Column(length = 255)
-    @Size(max = 255,message = "La observación no puede superar los 255 caracteres.")
+    @Size(max = 255,message = "{validacion.la.observacion.no.puede.superar.los.255.caracteres}")
     private String observacion;
 }

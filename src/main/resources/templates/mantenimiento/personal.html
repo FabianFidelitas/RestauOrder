@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{mantenimiento/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -12,44 +12,44 @@
       <div th:replace="~{mantenimiento/fragmentos :: mensajes}"></div>
 
 <section class="ad-heading">
-    <div><h1>Resumen de mantenimiento</h1><p th:insert="~{mantenimiento/fragmentos :: contexto}"></p></div>
-    <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/tareas}">Ver tareas operativas</a>
+    <div><h1>[[#{ui.resumen.de.mantenimiento}]]</h1><p th:insert="~{mantenimiento/fragmentos :: contexto}"></p></div>
+    <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/tareas}">[[#{ui.ver.tareas.operativas}]]</a>
 </section>
 <section class="ad-stats mt-resumen-cifras">
-    <article class="ad-stat ad-stat-dark"><span class="ad-stat-top">Actualizaciones pendientes <svg class="ad-ico"><use href="#ad-bell"/></svg></span>
+    <article class="ad-stat ad-stat-dark"><span class="ad-stat-top">[[#{ui.actualizaciones.pendientes}]] <svg class="ad-ico"><use href="#ad-bell"/></svg></span>
         <strong th:text="${#lists.size(resumen.pendientes)}">0</strong></article>
-    <article class="ad-stat"><span class="ad-stat-top">Completadas por mí este mes <svg class="ad-ico"><use href="#mt-check"/></svg></span>
+    <article class="ad-stat"><span class="ad-stat-top">[[#{ui.completadas.por.mi.este.mes}]] <svg class="ad-ico"><use href="#mt-check"/></svg></span>
         <strong th:text="${resumen.completadasMes}">0</strong></article>
 </section>
 <section class="ad-panel mb-3" aria-labelledby="tituloCumplimiento" id="avanceTareas">
-    <div class="ad-panel-head"><div><h2 id="tituloCumplimiento">Cumplimiento de tareas</h2>
-        <p th:text="${historico ? 'Cierres registrados y tareas que siguen pendientes.' : 'Cierres del mes y tareas que siguen pendientes.'}"></p></div>
-        <nav class="mt-periodos" aria-label="Período del resumen">
-            <a th:href="@{/mantenimiento/personal}" th:attr="aria-current=${!historico ? 'page' : null}">Este mes</a>
-            <a th:href="@{/mantenimiento/personal(historico=true)}" th:attr="aria-current=${historico ? 'page' : null}">Histórico</a>
+    <div class="ad-panel-head"><div><h2 id="tituloCumplimiento">[[#{ui.cumplimiento.de.tareas}]]</h2>
+        <p th:text="${historico ? #messages.msg('ui.cierres.registrados.y.tareas.que.siguen.pendientes') : #messages.msg('ui.cierres.del.mes.y.tareas.que.siguen.pendientes')}"></p></div>
+        <nav class="mt-periodos" aria-label="Periodo del resumen" th:aria-label="#{ui.periodo.del.resumen}">
+            <a th:href="@{/mantenimiento/personal}" th:attr="aria-current=${!historico ? 'page' : null}">[[#{ui.este.mes}]]</a>
+            <a th:href="@{/mantenimiento/personal(historico=true)}" th:attr="aria-current=${historico ? 'page' : null}">[[#{ui.historico}]]</a>
         </nav>
-        <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/personal(historico=${historico})}">↻ Actualizar ahora</a></div>
+        <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/personal(historico=${historico})}">[[#{ui.actualizar.ahora}]]</a></div>
     <div class="mt-resumen-columnas">
     <div class="mt-avance">
         <svg viewBox="0 0 180 180" class="mt-anillo" role="img" aria-labelledby="tituloAnillo">
-            <title id="tituloAnillo" th:text="|${#lists.size(avance.cierres)} cierres del período y ${#lists.size(avance.pendientes)} tareas pendientes|">Avance de tareas</title>
+            <title id="tituloAnillo" th:text="#{ui.0.cierres.del.periodo.y.1.tareas.pendientes(${#lists.size(avance.cierres)},${#lists.size(avance.pendientes)})}">Avance de tareas</title>
             <circle cx="90" cy="90" r="71" class="mt-anillo-base"
                     th:classappend="${#lists.isEmpty(avance.cierres) and #lists.isEmpty(avance.pendientes)} ? 'sin-datos'"/>
             <circle cx="90" cy="90" r="71" pathLength="100" transform="rotate(-90 90 90)" class="mt-anillo-avance"
                     th:if="${!#lists.isEmpty(avance.cierres)}"
                     th:attr="stroke-dasharray=|${100.0 * #lists.size(avance.cierres) / (#lists.size(avance.cierres) + #lists.size(avance.pendientes))} 100|"/>
             <text x="90" y="91" class="mt-anillo-valor" th:text="${#lists.isEmpty(avance.cierres) and #lists.isEmpty(avance.pendientes) ? '—' : avance.porcentaje + '%'}">—</text>
-            <text x="90" y="111" class="mt-anillo-etiqueta">completado</text>
+            <text x="90" y="111" class="mt-anillo-etiqueta">[[#{ui.completado}]]</text>
         </svg>
         <div class="mt-leyenda">
-            <a href="#cierresTareas"><span class="mt-marca-cierre"></span><span th:text="${historico ? 'Cierres históricos' : 'Cierres este mes'}"></span> <strong th:text="${#lists.size(avance.cierres)}">0</strong></a>
-            <a href="#pendientesTareas"><span class="mt-marca-pendiente"></span>Pendientes ahora <strong th:text="${#lists.size(avance.pendientes)}">0</strong></a>
+            <a href="#cierresTareas"><span class="mt-marca-cierre"></span><span th:text="${historico ? #messages.msg('ui.cierres.historicos') : #messages.msg('ui.cierres.este.mes')}"></span> <strong th:text="${#lists.size(avance.cierres)}">0</strong></a>
+            <a href="#pendientesTareas"><span class="mt-marca-pendiente"></span>[[#{ui.pendientes.ahora}]] <strong th:text="${#lists.size(avance.pendientes)}">0</strong></a>
         </div>
     </div>
-        <section><h3 id="pendientesTareas">Pendientes</h3>
+        <section><h3 id="pendientesTareas">[[#{ui.pendientes}]]</h3>
             <ul class="mt-lista-resumen" th:unless="${#lists.isEmpty(avance.pendientes)}">
                 <li th:each="t : ${avance.pendientes}"><svg class="ad-ico"><use href="#mt-clock"/></svg>
-                    <div><strong th:text="${t.titulo}"></strong><small th:text="${t.prioridad}"></small></div></li>
+                    <div><strong th:text="${t.titulo}"></strong><small th:text="${(#messages.msgOrNull('valor.' + t.prioridad) ?: t.prioridad)}"></small></div></li>
             </ul>
             <div class="mt-pendientes-vacio" th:if="${#lists.isEmpty(avance.pendientes)}">
                 <svg viewBox="0 0 120 96" width="100" aria-hidden="true">
@@ -57,26 +57,26 @@
                     <path d="M20 50h87l-8 33H14z" fill="#eddfc3"/>
                     <circle cx="64" cy="39" r="17" fill="#278660"/><path d="m56 39 6 6 11-13" fill="none" stroke="white" stroke-width="4"/>
                     <path d="m34 24-4-7m55 7 5-6m-22-7 2-6" stroke="#d2a256" stroke-linecap="round" stroke-width="4"/>
-                </svg><p>No hay tareas pendientes.</p>
+                </svg><p>[[#{ui.no.hay.tareas.pendientes}]]</p>
             </div></section>
-        <section><h3 id="cierresTareas" th:text="${historico ? 'Completadas en el histórico' : 'Completadas este mes'}"></h3>
+        <section><h3 id="cierresTareas" th:text="${historico ? #messages.msg('ui.completadas.en.el.historico') : #messages.msg('ui.completadas.este.mes')}"></h3>
             <ul class="mt-lista-resumen" th:unless="${#lists.isEmpty(avance.cierres)}">
                 <li th:each="c : ${avance.cierres}"><svg class="ad-ico"><use href="#mt-check"/></svg>
                     <div><strong th:text="${c.titulo}"></strong>
                     <small th:text="|${#temporals.format(c.fecha, 'dd/MM/yyyy')} ${c.autor != null ? '· ' + c.autor : ''}|"></small>
-                    <span class="ad-pill ad-pill-ok">Completada</span></div></li></ul>
-            <p th:if="${#lists.isEmpty(avance.cierres)}">Aún no hay cierres en este período.</p></section>
+                    <span class="ad-pill ad-pill-ok">[[#{ui.completada}]]</span></div></li></ul>
+            <p th:if="${#lists.isEmpty(avance.cierres)}">[[#{ui.aun.no.hay.cierres.en.este.periodo}]]</p></section>
     </div>
 </section>
 <section class="ad-panel">
-    <div class="ad-panel-head"><h2>Actualizaciones pendientes</h2>
-        <a class="ad-text-link" th:href="@{/mantenimiento/actualizaciones}">Gestionar actualizaciones</a></div>
+    <div class="ad-panel-head"><h2>[[#{ui.actualizaciones.pendientes}]]</h2>
+        <a class="ad-text-link" th:href="@{/mantenimiento/actualizaciones}">[[#{ui.gestionar.actualizaciones}]]</a></div>
     <div class="ad-table-wrap"><table class="ad-table">
-        <thead><tr><th>Actualización</th><th>Estado</th><th>Programada para</th></tr></thead>
+        <thead><tr><th>[[#{ui.actualizacion}]]</th><th>[[#{ui.estado}]]</th><th>[[#{ui.programada.para}]]</th></tr></thead>
         <tbody><tr th:each="a : ${resumen.pendientes}"><td th:text="${a.titulo}"></td>
-            <td th:text="${a.estado == 'EN_PROGRESO' ? 'En progreso' : 'Planificada'}"></td>
-            <td th:text="${a.programadaPara != null ? #temporals.format(a.programadaPara, 'dd/MM/yyyy HH:mm') : 'Sin programar'}"></td></tr>
-            <tr th:if="${#lists.isEmpty(resumen.pendientes)}"><td colspan="3" class="ad-empty">No hay actualizaciones pendientes.</td></tr>
+            <td th:text="${a.estado == 'EN_PROGRESO' ? #messages.msg('ui.en.progreso') : #messages.msg('ui.planificada')}"></td>
+            <td th:text="${a.programadaPara != null ? #temporals.format(a.programadaPara, 'dd/MM/yyyy HH:mm') : #messages.msg('ui.sin.programar')}"></td></tr>
+            <tr th:if="${#lists.isEmpty(resumen.pendientes)}"><td colspan="3" class="ad-empty">[[#{ui.no.hay.actualizaciones.pendientes}]]</td></tr>
         </tbody></table></div>
 </section>
 </div></main></div>

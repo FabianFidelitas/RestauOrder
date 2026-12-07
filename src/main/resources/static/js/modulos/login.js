@@ -11,7 +11,7 @@
         const mostrar = contrasena.type === "password";
         contrasena.type = mostrar ? "text" : "password";
         botonContrasena.setAttribute("aria-pressed", String(mostrar));
-        botonContrasena.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+        botonContrasena.setAttribute("aria-label", mostrar ? window.roText["ui.ocultar.contrasena"] : window.roText["ui.mostrar.contrasena"]);
         botonContrasena.querySelector("use").setAttribute("href", mostrar ? "#icono-eye-off" : "#icono-eye");
     });
 

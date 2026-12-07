@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,14 +9,14 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">RELACIONES</span><h1>Modificar cliente</h1><p>Actualiza los datos del cliente seleccionado.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.relaciones}]]</span><h1>[[#{ui.modificar.cliente}]]</h1><p>[[#{ui.actualiza.los.datos.del.cliente.seleccionado}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar cliente</h2><p>Los datos se actualizarán en su ficha.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.cliente}]]</h2><p>[[#{ui.los.datos.se.actualizaran.en.su.ficha}]]</p></div></div>
 <form th:action="@{/cliente/guardar}" th:object="${cliente}" method="post" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label for="empresaCliente">Empresa</label><input id="empresaCliente" class="form-control" th:value="*{empresa.nombreEmpresa}" readonly></div>
-<div class="ad-field"><label for="f_nombre">Nombre</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_primerApellido">Primer apellido</label><input id="f_primerApellido" class="form-control" type="text" th:field="*{primerApellido}" maxlength="100" required></div><div class="ad-field"><label for="f_segundoApellido">Segundo apellido</label><input id="f_segundoApellido" class="form-control" type="text" th:field="*{segundoApellido}" maxlength="100" required></div><div class="ad-field"><label for="f_identificacion">Identificación</label><input id="f_identificacion" class="form-control" type="text" th:field="*{identificacion}" maxlength="30"></div><div class="ad-field"><label for="f_telefono">Teléfono</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20"></div><div class="ad-field"><label for="f_correo">Correo</label><input id="f_correo" class="form-control" type="email" th:field="*{correo}" maxlength="100"></div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/cliente/listado}">Cancelar</a></div>
+<div class="ad-field"><label for="empresaCliente">[[#{ui.empresa}]]</label><input id="empresaCliente" class="form-control" th:value="*{empresa.nombreEmpresa}" readonly></div>
+<div class="ad-field"><label for="f_nombre">[[#{ui.nombre}]]</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_primerApellido">[[#{ui.primer.apellido}]]</label><input id="f_primerApellido" class="form-control" type="text" th:field="*{primerApellido}" maxlength="100" required></div><div class="ad-field"><label for="f_segundoApellido">[[#{ui.segundo.apellido}]]</label><input id="f_segundoApellido" class="form-control" type="text" th:field="*{segundoApellido}" maxlength="100" required></div><div class="ad-field"><label for="f_identificacion">[[#{ui.identificacion}]]</label><input id="f_identificacion" class="form-control" type="text" th:field="*{identificacion}" maxlength="30"></div><div class="ad-field"><label for="f_telefono">[[#{ui.telefono}]]</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20"></div><div class="ad-field"><label for="f_correo">[[#{ui.correo}]]</label><input id="f_correo" class="form-control" type="email" th:field="*{correo}" maxlength="100"></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/cliente/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

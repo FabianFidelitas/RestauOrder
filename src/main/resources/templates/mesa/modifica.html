@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,13 +9,13 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">OPERACIÓN</span><h1>Modificar mesa</h1><p>Actualiza los datos de la mesa seleccionada.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.operacion}]]</span><h1>[[#{ui.modificar.mesa}]]</h1><p>[[#{ui.actualiza.los.datos.de.la.mesa.seleccionada}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar mesa</h2><p>El estado también puede cambiarse desde el listado.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.mesa}]]</h2><p>[[#{ui.el.estado.tambien.puede.cambiarse.desde.el.listado}]]</p></div></div>
 <form th:action="@{/mesa/guardar}" th:object="${mesa}" method="post" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Sucursal</label><select class="form-select" th:field="*{sucursal.id}"><option value="">Seleccione</option><option th:each="op : ${sucursales}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_numero">Número de mesa</label><input id="f_numero" class="form-control" type="number" th:field="*{numero}" min="1" required></div><div class="ad-field"><label for="f_capacidad">Capacidad de personas</label><input id="f_capacidad" class="form-control" type="number" th:field="*{capacidad}" min="1" required></div><div class="ad-field"><label>Estado</label><select class="form-select" th:field="*{estado}"><option value="">Seleccione</option><option th:each="op : ${estados}" th:value="${op}" th:text="${op}"></option></select></div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/mesa/listado}">Cancelar</a></div>
+<div class="ad-field"><label>[[#{ui.sucursal}]]</label><select class="form-select" th:field="*{sucursal.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${sucursales}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_numero">[[#{ui.numero.de.mesa}]]</label><input id="f_numero" class="form-control" type="number" th:field="*{numero}" min="1" required></div><div class="ad-field"><label for="f_capacidad">[[#{ui.capacidad.de.personas}]]</label><input id="f_capacidad" class="form-control" type="number" th:field="*{capacidad}" min="1" required></div><div class="ad-field"><label>[[#{ui.estado}]]</label><select class="form-select" th:field="*{estado}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${estados}" th:value="${op}" th:text="${(#messages.msgOrNull('valor.' + op) ?: op)}"></option></select></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/mesa/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

@@ -25,22 +25,22 @@ public class Mesa implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "sucursal_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una sucursal.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.sucursal}")
     private Sucursal sucursal;
 
     @Column(nullable = false)
-    @NotNull(message = "Debe indicar el número de mesa.")
-    @Min(value = 1,message = "El número de mesa debe ser mayor que cero.")
+    @NotNull(message = "{validacion.debe.indicar.el.numero.de.mesa}")
+    @Min(value = 1,message = "{validacion.el.numero.de.mesa.debe.ser.mayor.que.cero}")
     private Integer numero;
 
     @Column(nullable = false)
-    @NotNull(message = "Debe indicar la capacidad de la mesa.")
-    @Min(value = 1,message = "La capacidad debe ser mayor que cero.")
+    @NotNull(message = "{validacion.debe.indicar.la.capacidad.de.la.mesa}")
+    @Min(value = 1,message = "{validacion.la.capacidad.debe.ser.mayor.que.cero}")
     private Integer capacidad;
 
     @Column(nullable = false, length = 20)
-    @NotBlank(message = "El estado de la mesa es obligatorio.")
-    @Pattern(regexp = "DISPONIBLE|OCUPADA|RESERVADA|INACTIVA",message = "El estado de la mesa no es válido."
+    @NotBlank(message = "{validacion.el.estado.de.la.mesa.es.obligatorio}")
+    @Pattern(regexp = "DISPONIBLE|OCUPADA|RESERVADA|INACTIVA",message = "{validacion.el.estado.de.la.mesa.no.es.valido}"
     )
     private String estado = "DISPONIBLE";
 

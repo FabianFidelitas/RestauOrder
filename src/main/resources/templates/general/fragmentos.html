@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RestauOrder | Portal operativo</title>
+    <title>[[#{ui.restauorder.portal.operativo}]]</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/login.css}">
     <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
+    <th:block th:replace="~{general/fragmentos :: textosJs}"></th:block>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" th:fragment="iconos" class="iconos-definiciones" aria-hidden="true">
@@ -27,19 +28,19 @@
 </svg>
 
 <header th:fragment="header" class="marca-restaurante">
-    <a class="marca-enlace" th:href="@{/}" href="/" aria-label="RestauOrder, inicio">
+    <a class="marca-enlace" th:href="@{/}" href="/" aria-label="RestauOrder, inicio" th:aria-label="#{ui.restauorder.inicio}">
         <span class="marca-simbolo" aria-hidden="true">R!</span>
-        <span class="marca-texto"><span>Restaurante</span><small>IN SITE · DELIVERY</small></span>
+        <span class="marca-texto"><span>[[#{ui.restaurante}]]</span><small>[[#{ui.in.site.delivery}]]</small></span>
     </a>
 </header>
 
-<footer th:fragment="footer" class="pie-acceso">RestauOrder <span aria-hidden="true">·</span> Una mejor experiencia, en cada pedido.</footer>
+<footer th:fragment="footer" class="pie-acceso">RestauOrder <span aria-hidden="true">·</span> [[#{ui.una.mejor.experiencia.en.cada.pedido}]]</footer>
 <section th:fragment="avisos">
     <div class="modal fade" id="ayudaAcceso" tabindex="-1" aria-labelledby="tituloAyuda" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-            <div class="modal-header"><h2 class="modal-title fs-5" id="tituloAyuda">¿Necesitas recuperar tu acceso?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-            <div class="modal-body">La recuperación de contraseña todavía no está habilitada. Consulta con la administración del restaurante.</div>
-            <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>
+            <div class="modal-header"><h2 class="modal-title fs-5" id="tituloAyuda">[[#{ui.necesitas.recuperar.tu.acceso}]]</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" th:aria-label="#{ui.cerrar}"></button></div>
+            <div class="modal-body">[[#{ui.la.recuperacion.de.contrasena.todavia.no.esta.habilitada.c}]]</div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">[[#{ui.entendido}]]</button></div>
         </div></div>
     </div>
 </section>
@@ -57,8 +58,8 @@
             th:attr="aria-label=|Ver datos de ${perfilUsuario.nombreCompleto}|,title=|${perfilUsuario.nombreCompleto} · ${perfilUsuario.rol}|">
         <span class="ro-perfil-avatar" th:text="${perfilUsuario.iniciales}">AD</span>
         <span class="ro-perfil-copy">
-            <strong th:text="${perfilUsuario.etiqueta}">Administrador</strong>
-            <small th:text="${perfilUsuario.subtitulo}">Panel de control</small>
+            <strong th:text="${#messages.msgOrNull('rotulo.' + perfilUsuario.etiqueta) ?: perfilUsuario.etiqueta}">Administrador</strong>
+            <small th:text="${#messages.msgOrNull('rotulo.' + perfilUsuario.subtitulo) ?: perfilUsuario.subtitulo}">Panel de control</small>
         </span>
         <span class="ro-perfil-chevron" aria-hidden="true">›</span>
     </button>
@@ -73,40 +74,77 @@
                     <div class="ro-perfil-modal-titulo">
                         <span class="ro-perfil-avatar" th:text="${perfilUsuario.iniciales}">AD</span>
                         <div>
-                            <h2 class="modal-title fs-5" id="tituloModalPerfilUsuario">Datos del usuario</h2>
-                            <p th:text="${perfilUsuario.rol}">Administrador</p>
+                            <h2 class="modal-title fs-5" id="tituloModalPerfilUsuario">[[#{ui.datos.del.usuario}]]</h2>
+                            <p th:text="${(#messages.msgOrNull('valor.' + perfilUsuario.rol) ?: perfilUsuario.rol)}">Administrador</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" th:aria-label="#{ui.cerrar}"></button>
                 </div>
                 <div class="modal-body">
                     <dl class="ro-perfil-datos">
-                        <div><dt>Nombre completo</dt><dd th:text="${perfilUsuario.nombreCompleto}">Nombre del usuario</dd></div>
-                        <div><dt>Correo electrónico</dt><dd th:text="${perfilUsuario.correo}">correo@restauorder.local</dd></div>
-                        <div><dt>Rol</dt><dd th:text="${perfilUsuario.rol}">Administrador</dd></div>
-                        <div><dt>Identificación</dt><dd th:text="${perfilUsuario.identificacion}">No registrada</dd></div>
-                        <div><dt>Teléfono</dt><dd th:text="${perfilUsuario.telefono}">No registrado</dd></div>
-                        <div><dt>Empresa activa</dt><dd th:text="${perfilUsuario.empresa}">Empresa</dd></div>
-                        <div th:if="${perfilUsuario.rol != 'Administrador'}"><dt>Sucursal</dt><dd th:text="${perfilUsuario.sucursal}">Sucursal</dd></div>
-                        <div th:if="${perfilUsuario.rol != 'Administrador' and perfilUsuario.rol != 'Cliente'}"><dt>Fecha de ingreso</dt><dd th:text="${perfilUsuario.fechaIngreso}">No aplica</dd></div>
-                        <div><dt>Estado de la cuenta</dt><dd><span class="ro-perfil-estado" th:text="${perfilUsuario.estado}">Activa</span></dd></div>
+                        <div><dt>[[#{ui.nombre.completo}]]</dt><dd th:text="${perfilUsuario.nombreCompleto}">Nombre del usuario</dd></div>
+                        <div><dt>[[#{ui.correo.electronico}]]</dt><dd th:text="${perfilUsuario.correo}">correo@restauorder.local</dd></div>
+                        <div><dt>[[#{ui.rol}]]</dt><dd th:text="${(#messages.msgOrNull('valor.' + perfilUsuario.rol) ?: perfilUsuario.rol)}">Administrador</dd></div>
+                        <div><dt>[[#{ui.identificacion}]]</dt><dd th:text="${perfilUsuario.identificacion}">No registrada</dd></div>
+                        <div><dt>[[#{ui.telefono}]]</dt><dd th:text="${perfilUsuario.telefono}">No registrado</dd></div>
+                        <div><dt>[[#{ui.empresa.activa}]]</dt><dd th:text="${perfilUsuario.empresa}">Empresa</dd></div>
+                        <div th:if="${perfilUsuario.rol != 'Administrador'}"><dt>[[#{ui.sucursal}]]</dt><dd th:text="${perfilUsuario.sucursal}">Sucursal</dd></div>
+                        <div th:if="${perfilUsuario.rol != 'Administrador' and perfilUsuario.rol != 'Cliente'}"><dt>[[#{ui.fecha.de.ingreso}]]</dt><dd th:text="${perfilUsuario.fechaIngreso}">No aplica</dd></div>
+                        <div><dt>[[#{ui.estado.de.la.cuenta}]]</dt><dd><span class="ro-perfil-estado" th:text="${(#messages.msgOrNull('valor.' + perfilUsuario.estado) ?: perfilUsuario.estado)}">Activa</span></dd></div>
                     </dl>
-                    <p class="ro-perfil-nota">Estos datos corresponden a la cuenta con la que iniciaste sesión.</p>
+                    <p class="ro-perfil-nota">[[#{ui.estos.datos.corresponden.a.la.cuenta.con.la.que.iniciaste}]]</p>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn ro-perfil-cerrar" data-bs-dismiss="modal">Cerrar</button></div>
+                <div class="modal-footer"><button type="button" class="btn ro-perfil-cerrar" data-bs-dismiss="modal">[[#{ui.cerrar}]]</button></div>
             </div>
         </div>
     </div>
 </section>
 
-<nav th:fragment="navegacionAdministrador(seccion)" th:if="${esAdministrador or esGerente}" class="ro-admin-nav-wrap" aria-label="Áreas de RestauOrder">
-    <a th:href="@{${rutaInicioPanel}}" th:classappend="${seccion == 'administracion'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'administracion' ? 'page' : null}" th:text="${esGerente ? 'Gerencia' : 'Administración'}">Administración</a>
-    <a th:href="@{/cocina/inicio}" th:classappend="${seccion == 'cocina'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'cocina' ? 'page' : null}">Cocina</a>
-    <a th:href="@{/mesero/tablero}" th:classappend="${seccion == 'meseros'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'meseros' ? 'page' : null}">Meseros</a>
-    <a th:href="@{/cajero/tablero}" th:classappend="${seccion == 'caja'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'caja' ? 'page' : null}">Caja</a>
-    <a th:href="@{/mantenimiento/estado}" th:classappend="${seccion == 'mantenimiento'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'mantenimiento' ? 'page' : null}">Mantenimiento</a>
-    <a th:if="${esAdministrador}" th:href="@{/menu/menu}" th:classappend="${seccion == 'menu'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'menu' ? 'page' : null}">Portal cliente</a>
+<nav th:fragment="navegacionAdministrador(seccion)" th:if="${esAdministrador or esGerente}" class="ro-admin-nav-wrap" aria-label="Areas de RestauOrder" th:aria-label="#{ui.areas.de.restauorder}">
+    <a th:href="@{${rutaInicioPanel}}" th:classappend="${seccion == 'administracion'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'administracion' ? 'page' : null}" th:text="${esGerente ? #messages.msg('ui.gerencia.2') : #messages.msg('ui.administracion.2')}">Administracion</a>
+    <a th:href="@{/cocina/inicio}" th:classappend="${seccion == 'cocina'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'cocina' ? 'page' : null}">[[#{ui.cocina.2}]]</a>
+    <a th:href="@{/mesero/tablero}" th:classappend="${seccion == 'meseros'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'meseros' ? 'page' : null}">[[#{ui.meseros}]]</a>
+    <a th:href="@{/cajero/tablero}" th:classappend="${seccion == 'caja'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'caja' ? 'page' : null}">[[#{ui.caja.2}]]</a>
+    <a th:href="@{/mantenimiento/estado}" th:classappend="${seccion == 'mantenimiento'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'mantenimiento' ? 'page' : null}">[[#{ui.mantenimiento}]]</a>
+    <a th:if="${esAdministrador}" th:href="@{/menu/menu}" th:classappend="${seccion == 'menu'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'menu' ? 'page' : null}">[[#{ui.portal.cliente}]]</a>
 </nav>
 
+<form th:fragment="idioma" method="get" class="ro-idioma" th:aria-label="#{ui.idioma}">
+    <th:block th:each="campo : ${param}">
+        <input th:if="${campo.key != 'lang'}" th:each="valor : ${campo.value}" type="hidden" th:name="${campo.key}" th:value="${valor}">
+    </th:block>
+    <button type="submit" name="lang" value="es" lang="es" aria-label="Español" th:attr="aria-pressed=${#locale.language == 'es'}">ES</button>
+    <button type="submit" name="lang" value="en" lang="en" aria-label="English" th:attr="aria-pressed=${#locale.language == 'en'}">EN</button>
+</form>
+<script th:fragment="textosJs" th:inline="javascript">
+    window.roText = {
+        "ui.actualizacion.automatica": [[#{ui.actualizacion.automatica}]],
+        "ui.actualizacion.automatica.cada.30.s": [[#{ui.actualizacion.automatica.cada.30.s}]],
+        "ui.actualizacion.pausada": [[#{ui.actualizacion.pausada}]],
+        "ui.agregar.una.unidad": [[#{ui.agregar.una.unidad}]],
+        "ui.el.monto.debe.ser.mayor.que.cero": [[#{ui.el.monto.debe.ser.mayor.que.cero}]],
+        "ui.el.monto.no.puede.superar.el.saldo.pendiente": [[#{ui.el.monto.no.puede.superar.el.saldo.pendiente}]],
+        "ui.enviando.pedido": [[#{ui.enviando.pedido}]],
+        "ui.explora.los.productos.de.la.sucursal.seleccionada": [[#{ui.explora.los.productos.de.la.sucursal.seleccionada}]],
+        "ui.guardando": [[#{ui.guardando}]],
+        "ui.guardar.en.favoritos": [[#{ui.guardar.en.favoritos}]],
+        "ui.indicaciones": [[#{ui.indicaciones}]],
+        "ui.inicio.resumen.de.la.sucursal.cocina.tablero.de.pedidos.y": [[#{ui.inicio.resumen.de.la.sucursal.cocina.tablero.de.pedidos.y}]],
+        "ui.la.propina.no.puede.ser.negativa": [[#{ui.la.propina.no.puede.ser.negativa}]],
+        "ui.mis.favoritos": [[#{ui.mis.favoritos}]],
+        "ui.mostrar.contrasena": [[#{ui.mostrar.contrasena}]],
+        "ui.ocultar.contrasena": [[#{ui.ocultar.contrasena}]],
+        "ui.producto": [[#{ui.producto}]],
+        "ui.productos.de.la.categoria": [[#{ui.productos.de.la.categoria}]],
+        "ui.productos.del.menu": [[#{ui.productos.del.menu}]],
+        "ui.quitar.este.producto": [[#{ui.quitar.este.producto}]],
+        "ui.quitar.producto": [[#{ui.quitar.producto}]],
+        "ui.quitar.una.unidad": [[#{ui.quitar.una.unidad}]],
+        "ui.registra.el.correo.en.la.ficha.de.esta.persona": [[#{ui.registra.el.correo.en.la.ficha.de.esta.persona}]],
+        "ui.registrando": [[#{ui.registrando}]],
+        "ui.selecciona.un.empleado.o.cliente": [[#{ui.selecciona.un.empleado.o.cliente}]],
+        "ui.tus.productos.guardados.en.este.navegador": [[#{ui.tus.productos.guardados.en.este.navegador}]]
+    };
+</script>
 </body>
 </html>

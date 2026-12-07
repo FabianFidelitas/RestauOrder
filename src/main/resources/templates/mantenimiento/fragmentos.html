@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RestauOrder | Mantenimiento</title>
+    <title>[[#{ui.restauorder.mantenimiento}]]</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/mantenimiento.css}">
     <link rel="stylesheet" th:href="@{/css/administrador.css}">
     <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
     <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
     <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
+    <th:block th:replace="~{general/fragmentos :: textosJs}"></th:block>
 </head>
 <body>
 <svg th:fragment="iconos" class="mt-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -33,64 +34,65 @@
 <aside th:fragment="lateral(seccion)" class="ad-sidebar" id="adSidebar">
     <a class="ad-brand" th:href="@{/mantenimiento/}">
         <span class="ad-brand-mark">R!</span>
-        <span class="ad-brand-copy"><strong>RestauOrder</strong><small>MANTENIMIENTO</small></span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small>[[#{ui.mantenimiento.2}]]</small></span>
     </a>
 
-    <div class="ad-nav-caption">MANTENIMIENTO</div>
-    <nav class="ad-nav" aria-label="Secciones de mantenimiento">
+    <div class="ad-nav-caption">[[#{ui.mantenimiento.2}]]</div>
+    <nav class="ad-nav" aria-label="Secciones de mantenimiento" th:aria-label="#{ui.secciones.de.mantenimiento}">
         <a class="ad-nav-link" th:if="${esAdministrador or esGerente}" th:href="@{/mantenimiento/estado}"
            th:classappend="${seccion == 'estado' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'estado' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>Resumen empresarial</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>[[#{ui.resumen.empresarial}]]</span>
         </a>
         <a class="ad-nav-link" th:href="@{/mantenimiento/personal}"
            th:classappend="${seccion == 'personal' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'personal' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>Resumen de mantenimiento</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>[[#{ui.resumen.de.mantenimiento}]]</span>
         </a>
         <a class="ad-nav-link" th:href="@{/mantenimiento/incidencias}"
            th:classappend="${seccion == 'incidencias' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'incidencias' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-bell"/></svg><span>Incidencias</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-bell"/></svg><span>[[#{ui.incidencias}]]</span>
         </a>
         <a class="ad-nav-link" th:href="@{/mantenimiento/actualizaciones}"
            th:classappend="${seccion == 'actualizaciones' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'actualizaciones' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-box"/></svg><span>Actualizaciones</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-box"/></svg><span>[[#{ui.actualizaciones}]]</span>
         </a>
         <a class="ad-nav-link" th:if="${esAdministrador or esGerente}" th:href="@{/mantenimiento/rendimiento}"
            th:classappend="${seccion == 'rendimiento' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'rendimiento' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-search"/></svg><span>Indicadores</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-search"/></svg><span>[[#{ui.indicadores}]]</span>
         </a>
         <a class="ad-nav-link" th:href="@{/mantenimiento/tareas}"
            th:classappend="${seccion == 'tareas' ? 'activo' : ''}"
            th:attr="aria-current=${seccion == 'tareas' ? 'page' : null}">
-            <svg class="ad-ico" aria-hidden="true"><use href="#ad-check"/></svg><span>Tareas operativas</span>
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-check"/></svg><span>[[#{ui.tareas.operativas}]]</span>
         </a>
     </nav>
     <div class="ad-sidebar-bottom ro-sidebar-footer">
         <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
-        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">[[#{ui.cerrar.sesion}]] <span aria-hidden="true">↗</span></button></form>
     </div>
 </aside>
 
 <div th:fragment="cabecera" class="ad-header-shell">
     <header class="ad-topbar">
-        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
-        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong >Mantenimiento</strong></div>
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menu" th:aria-label="#{ui.abrir.menu}"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong >[[#{ui.mantenimiento}]]</strong></div>
         <div class="ad-top-actions">
             <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
-            <span class="ad-role" th:text="${esAdministrador ? 'Administración' : (esGerente ? 'Gerencia' : 'Mantenimiento')}">Mantenimiento</span>
+            <span class="ad-role" th:text="${esAdministrador ? #messages.msg('ui.administracion.2') : (esGerente ? #messages.msg('ui.gerencia.2') : #messages.msg('ui.mantenimiento'))}">Mantenimiento</span>
         </div>
-    </header>
+        <th:block th:replace="~{general/fragmentos :: idioma}"></th:block>
+</header>
     <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
 </div>
 
-<div th:fragment="mensajes" class="mt-mensajes"><div th:if="${mensajeMantenimiento != null}" class="mt-alerta mt-alerta-ok" role="status" th:text="${mensajeMantenimiento}"></div><div th:if="${errorMantenimiento != null}" class="mt-alerta mt-alerta-error" role="alert" th:text="${errorMantenimiento}"></div></div>
+<div th:fragment="mensajes" class="mt-mensajes"><div th:if="${mensajeMantenimiento != null}" class="mt-alerta mt-alerta-ok" role="status" th:text="${mensajeMantenimiento}"></div><div th:if="${errorMantenimiento != null}" class="mt-alerta mt-alerta-error" role="alert" th:text="${#messages.msgOrNull('error.operacion.' + errorMantenimiento) ?: errorMantenimiento}"></div></div>
 <th:block th:fragment="contexto">
     <span th:text="${empresaActual.nombreEmpresa}">Empresa</span> ·
-    <span th:text="${sucursalTrabajo != null ? sucursalTrabajo.nombre : 'Sin sucursal asignada'}">Sucursal</span>
+    <span th:text="${sucursalTrabajo != null ? sucursalTrabajo.nombre : #messages.msg('ui.sin.sucursal.asignada')}">Sucursal</span>
 </th:block>
 </body>
 </html>

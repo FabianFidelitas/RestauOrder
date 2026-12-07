@@ -13,7 +13,7 @@
     const ayuda = document.getElementById("ayudaCocina");
     if (ayuda) {
         ayuda.addEventListener("click", function () {
-            window.alert("Inicio: resumen de la sucursal. Cocina: tablero de pedidos y sus estados. Menú: productos y existencias de la sucursal. Las tres secciones pertenecen al módulo Cocina.");
+            window.alert(window.roText["ui.inicio.resumen.de.la.sucursal.cocina.tablero.de.pedidos.y"]);
         });
     }
 
@@ -29,7 +29,7 @@
     let categoriaElegida = "todas";
 
     function normalizar(texto) {
-        return String(texto || "").toLocaleLowerCase("es")
+        return String(texto || "").toLocaleLowerCase(document.documentElement.lang)
             .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 

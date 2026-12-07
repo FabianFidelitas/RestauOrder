@@ -192,3 +192,8 @@ select:focus-visible, textarea:focus-visible {
   color: var(--ro-ink) !important;
   box-shadow: inset 2px 0 var(--ro-orange), 0 2px 7px rgba(0, 0, 0, .04) !important;
 }
+
+.ro-idioma { display:inline-flex; align-items:center; flex-shrink:0; gap:2px; margin:0; padding:2px; border:1px solid #d7d1c9; border-radius:9px; background:white; }
+.ro-idioma button { border:0; border-radius:6px; padding:5px 8px; background:transparent; color:#554e47; font:600 .76rem/1.3 system-ui,sans-serif; }
+.ro-idioma button[aria-pressed="true"] { background:#322b25; color:white; }
+.ro-idioma button:focus-visible { outline:2px solid #ad4425; outline-offset:1px; }

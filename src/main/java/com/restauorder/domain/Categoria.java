@@ -26,17 +26,17 @@ public class Categoria implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "empresa_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una empresa.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.empresa}")
     private Empresa empresa;
 
     @Column(nullable = false, length = 50)
-    @NotBlank(message = "El nombre de la categoría es obligatorio.")
-    @Size(max = 50,message = "El nombre no puede superar los 50 caracteres."
+    @NotBlank(message = "{validacion.el.nombre.de.la.categoria.es.obligatorio}")
+    @Size(max = 50,message = "{validacion.el.nombre.no.puede.superar.los.50.caracteres}"
     )
     private String nombre;
 
     @Column(length = 255)
-    @Size(max = 255,message = "La descripción no puede superar los 255 caracteres."
+    @Size(max = 255,message = "{validacion.la.descripcion.no.puede.superar.los.255.caracteres}"
     )
     private String descripcion;
 

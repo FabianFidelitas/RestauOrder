@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Fragmentos de acceso</title></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>[[#{ui.fragmentos.de.acceso}]]</title></head>
 <body>
-<aside th:fragment="presentacion" class="panel-presentacion" aria-label="Restaurante y sucursales">
+<aside th:fragment="presentacion" class="panel-presentacion" aria-label="Restaurante y sucursales" th:aria-label="#{ui.restaurante.y.sucursales}">
     <header th:replace="~{general/fragmentos :: header}"></header>
     <div class="presentacion-texto">
-        <span class="etiqueta-vivo"><span class="punto-luz" aria-hidden="true"></span>SERVICIO EN VIVO</span>
-        <h1>Todo listo para una<br class="salto-escritorio"> hamburguesa!</h1>
-        <p>Tu perfil es muy importante para nosotros y para beneficio tuyo con notificaciones de descuentos y más.</p>
+        <span class="etiqueta-vivo"><span class="punto-luz" aria-hidden="true"></span>[[#{ui.servicio.en.vivo}]]</span>
+        <h1>[[#{ui.todo.listo.para.una}]]<br class="salto-escritorio"> [[#{ui.hamburguesa}]]</h1>
+        <p>[[#{ui.tu.perfil.es.muy.importante.para.nosotros.y.para.beneficio}]]</p>
     </div>
-    <section class="empresas-presentacion" aria-label="Empresas activas">
+    <section class="empresas-presentacion" aria-label="Empresas activas" th:aria-label="#{ui.empresas.activas}">
         <article class="tarjeta-empresa" th:each="empresa : ${empresasActivas}">
             <div class="empresa-fila">
                 <span class="empresa-icono" aria-hidden="true"><svg class="icono"><use href="#icono-flame"></use></svg></span>
@@ -17,34 +17,34 @@
                     <h2 th:text="${empresa.nombreEmpresa}"></h2>
                     <p th:text="${empresa.descripcion}"></p>
                 </div>
-                <span class="estado-empresa"><span class="punto-luz" aria-hidden="true"></span>EMPRESA ACTIVA</span>
+                <span class="estado-empresa"><span class="punto-luz" aria-hidden="true"></span>[[#{ui.empresa.activa.2}]]</span>
             </div>
         </article>
-        <p class="tarjeta-empresa" th:if="${#lists.isEmpty(empresasActivas)}">No hay empresas activas.</p>
+        <p class="tarjeta-empresa" th:if="${#lists.isEmpty(empresasActivas)}">[[#{ui.no.hay.empresas.activas}]]</p>
     </section>
 </aside>
 <section th:fragment="formulario" class="tarjeta-acceso" aria-labelledby="tituloLogin">
-    <h2 id="tituloLogin">Hola de nuevo</h2>
-    <p class="introduccion-acceso">Ingresa tus credenciales para acceder a tu área.</p>
+    <h2 id="tituloLogin">[[#{ui.hola.de.nuevo}]]</h2>
+    <p class="introduccion-acceso">[[#{ui.ingresa.tus.credenciales.para.acceder.a.tu.area}]]</p>
     <form id="loginForm" method="post" th:action="@{/login}">
-        <p role="alert" th:if="${param.error}">No se pudo iniciar sesión. Revisa el correo y la contraseña o consulta con administración.</p>
-        <p role="status" th:if="${param.logout}">Has cerrado la sesión.</p>
+        <p role="alert" th:if="${param.error}">[[#{ui.no.se.pudo.iniciar.sesion.revisa.el.correo.y.la.contrasena}]]</p>
+        <p role="status" th:if="${param.logout}">[[#{ui.has.cerrado.la.sesion}]]</p>
         <div class="campo-acceso">
-            <label class="form-label" for="correo">Correo electrónico</label>
+            <label class="form-label" for="correo">[[#{ui.correo.electronico}]]</label>
             <div class="entrada-con-icono"><svg class="icono " aria-hidden="true"><use href="#icono-user"></use></svg>
                 <input class="form-control" id="correo" name="correo" type="email" placeholder="cliente@rest.co.cr" autocomplete="username" maxlength="100" required>
             </div>
         </div>
         <div class="campo-acceso campo-contrasena">
-            <label class="form-label" for="contrasena">Contraseña</label>
+            <label class="form-label" for="contrasena">[[#{ui.contrasena}]]</label>
             <div class="entrada-con-icono"><svg class="icono " aria-hidden="true"><use href="#icono-key"></use></svg>
                 <input class="form-control" id="contrasena" name="contrasena" type="password" placeholder="••••••••••" autocomplete="current-password" required>
-                <button class="alternar-contrasena" id="alternarContrasena" type="button" aria-label="Mostrar contraseña" aria-controls="contrasena" aria-pressed="false"><svg class="icono " aria-hidden="true"><use href="#icono-eye"></use></svg></button>
+                <button class="alternar-contrasena" id="alternarContrasena" type="button" aria-label="Mostrar contraseña" th:aria-label="#{ui.mostrar.contrasena}" aria-controls="contrasena" aria-pressed="false"><svg class="icono " aria-hidden="true"><use href="#icono-eye"></use></svg></button>
             </div>
-            <p class="aviso-mayusculas" id="avisoMayusculas" hidden>Bloq Mayús está activado.</p>
+            <p class="aviso-mayusculas" id="avisoMayusculas" hidden>[[#{ui.bloq.mayus.esta.activado}]]</p>
         </div>
         
-        <button class="btn btn-primary boton-ingresar" id="botonIngresar" type="submit"><span id="textoIngresar">Ingresar</span><svg class="icono " aria-hidden="true"><use href="#icono-arrow"></use></svg></button>
+        <button class="btn btn-primary boton-ingresar" id="botonIngresar" type="submit"><span id="textoIngresar">[[#{ui.ingresar}]]</span><svg class="icono " aria-hidden="true"><use href="#icono-arrow"></use></svg></button>
     </form>
 </section>
 </body>

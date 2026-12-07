@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{mantenimiento/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -14,54 +14,54 @@
 <section class="ad-heading">
   <div>
     <div class="mt-headline">
-      <h1>Resumen empresarial</h1>
+      <h1>[[#{ui.resumen.empresarial}]]</h1>
       
     </div>
     <p><th:block th:replace="~{mantenimiento/fragmentos :: contexto}"></th:block> · <span th:text="${empresa.fechaConsulta}">Fecha</span></p>
   </div>
-  <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-refresh"></use></svg> Actualizar</a>
+  <a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-refresh"></use></svg> [[#{ui.actualizar}]]</a>
 </section>
 
-<section class="ad-stats" aria-label="Indicadores de la empresa">
+<section class="ad-stats" aria-label="Indicadores de la empresa" th:aria-label="#{ui.indicadores.de.la.empresa}">
   <article class="ad-stat">
     <span class="mt-stat-icon mt-blue"><svg class="mt-ico"><use href="#mt-list"></use></svg></span>
-    <div><strong class="mt-num mt-text-blue" th:text="${empresa.pedidosHoy}">0</strong><small>Pedidos de hoy</small></div>
-    <span class="mt-stat-note" th:text="|Ayer: ${empresa.pedidosAyer}|">Ayer</span>
+    <div><strong class="mt-num mt-text-blue" th:text="${empresa.pedidosHoy}">0</strong><small>[[#{ui.pedidos.de.hoy}]]</small></div>
+    <span class="mt-stat-note" th:text="#{ui.ayer.0(${empresa.pedidosAyer})}">Ayer</span>
   </article>
   <article class="ad-stat">
     <span class="mt-stat-icon mt-green"><svg class="mt-ico"><use href="#mt-gauge"></use></svg></span>
-    <div><strong class="mt-num mt-text-green" th:text="${#numbers.formatDecimal(empresa.cobrosHoy, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small>Cobros registrados hoy</small></div>
-    <span class="mt-stat-note">Suma de pagos · no utilidad</span>
+    <div><strong class="mt-num mt-text-green" th:text="${#numbers.formatDecimal(empresa.cobrosHoy, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small>[[#{ui.cobros.registrados.hoy}]]</small></div>
+    <span class="mt-stat-note">[[#{ui.suma.de.pagos.no.utilidad}]]</span>
   </article>
   <article class="ad-stat">
     <span class="mt-stat-icon mt-amber"><svg class="mt-ico"><use href="#mt-clock"></use></svg></span>
-    <div><strong class="mt-num mt-text-amber" th:text="${empresa.pedidosActivos}">0</strong><small>Pedidos en proceso</small></div>
-    <span class="mt-stat-note" th:text="|${empresa.pedidosPreparacion} en preparación|">Preparando</span>
+    <div><strong class="mt-num mt-text-amber" th:text="${empresa.pedidosActivos}">0</strong><small>[[#{ui.pedidos.en.proceso}]]</small></div>
+    <span class="mt-stat-note" th:text="#{ui.0.en.preparacion(${empresa.pedidosPreparacion})}">Preparando</span>
   </article>
   <article class="ad-stat">
     <span class="mt-stat-icon mt-coral"><svg class="mt-ico"><use href="#mt-alert"></use></svg></span>
-    <div><strong class="mt-num mt-text-coral" th:text="${empresa.stockBajo}">0</strong><small>Inventarios en stock mínimo</small></div>
-    <span class="mt-stat-note">Por sucursal y producto</span>
+    <div><strong class="mt-num mt-text-coral" th:text="${empresa.stockBajo}">0</strong><small>[[#{ui.inventarios.en.stock.minimo}]]</small></div>
+    <span class="mt-stat-note">[[#{ui.por.sucursal.y.producto}]]</span>
   </article>
 </section>
 
 <section class="mt-release-banner">
   <span class="mt-release-icon"><svg class="mt-ico"><use href="#mt-globe"></use></svg></span>
   <div>
-    <strong th:text="|${empresa.sucursalesActivas} sucursales activas · ${empresa.empleadosActivos} empleados activos|">Operación</strong>
-    <small th:text="|${empresa.clientes} clientes registrados · ${empresa.pedidosMes} pedidos este mes|">Clientes</small>
+    <strong th:text="#{ui.0.sucursales.activas.1.empleados.activos(${empresa.sucursalesActivas},${empresa.empleadosActivos})}">Operacion</strong>
+    <small th:text="#{ui.0.clientes.registrados.1.pedidos.este.mes(${empresa.clientes},${empresa.pedidosMes})}">Clientes</small>
   </div>
-  <a class="ad-btn ad-btn-primary" th:href="@{/mantenimiento/rendimiento}">Ver indicadores <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
+  <a class="ad-btn ad-btn-primary" th:href="@{/mantenimiento/rendimiento}">[[#{ui.ver.indicadores}]] <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
 </section>
 
 <div class="ad-main-grid">
   <div class="ad-column-main">
     <section class="ad-panel">
       <div class="ad-panel-head">
-        <div><h2>Pedidos de los últimos 7 días</h2><p>Pedidos registrados cada día, de todas las sucursales</p></div>
-        <span class="mt-badge mt-badge-muted">Última semana</span>
+        <div><h2>[[#{ui.pedidos.de.los.ultimos.7.dias}]]</h2><p>[[#{ui.pedidos.registrados.cada.dia.de.todas.las.sucursales}]]</p></div>
+        <span class="mt-badge mt-badge-muted">[[#{ui.ultima.semana}]]</span>
       </div>
-      <div class="mt-business-bars" role="img" aria-label="Gráfico de pedidos diarios">
+      <div class="mt-business-bars" role="img" aria-label="Grafico de pedidos diarios" th:aria-label="#{ui.grafico.de.pedidos.diarios}">
         <div class="mt-business-day" th:each="dia : ${empresa.pedidosUltimaSemana}">
           <span class="mt-business-count" th:text="${dia.cantidad}">0</span>
           <div class="mt-business-bar-space"><span class="mt-business-bar" th:style="|height: ${dia.altura}%;|"></span></div>
@@ -71,12 +71,12 @@
     </section>
 
     <section class="ad-panel mt-activity">
-      <div class="ad-panel-head"><div><h2>Pedidos recientes</h2><p>Últimas operaciones registradas en el restaurante</p></div>
-      <span class="mt-badge mt-badge-muted">Todas las sucursales</span></div>
-      <p class="mt-empty" th:if="${#lists.isEmpty(empresa.pedidosRecientes)}">Todavía no hay pedidos registrados.</p>
+      <div class="ad-panel-head"><div><h2>[[#{ui.pedidos.recientes}]]</h2><p>[[#{ui.ultimas.operaciones.registradas.en.el.restaurante}]]</p></div>
+      <span class="mt-badge mt-badge-muted">[[#{ui.todas.las.sucursales}]]</span></div>
+      <p class="mt-empty" th:if="${#lists.isEmpty(empresa.pedidosRecientes)}">[[#{ui.todavia.no.hay.pedidos.registrados}]]</p>
       <div class="mt-activity-row" th:each="pedido : ${empresa.pedidosRecientes}">
         <span class="mt-activity-icon mt-blue"><svg class="mt-ico"><use href="#mt-list"></use></svg></span>
-        <div><strong th:text="|Pedido #${pedido.id} · ${pedido.sucursal}|">Pedido</strong>
+        <div><strong th:text="#{dato.pedido.0.1(${pedido.id},${pedido.sucursal})}">Pedido</strong>
           <small th:text="|${pedido.tipo} · ${pedido.estado} · ${pedido.fechaTexto}|">Detalle</small>
         </div>
         <span class="mt-activity-time" th:text="${#numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">0,00</span>
@@ -85,25 +85,25 @@
   </div>
   <div class="ad-column-side">
     <section class="ad-panel mt-performance">
-      <div class="ad-panel-head"><h2>Rendimiento del negocio</h2><span class="mt-badge mt-badge-ok">MES ACTUAL</span></div>
-      <p>Indicadores calculados con los registros de RestauOrder.</p>
-      <div class="mt-perf-row"><span>Pedidos del mes</span><strong th:text="${empresa.pedidosMes}">0</strong></div>
-      <div class="mt-perf-row"><span>Cobros del mes</span><strong th:text="${#numbers.formatDecimal(empresa.cobrosMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
-      <div class="mt-perf-row"><span>Compras registradas</span><strong th:text="${#numbers.formatDecimal(empresa.comprasMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
-      <div class="mt-perf-row"><span>Ticket medio de pedidos pagados</span><strong th:text="${#numbers.formatDecimal(empresa.ticketPromedioMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
-      <a class="mt-link" th:href="@{/mantenimiento/rendimiento}">Más estadísticas <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
+      <div class="ad-panel-head"><h2>[[#{ui.rendimiento.del.negocio}]]</h2><span class="mt-badge mt-badge-ok">[[#{ui.mes.actual}]]</span></div>
+      <p>[[#{ui.indicadores.calculados.con.los.registros.de.restauorder}]]</p>
+      <div class="mt-perf-row"><span>[[#{ui.pedidos.del.mes}]]</span><strong th:text="${empresa.pedidosMes}">0</strong></div>
+      <div class="mt-perf-row"><span>[[#{ui.cobros.del.mes}]]</span><strong th:text="${#numbers.formatDecimal(empresa.cobrosMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
+      <div class="mt-perf-row"><span>[[#{ui.compras.registradas}]]</span><strong th:text="${#numbers.formatDecimal(empresa.comprasMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
+      <div class="mt-perf-row"><span>[[#{ui.ticket.medio.de.pedidos.pagados}]]</span><strong th:text="${#numbers.formatDecimal(empresa.ticketPromedioMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
+      <a class="mt-link" th:href="@{/mantenimiento/rendimiento}">[[#{ui.mas.estadisticas}]] <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
     </section>
 
     <section class="ad-panel mt-tasks-card">
-      <div class="ad-panel-head"><div><h2>Alertas de inventario</h2><p th:text="|${empresa.stockBajo} registros con existencias al mínimo o menos|">Alertas</p></div></div>
-      <p class="mt-empty" th:if="${#lists.isEmpty(empresa.alertasStock)}">No hay inventarios en nivel mínimo.</p>
+      <div class="ad-panel-head"><div><h2>[[#{ui.alertas.de.inventario}]]</h2><p th:text="#{ui.0.registros.con.existencias.al.minimo.o.menos(${empresa.stockBajo})}">Alertas</p></div></div>
+      <p class="mt-empty" th:if="${#lists.isEmpty(empresa.alertasStock)}">[[#{ui.no.hay.inventarios.en.nivel.minimo}]]</p>
       <div class="mt-business-stock" th:each="alerta : ${empresa.alertasStock}">
         <span class="mt-service-dot mt-dot-red"></span>
         <div><strong th:text="${alerta.producto}">Producto</strong><small th:text="${alerta.sucursal}">Sucursal</small></div>
-        <span class="mt-business-stock-qty" th:text="|${alerta.existencias} / mín. ${alerta.minimo}|">0</span>
+        <span class="mt-business-stock-qty" th:text="#{ui.0.min.1(${alerta.existencias},${alerta.minimo})}">0</span>
       </div>
-      <div class="mt-warning-note" th:if="${empresa.incidenciasAbiertas > 0}" th:text="|Hay ${empresa.incidenciasAbiertas} incidencias empresariales sin resolver.|">Incidencias</div>
-      <a class="mt-link mt-all-tasks" th:href="@{/mantenimiento/incidencias}">Gestionar incidencias <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
+      <div class="mt-warning-note" th:if="${empresa.incidenciasAbiertas > 0}" th:text="#{ui.hay.0.incidencias.empresariales.sin.resolver(${empresa.incidenciasAbiertas})}">Incidencias</div>
+      <a class="mt-link mt-all-tasks" th:href="@{/mantenimiento/incidencias}">[[#{ui.gestionar.incidencias}]] <svg class="mt-ico"><use href="#mt-arrow"></use></svg></a>
     </section>
   </div>
 </div>

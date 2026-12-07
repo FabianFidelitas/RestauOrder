@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +29,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/cocina")
 public class CocinaController {
+
+    private final MessageSource mensajes;
 
     private final MenuService menuService;
     private final SucursalService sucursalService;
@@ -124,17 +128,17 @@ public class CocinaController {
             RedirectAttributes redirectAttributes) {
         try {
             cocinaService.actualizarEstado(idPedido, sucursalId, nuevoEstado);
-            redirectAttributes.addFlashAttribute("mensajeCocina", "Pedido #" + idPedido + " actualizado.");
+            redirectAttributes.addFlashAttribute("mensajeCocina", mensajes.getMessage("cocina.actualizado", new Object[]{idPedido}, LocaleContextHolder.getLocale()));
         } catch (AccessDeniedException e) {
             redirectAttributes.addFlashAttribute("errorCocina", e.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorCocina", e.getMessage());
         } catch (DataIntegrityViolationException e) {
             log.warn("No se pudo actualizar el pedido {} por un problema de integridad", idPedido, e);
-            redirectAttributes.addFlashAttribute("errorCocina", "No se pudo actualizar el pedido. Revisa el inventario.");
+            redirectAttributes.addFlashAttribute("errorCocina", mensajes.getMessage("aviso.no.se.pudo.actualizar.el.pedido.revisa.el.inventario", null, LocaleContextHolder.getLocale()));
         } catch (Exception e) {
             log.error("Error inesperado al actualizar pedido de cocina", e);
-            redirectAttributes.addFlashAttribute("errorCocina", "Ocurrió un error al cambiar el estado.");
+            redirectAttributes.addFlashAttribute("errorCocina", mensajes.getMessage("aviso.ocurrio.un.error.al.cambiar.el.estado", null, LocaleContextHolder.getLocale()));
         }
         Integer sucursalDestino = empresaService.esAdministrador()
                 ? sucursalId

@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
             try { activa = sessionStorage.getItem("historial-auto") !== "pausa"; } catch (_) {}
             function mostrarEstado() {
                 boton.setAttribute("aria-pressed", String(activa));
-                boton.textContent = activa ? "↻ Actualización automática" : "↻ Actualización pausada";
+                boton.textContent = activa ? window.roText["ui.actualizacion.automatica"] : window.roText["ui.actualizacion.pausada"];
             }
             boton.addEventListener("click", () => {
                 activa = !activa;
@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let categoriaActual = "todo";
     let soloFavoritos = false;
 
-    const moneda = monto => "₡" + monto.toLocaleString("es-CR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const moneda = monto => "₡" + monto.toLocaleString(document.documentElement.lang === "en" ? "en-US" : "es-CR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const precioSeguro = valor => {
         const n = Number(valor);
         return Number.isFinite(n) && n >= 0 ? n : 0;
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const n = Number(valor);
         return Number.isFinite(n) && n >= 0 && n <= 100 ? n : 0;
     };
-    const normalizar = texto => String(texto || "").toLocaleLowerCase("es")
+    const normalizar = texto => String(texto || "").toLocaleLowerCase(document.documentElement.lang)
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const impuestoLinea = (precio, cantidad, porcentaje) =>
         Math.round((precio * cantidad * porcentaje / 100 + Number.EPSILON) * 100) / 100;
@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const ladoCantidad = textoElemento("div", "pc-linea-cantidad", "");
             ladoCantidad.append(textoElemento("span", "pc-numero", p.cantidad + "×"));
             const botones = textoElemento("div", "pc-linea-acciones", "");
-            for (const [s, n, etiqueta] of [["−", -1, "Quitar una unidad"], ["+", 1, "Agregar una unidad"]]) {
+            for (const [s, n, etiqueta] of [["−", -1, window.roText["ui.quitar.una.unidad"]], ["+", 1, window.roText["ui.agregar.una.unidad"]]]) {
                 const b = textoElemento("button", "", s);
                 b.type = "button";
                 b.setAttribute("aria-label", etiqueta + " de " + p.nombre);
@@ -158,8 +158,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const stock = Math.max(0, Number(tarjeta.dataset.stock) || 0);
         const precio = precioSeguro(tarjeta.dataset.precio);
         const impuestoPct = porcentajeSeguro(tarjeta.dataset.impuesto);
-        const nombre = tarjeta.dataset.nombre || "Producto";
-        const categoria = tarjeta.dataset.categoriaNombre || "Producto";
+        const nombre = tarjeta.dataset.nombre || window.roText["ui.producto"];
+        const categoria = tarjeta.dataset.categoriaNombre || window.roText["ui.producto"];
         const guardada = borrador.cantidades?.[id];
         if (!boton.disabled && Number.isInteger(guardada) && guardada > 0 && stock > 0) {
             carrito.set(id, {id, precio, impuestoPct, stock, nombre, categoria, cantidad: Math.min(stock, guardada)});
@@ -174,7 +174,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         const favorito = textoElemento("button", "pc-favorito", "♡");
         favorito.type = "button";
-        favorito.title = "Guardar en favoritos";
+        favorito.title = window.roText["ui.guardar.en.favoritos"];
         favorito.setAttribute("aria-label", "Marcar " + nombre + " como favorito");
         const dibujarFavorito = () => {
             const activo = favoritos.has(id);
@@ -214,8 +214,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         document.getElementById("navFavoritos").classList.toggle("activo", soloFavoritos);
         document.getElementById("navMenu").classList.toggle("activo", !soloFavoritos);
-        titulo.textContent = soloFavoritos ? "Mis favoritos" : categoriaActual === "todo" ? "Productos del menú" : "Productos de la categoría";
-        subtitulo.textContent = soloFavoritos ? "Tus productos guardados en este navegador" : "Explora los productos de la sucursal seleccionada";
+        titulo.textContent = soloFavoritos ? window.roText["ui.mis.favoritos"] : categoriaActual === "todo" ? window.roText["ui.productos.del.menu"] : window.roText["ui.productos.de.la.categoria"];
+        subtitulo.textContent = soloFavoritos ? window.roText["ui.tus.productos.guardados.en.este.navegador"] : window.roText["ui.explora.los.productos.de.la.sucursal.seleccionada"];
     }
     function verTodo() { categoriaActual = "todo"; soloFavoritos = false; buscar.value = ""; filtrar(); }
     function verFavoritos() { categoriaActual = "todo"; soloFavoritos = true; filtrar(); cerrarLateral(); }
@@ -265,7 +265,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("resumenTotal").textContent = moneda(subtotal + impuestos);
         const notas = document.getElementById("indicacionesPedido").value.trim();
         const notasEl = document.getElementById("resumenNotas");
-        notasEl.textContent = notas ? "Indicaciones: " + notas : "";
+        notasEl.textContent = notas ? window.roText["ui.indicaciones"] + " " + notas : "";
         notasEl.hidden = !notas;
         if (window.bootstrap) bootstrap.Modal.getOrCreateInstance(document.getElementById("modalResumen")).show();
     });
@@ -295,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             if (btnConfirmar) {
                 btnConfirmar.disabled = true;
-                btnConfirmar.textContent = "Enviando pedido…";
+                btnConfirmar.textContent = window.roText["ui.enviando.pedido"];
             }
         });
     }

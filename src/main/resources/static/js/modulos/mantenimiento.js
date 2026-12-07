@@ -21,10 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const registros = [...document.querySelectorAll('[data-registro]')];
         const vacio = document.querySelector('[data-sin-resultados]');
         const filtrar = () => {
-            const texto = input.value.trim().toLocaleLowerCase('es');
+            const texto = input.value.trim().toLocaleLowerCase(document.documentElement.lang);
             let encontrados = 0;
             registros.forEach(el => {
-                const mostrar = el.textContent.toLocaleLowerCase('es').includes(texto);
+                const mostrar = el.textContent.toLocaleLowerCase(document.documentElement.lang).includes(texto);
                 el.hidden = !mostrar;
                 if (mostrar) encontrados++;
             });

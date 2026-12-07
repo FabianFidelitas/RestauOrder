@@ -24,22 +24,22 @@ public class DetalleCompra implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "compra_id", nullable = false)
-    @NotNull(message = "El detalle debe estar asociado a una compra.")
+    @NotNull(message = "{validacion.el.detalle.debe.estar.asociado.a.una.compra}")
     private Compra compra;
 
     @ManyToOne
     @JoinColumn(name = "producto_id", nullable = false)
-    @NotNull(message = "Debe seleccionar un producto.")
+    @NotNull(message = "{validacion.debe.seleccionar.un.producto}")
     private Producto producto;
 
     @Column(nullable = false)
-    @NotNull(message = "Debe indicar la cantidad.")
-    @Min(value = 1,message = "La cantidad debe ser mayor que cero.")
+    @NotNull(message = "{validacion.debe.indicar.la.cantidad}")
+    @Min(value = 1,message = "{validacion.la.cantidad.debe.ser.mayor.que.cero}")
     private Integer cantidad;
 
     @Column(name = "costo_unitario",nullable = false,precision = 12,scale = 2)
-    @NotNull(message = "Debe indicar el costo unitario.")
-    @DecimalMin(value = "0.00",message = "El costo unitario no puede ser negativo.")
-    @Digits(integer = 10,fraction = 2,message = "El costo unitario admite hasta 10 enteros y 2 decimales.")
+    @NotNull(message = "{validacion.debe.indicar.el.costo.unitario}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.costo.unitario.no.puede.ser.negativo}")
+    @Digits(integer = 10,fraction = 2,message = "{validacion.el.costo.unitario.admite.hasta.10.enteros.y.2.decimales}")
     private BigDecimal costoUnitario;
 }

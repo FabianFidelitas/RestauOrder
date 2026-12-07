@@ -8,12 +8,12 @@
             const valor = Number(monto.value);
             const maximo = Number(monto.max);
             monto.setCustomValidity(!Number.isFinite(valor) || valor <= 0
-                ? 'El monto debe ser mayor que cero.'
+                ? window.roText["ui.el.monto.debe.ser.mayor.que.cero"]
                 : (Number.isFinite(maximo) && valor > maximo
-                    ? 'El monto no puede superar el saldo pendiente.' : ''));
+                    ? window.roText["ui.el.monto.no.puede.superar.el.saldo.pendiente"] : ''));
             const valorPropina = Number(propina.value);
             propina.setCustomValidity(!Number.isFinite(valorPropina) || valorPropina < 0
-                ? 'La propina no puede ser negativa.' : '');
+                ? window.roText["ui.la.propina.no.puede.ser.negativa"] : '');
         };
         [monto, propina].forEach(campo => campo.addEventListener('input', validarMonto));
         formularioPago.addEventListener('submit', event => {
@@ -24,7 +24,7 @@
             }
             if (guardar) {
                 guardar.disabled = true;
-                guardar.textContent = 'Registrando…';
+                guardar.textContent = window.roText["ui.registrando"];
             }
         });
     }

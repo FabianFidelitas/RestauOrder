@@ -29,34 +29,34 @@ public class Producto implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "empresa_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una empresa.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.empresa}")
     private Empresa empresa;
 
     @ManyToOne
     @JoinColumn(name = "categoria_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una categoría.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.categoria}")
     private Categoria categoria;
 
     @Column(nullable = false, length = 100)
-    @NotBlank(message = "El nombre del producto es obligatorio.")
-    @Size(max = 100,message = "El nombre no puede superar los 100 caracteres.")
+    @NotBlank(message = "{validacion.el.nombre.del.producto.es.obligatorio}")
+    @Size(max = 100,message = "{validacion.el.nombre.no.puede.superar.los.100.caracteres}")
     private String nombre;
 
     @Column(length = 255)
-    @Size(max = 255,message = "La descripción no puede superar los 255 caracteres.")
+    @Size(max = 255,message = "{validacion.la.descripcion.no.puede.superar.los.255.caracteres}")
     private String descripcion;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    @NotNull(message = "Debe indicar el precio.")
-    @DecimalMin(value = "0.00",message = "El precio no puede ser negativo.")
-    @Digits(integer = 10,fraction = 2,message = "El precio admite hasta 10 enteros y 2 decimales.")
+    @NotNull(message = "{validacion.debe.indicar.el.precio}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.precio.no.puede.ser.negativo}")
+    @Digits(integer = 10,fraction = 2,message = "{validacion.el.precio.admite.hasta.10.enteros.y.2.decimales}")
     private BigDecimal precio;
 
     @Column(name = "impuesto_pct",nullable = false,precision = 5,scale = 2)
-    @NotNull(message = "Debe indicar el porcentaje de impuesto.")
-    @DecimalMin(value = "0.00",message = "El impuesto no puede ser negativo.")
-    @DecimalMax(value = "100.00",message = "El impuesto no puede superar el 100%.")
-    @Digits(integer = 3,fraction = 2,message = "El impuesto admite hasta 3 enteros y 2 decimales.")
+    @NotNull(message = "{validacion.debe.indicar.el.porcentaje.de.impuesto}")
+    @DecimalMin(value = "0.00",message = "{validacion.el.impuesto.no.puede.ser.negativo}")
+    @DecimalMax(value = "100.00",message = "{validacion.el.impuesto.no.puede.superar.el.100}")
+    @Digits(integer = 3,fraction = 2,message = "{validacion.el.impuesto.admite.hasta.3.enteros.y.2.decimales}")
     private BigDecimal impuestoPct = new BigDecimal("13.00");
 
     @Column(nullable = false)

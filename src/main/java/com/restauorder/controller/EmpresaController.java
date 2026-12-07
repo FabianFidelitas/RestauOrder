@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.context.i18n.LocaleContextHolder;
 import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -212,7 +213,7 @@ public class EmpresaController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 

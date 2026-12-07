@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{menu/fragmentos :: head}"></head>
 <body th:attr="data-cliente=${clienteActual?.id},data-empresa=${empresaActual?.id},data-confirmada=${sucursalConfirmada}" class="ad-page">
     <svg th:replace="~{menu/fragmentos :: iconos}"></svg>

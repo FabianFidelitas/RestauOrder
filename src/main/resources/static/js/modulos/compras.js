@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const quitar = document.createElement('div');
     quitar.className = 'ad-field';
-    quitar.innerHTML = '<button class="ad-action-link ad-danger-link" type="button">Quitar producto</button>';
+    quitar.innerHTML = '<button class="ad-action-link ad-danger-link" type="button">' + window.roText["ui.quitar.producto"] + '</button>';
     quitar.querySelector('button').addEventListener('click', () => fila.remove());
     fila.appendChild(quitar);
 

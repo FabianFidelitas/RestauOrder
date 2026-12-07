@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{mesero/fragmentos :: head}">
     </head>
     <body class="ad-page">
@@ -16,28 +16,28 @@
                     </div>
                     <section class="ad-heading">
                         <div>
-                            <span class="ad-eyebrow">SERVICIO EN SALÓN</span>
-                            <h1>Estado de las mesas</h1>
-                            <p>Consulta la disponibilidad antes de asignar una mesa a un pedido.</p>
+                            <span class="ad-eyebrow">[[#{ui.servicio.en.salon}]]</span>
+                            <h1>[[#{ui.estado.de.las.mesas}]]</h1>
+                            <p>[[#{ui.consulta.la.disponibilidad.antes.de.asignar.una.mesa.a.un}]]</p>
                         </div>
-                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">+ Nuevo pedido</a>
+                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">[[#{ui.nuevo.pedido.2}]]</a>
                     </section>
                     <section class="ad-panel">
                         <div class="ad-panel-head">
                             <div>
-                                <h2>Mesas registradas</h2>
-                                <p>La disponibilidad se actualiza cuando se registra o finaliza un pedido.</p>
+                                <h2>[[#{ui.mesas.registradas}]]</h2>
+                                <p>[[#{ui.la.disponibilidad.se.actualiza.cuando.se.registra.o.finali}]]</p>
                             </div>
                         </div>
                         <div class="d-grid">
                             <div class="ad-overview-row" th:each="mesa : ${mesas}">
                                 <div>
-                                    <strong th:text="|Mesa ${mesa.numero} · ${mesa.capacidad} personas|">Mesa</strong>
+                                    <strong th:text="#{ui.mesa.0.1.personas(${mesa.numero},${mesa.capacidad})}">Mesa</strong>
                                     <small class="d-block" th:text="${mesa.sucursal.nombre}">Sucursal</small>
                                 </div>
-                                <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${mesa.estado}">DISPONIBLE</span>
+                                <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${(#messages.msgOrNull('valor.' + mesa.estado) ?: mesa.estado)}">DISPONIBLE</span>
                             </div>
-                            <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">No hay mesas registradas.</p>
+                            <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">[[#{ui.no.hay.mesas.registradas}]]</p>
                         </div>
                     </section>
                 </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{cocina/fragmentos :: head}"></head>
 <body class="ck-pagina ck-pagina-interna">
 <svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
@@ -9,11 +9,11 @@
         <div class="ck-header-shell">
             <header class="ck-inter-header">
                 <div class="ck-header-identidad">
-                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>Inventario</strong></div>
+                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>[[#{ui.inventario}]]</strong></div>
                 </div>
                 <div class="ck-inter-actions">
                     <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}">
-                        <span class="visually-hidden">Sucursal</span>
+                        <span class="visually-hidden">[[#{ui.sucursal}]]</span>
                         <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}">
                             <option th:each="s : ${sucursales}" th:value="${s.id}"
                                     th:selected="${sucursal != null and s.id == sucursal.id}"
@@ -22,51 +22,52 @@
                         <svg class="ck-ico"><use href="#ck-chevron"/></svg>
                     </label>
                     <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}"
-                          th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal asignada'}">Sucursal asignada</span>
+                          th:text="${sucursal != null ? sucursal.nombre : #messages.msg('ui.sin.sucursal.asignada')}">Sucursal asignada</span>
                 </div>
-            </header>
+                <th:block th:replace="~{general/fragmentos :: idioma}"></th:block>
+</header>
             <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
         </div>
 
         <section class="ck-inventario-espacio">
             <div class="ck-inventario-heading">
                 <div>
-                    <span class="ck-inicio-eyebrow">ALMACÉN DE LA SUCURSAL</span>
-                    <h1>Existencias disponibles</h1>
-                    <p>Consulta las cantidades registradas para cada producto. Esta vista es de solo lectura.</p>
+                    <span class="ck-inicio-eyebrow">[[#{ui.almacen.de.la.sucursal}]]</span>
+                    <h1>[[#{ui.existencias.disponibles}]]</h1>
+                    <p>[[#{ui.consulta.las.cantidades.registradas.para.cada.producto.est}]]</p>
                 </div>
                 <a class="ck-inventario-volver" th:href="@{/cocina/inicio(sucursalId=${sucursal != null ? sucursal.id : null})}">
-                    Volver al resumen <svg class="ck-ico"><use href="#ck-arrow"/></svg>
+                    [[#{ui.volver.al.resumen}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg>
                 </a>
             </div>
 
             <div th:if="${sucursal == null}" class="ck-alerta ck-error">
-                No hay una sucursal activa asignada para consultar el inventario.
+                [[#{ui.no.hay.una.sucursal.activa.asignada.para.consultar.el.inve}]]
             </div>
 
             <div class="ck-inventario-indicadores" th:if="${sucursal != null}">
                 <article class="ck-inventario-indicador">
                     <span class="ck-inventario-indicador-icono"><svg class="ck-ico"><use href="#ck-box"/></svg></span>
-                    <div><strong th:text="${totalProductosAlmacen}">0</strong><small>Productos registrados</small></div>
+                    <div><strong th:text="${totalProductosAlmacen}">0</strong><small>[[#{ui.productos.registrados.2}]]</small></div>
                 </article>
                 <article class="ck-inventario-indicador">
                     <span class="ck-inventario-indicador-icono ck-indicador-alerta"><svg class="ck-ico"><use href="#ck-alert"/></svg></span>
-                    <div><strong th:text="${productosBajoStock}">0</strong><small>En el mínimo o por debajo</small></div>
+                    <div><strong th:text="${productosBajoStock}">0</strong><small>[[#{ui.en.el.minimo.o.por.debajo}]]</small></div>
                 </article>
                 <article class="ck-inventario-indicador">
                     <span class="ck-inventario-indicador-icono ck-indicador-agotado"><svg class="ck-ico"><use href="#ck-alert"/></svg></span>
-                    <div><strong th:text="${productosAgotados}">0</strong><small>Productos agotados</small></div>
+                    <div><strong th:text="${productosAgotados}">0</strong><small>[[#{ui.productos.agotados}]]</small></div>
                 </article>
             </div>
 
             <section class="ck-inventario-panel" th:if="${sucursal != null}">
                 <div class="ck-inventario-panel-head">
-                    <div><h2>Almacén</h2><p th:text="${sucursal.nombre}">Sucursal</p></div>
-                    <span class="ck-inventario-total" th:text="|${totalProductosAlmacen} productos|">0 productos</span>
+                    <div><h2>[[#{ui.almacen}]]</h2><p th:text="${sucursal.nombre}">Sucursal</p></div>
+                    <span class="ck-inventario-total" th:text="#{ui.0.productos(${totalProductosAlmacen})}">0 productos</span>
                 </div>
                 <div class="ck-inventario-tabla-wrap">
                     <table class="ck-inventario-tabla">
-                        <thead><tr><th>Producto</th><th>Existencias</th><th>Stock mínimo</th><th>Disponibilidad</th></tr></thead>
+                        <thead><tr><th>[[#{ui.producto}]]</th><th>[[#{ui.existencias}]]</th><th>[[#{ui.stock.minimo}]]</th><th>[[#{ui.disponibilidad}]]</th></tr></thead>
                         <tbody>
                         <tr th:each="i : ${inventarios}">
                             <td><strong th:text="${i.producto.nombre}">Producto</strong></td>
@@ -75,10 +76,10 @@
                             <td>
                                 <span class="ck-inventario-estado"
                                       th:classappend="${i.existencias == 0 ? ' agotado' : (i.existencias <= i.stockMinimo ? ' bajo' : ' disponible')}"
-                                      th:text="${i.existencias == 0 ? 'Agotado' : (i.existencias <= i.stockMinimo ? 'Stock bajo' : 'Disponible')}">Disponible</span>
+                                      th:text="${i.existencias == 0 ? #messages.msg('ui.agotado') : (i.existencias <= i.stockMinimo ? #messages.msg('ui.stock.bajo') : #messages.msg('ui.disponible'))}">Disponible</span>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(inventarios)}"><td colspan="4" class="ck-inventario-vacio">No hay productos registrados en el inventario de esta sucursal.</td></tr>
+                        <tr th:if="${#lists.isEmpty(inventarios)}"><td colspan="4" class="ck-inventario-vacio">[[#{ui.no.hay.productos.registrados.en.el.inventario.de.esta.sucu}]]</td></tr>
                         </tbody>
                     </table>
                 </div>

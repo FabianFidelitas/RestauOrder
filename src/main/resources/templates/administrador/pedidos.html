@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -12,47 +12,47 @@
 
             <section class="ad-heading">
                 <div>
-                    <span class="ad-eyebrow">OPERACIÓN DE LA EMPRESA</span>
-                    <h1>Gestión de pedidos</h1>
-                    <p>Supervisa los pedidos de todas las sucursales de la empresa seleccionada.</p>
+                    <span class="ad-eyebrow">[[#{ui.operacion.de.la.empresa}]]</span>
+                    <h1>[[#{ui.gestion.de.pedidos}]]</h1>
+                    <p>[[#{ui.supervisa.los.pedidos.de.todas.las.sucursales.de.la.empres}]]</p>
                 </div>
-                <a class="ad-btn ad-btn-light" th:href="@{/administrador/inicio}">Volver al resumen</a>
+                <a class="ad-btn ad-btn-light" th:href="@{/administrador/inicio}">[[#{ui.volver.al.resumen}]]</a>
             </section>
 
-            <section class="ad-stats" aria-label="Resumen de pedidos">
+            <section class="ad-stats" aria-label="Resumen de pedidos" th:aria-label="#{ui.resumen.de.pedidos}">
                 <article class="ad-stat ad-stat-dark">
-                    <div class="ad-stat-top"><span>Pedidos encontrados</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div>
+                    <div class="ad-stat-top"><span>[[#{ui.pedidos.encontrados}]]</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div>
                     <strong th:text="${totalPedidos}">0</strong>
-                    <small>Según los filtros seleccionados</small>
+                    <small>[[#{ui.segun.los.filtros.seleccionados}]]</small>
                 </article>
                 <article class="ad-stat">
-                    <div class="ad-stat-top"><span>Pendientes</span><svg class="ad-ico"><use href="#ad-bell"/></svg></div>
+                    <div class="ad-stat-top"><span>[[#{ui.pendientes}]]</span><svg class="ad-ico"><use href="#ad-bell"/></svg></div>
                     <strong th:text="${pedidosPendientes}">0</strong>
-                    <small>Esperando preparación</small>
+                    <small>[[#{ui.esperando.preparacion}]]</small>
                 </article>
                 <article class="ad-stat">
-                    <div class="ad-stat-top"><span>En preparación</span><svg class="ad-ico"><use href="#ad-cart"/></svg></div>
+                    <div class="ad-stat-top"><span>[[#{ui.en.preparacion}]]</span><svg class="ad-ico"><use href="#ad-cart"/></svg></div>
                     <strong th:text="${pedidosPreparacion}">0</strong>
-                    <small>En proceso de cocina</small>
+                    <small>[[#{ui.en.proceso.de.cocina}]]</small>
                 </article>
                 <article class="ad-stat">
-                    <div class="ad-stat-top"><span>Listos para entregar</span><svg class="ad-ico"><use href="#ad-check"/></svg></div>
+                    <div class="ad-stat-top"><span>[[#{ui.listos.para.entregar}]]</span><svg class="ad-ico"><use href="#ad-check"/></svg></div>
                     <strong th:text="${pedidosListos + pedidosEntregados}">0</strong>
-                    <small>Listos o entregados</small>
+                    <small>[[#{ui.listos.o.entregados}]]</small>
                 </article>
             </section>
 
             <section class="ad-panel ad-list-panel">
                 <div class="ad-panel-head ad-pedidos-head">
                     <div>
-                        <h2>Pedidos de la empresa</h2>
-                        <p>Esta vista incluye las sucursales de la empresa que tienes seleccionada.</p>
+                        <h2>[[#{ui.pedidos.de.la.empresa}]]</h2>
+                        <p>[[#{ui.esta.vista.incluye.las.sucursales.de.la.empresa.que.tienes}]]</p>
                     </div>
                     <form class="ad-order-filters" th:action="@{/administrador/pedidos}" method="get">
                         <div class="ad-order-filter">
-                            <label for="filtroSucursalPedido">Sucursal</label>
+                            <label for="filtroSucursalPedido">[[#{ui.sucursal}]]</label>
                             <select id="filtroSucursalPedido" name="sucursalId" class="form-select form-select-sm">
-                                <option value="">Todas las sucursales</option>
+                                <option value="">[[#{ui.todas.las.sucursales}]]</option>
                                 <option th:each="sucursal : ${sucursalesPedido}"
                                         th:value="${sucursal.id}"
                                         th:selected="${sucursal.id == sucursalSeleccionadaId}"
@@ -60,17 +60,17 @@
                             </select>
                         </div>
                         <div class="ad-order-filter">
-                            <label for="filtroEstadoPedido">Estado</label>
+                            <label for="filtroEstadoPedido">[[#{ui.estado}]]</label>
                             <select id="filtroEstadoPedido" name="estado" class="form-select form-select-sm">
-                                <option value="">Todos los estados</option>
+                                <option value="">[[#{ui.todos.los.estados}]]</option>
                                 <option th:each="estado : ${estadosFiltro}"
                                         th:value="${estado}"
                                         th:selected="${estado == estadoSeleccionado}"
-                                        th:text="${estado}">Estado</option>
+                                        th:text="${(#messages.msgOrNull('valor.' + estado) ?: estado)}">Estado</option>
                             </select>
                         </div>
-                        <button type="submit" class="ad-btn ad-btn-primary">Aplicar filtros</button>
-                        <a class="ad-btn ad-btn-light" th:href="@{/administrador/pedidos}">Limpiar</a>
+                        <button type="submit" class="ad-btn ad-btn-primary">[[#{ui.aplicar.filtros}]]</button>
+                        <a class="ad-btn ad-btn-light" th:href="@{/administrador/pedidos}">[[#{ui.limpiar}]]</a>
                     </form>
                 </div>
 
@@ -78,15 +78,15 @@
                     <table class="ad-table">
                         <thead>
                         <tr>
-                            <th>Pedido</th>
-                            <th>Fecha</th>
-                            <th>Sucursal</th>
-                            <th>Cliente</th>
-                            <th>Mesa</th>
-                            <th>Tipo</th>
-                            <th>Total</th>
-                            <th>Estado</th>
-                            <th>Acción</th>
+                            <th>[[#{ui.pedido}]]</th>
+                            <th>[[#{ui.fecha}]]</th>
+                            <th>[[#{ui.sucursal}]]</th>
+                            <th>[[#{ui.cliente.2}]]</th>
+                            <th>[[#{ui.mesa}]]</th>
+                            <th>[[#{ui.tipo}]]</th>
+                            <th>[[#{ui.total}]]</th>
+                            <th>[[#{ui.estado}]]</th>
+                            <th>[[#{ui.accion}]]</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -94,14 +94,14 @@
                             <td><strong th:text="|#${pedido.id}|">#1</strong></td>
                             <td th:text="${#temporals.format(pedido.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td>
                             <td th:text="${pedido.sucursal.nombre}">Sucursal</td>
-                            <td th:text="${pedido.cliente != null ? pedido.cliente.nombre + ' ' + pedido.cliente.primerApellido : 'Cliente de salón'}">Cliente</td>
+                            <td th:text="${pedido.cliente != null ? pedido.cliente.nombre + ' ' + pedido.cliente.primerApellido : #messages.msg('ui.cliente.de.salon')}">Cliente</td>
                             <td th:text="${pedido.mesa != null ? pedido.mesa.numero : '—'}">Mesa</td>
-                            <td><span class="ad-role" th:text="${pedido.tipo}">SALON</span></td>
+                            <td><span class="ad-role" th:text="${(#messages.msgOrNull('valor.' + pedido.tipo) ?: pedido.tipo)}">SALON</span></td>
                             <td th:text="|₡${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}|">₡0,00</td>
                             <td>
                                 <span class="ad-pill"
                                       th:classappend="${pedido.estado == 'PAGADO' ? ' ad-pill-ok' : (pedido.estado == 'CANCELADO' ? ' ad-pill-off' : '')}"
-                                      th:text="${pedido.estado}">PENDIENTE</span>
+                                      th:text="${(#messages.msgOrNull('valor.' + pedido.estado) ?: pedido.estado)}">PENDIENTE</span>
                             </td>
                             <td>
                                 <form th:if="${pedido.estado == 'PENDIENTE'}"
@@ -110,11 +110,11 @@
                                     <input type="hidden" name="idPedido" th:value="${pedido.id}">
                                     <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
                                     <input th:if="${sucursalSeleccionadaId != null}" type="hidden" name="sucursalFiltro" th:value="${sucursalSeleccionadaId}">
-                                    <select name="nuevoEstado" class="form-select form-select-sm" aria-label="Siguiente estado">
-                                        <option value="EN_PREPARACION">Preparar</option>
-                                        <option value="CANCELADO">Cancelar</option>
+                                    <select name="nuevoEstado" class="form-select form-select-sm" aria-label="Siguiente estado" th:aria-label="#{ui.siguiente.estado}">
+                                        <option value="EN_PREPARACION">[[#{ui.preparar}]]</option>
+                                        <option value="CANCELADO">[[#{ui.cancelar}]]</option>
                                     </select>
-                                    <button class="ad-action-link" type="submit">Guardar</button>
+                                    <button class="ad-action-link" type="submit">[[#{ui.guardar}]]</button>
                                 </form>
                                 <form th:if="${pedido.estado == 'EN_PREPARACION'}"
                                       th:action="@{/administrador/pedidos/cambiar-estado}" method="post"
@@ -123,7 +123,7 @@
                                     <input type="hidden" name="nuevoEstado" value="LISTO">
                                     <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
                                     <input th:if="${sucursalSeleccionadaId != null}" type="hidden" name="sucursalFiltro" th:value="${sucursalSeleccionadaId}">
-                                    <button class="ad-action-link" type="submit">Marcar listo</button>
+                                    <button class="ad-action-link" type="submit">[[#{ui.marcar.listo}]]</button>
                                 </form>
                                 <form th:if="${pedido.estado == 'LISTO'}"
                                       th:action="@{/administrador/pedidos/cambiar-estado}" method="post"
@@ -132,15 +132,15 @@
                                     <input type="hidden" name="nuevoEstado" value="ENTREGADO">
                                     <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
                                     <input th:if="${sucursalSeleccionadaId != null}" type="hidden" name="sucursalFiltro" th:value="${sucursalSeleccionadaId}">
-                                    <button class="ad-action-link" type="submit">Marcar entregado</button>
+                                    <button class="ad-action-link" type="submit">[[#{ui.marcar.entregado}]]</button>
                                 </form>
-                                <a th:if="${pedido.estado == 'ENTREGADO'}" class="ad-text-link" th:href="@{/pago/nuevo/{id}(id=${pedido.id})}">Registrar pago</a>
-                                <a th:if="${pedido.estado == 'PAGADO'}" class="ad-text-link" th:href="@{/factura/listado}">Ver facturación</a>
-                                <span th:if="${pedido.estado == 'CANCELADO'}" class="ad-muted-cell">Sin acciones</span>
+                                <a th:if="${pedido.estado == 'ENTREGADO'}" class="ad-text-link" th:href="@{/pago/nuevo/{id}(id=${pedido.id})}">[[#{ui.registrar.pago}]]</a>
+                                <a th:if="${pedido.estado == 'PAGADO'}" class="ad-text-link" th:href="@{/factura/listado}">[[#{ui.ver.facturacion}]]</a>
+                                <span th:if="${pedido.estado == 'CANCELADO'}" class="ad-muted-cell">[[#{ui.sin.acciones}]]</span>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(pedidos)}">
-                            <td colspan="9" class="ad-empty">No hay pedidos que coincidan con los filtros seleccionados.</td>
+                            <td colspan="9" class="ad-empty">[[#{ui.no.hay.pedidos.que.coincidan.con.los.filtros.seleccionados}]]</td>
                         </tr>
                         </tbody>
                     </table>

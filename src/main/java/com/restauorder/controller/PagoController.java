@@ -6,7 +6,7 @@ import com.restauorder.service.PedidoService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Comparator;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -260,7 +260,7 @@ public class PagoController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

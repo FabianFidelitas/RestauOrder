@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{cocina/fragmentos :: head}"></head>
 <body class="ck-pagina ck-pagina-interna">
 <svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
@@ -9,54 +9,55 @@
         <div class="ck-header-shell">
             <header class="ck-inter-header ck-recetas-header">
                 <div class="ck-header-identidad">
-                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>Menú</strong></div>
+                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>[[#{ui.menu}]]</strong></div>
                 </div>
                 <div class="ck-inter-actions">
                     <label class="ck-busqueda-wrap ck-menu-search">
                         <svg class="ck-ico" aria-hidden="true"><use href="#ck-search"/></svg>
-                        <input type="search" id="buscarReceta" placeholder="Buscar productos..." aria-label="Buscar productos" autocomplete="off">
+                        <input type="search" id="buscarReceta" placeholder="Buscar productos..." th:placeholder="#{ui.buscar.productos}" aria-label="Buscar productos" th:aria-label="#{ui.buscar.productos.2}" autocomplete="off">
                     </label>
-                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}"><span class="visually-hidden">Sucursal</span>
+                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}"><span class="visually-hidden">[[#{ui.sucursal}]]</span>
                         <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}"><option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${sucursal != null and s.id == sucursal.id}" th:text="${s.nombre}"></option></select><svg class="ck-ico"><use href="#ck-chevron"/></svg></label>
-                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}" th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal asignada'}">Sucursal asignada</span>
+                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}" th:text="${sucursal != null ? sucursal.nombre : #messages.msg('ui.sin.sucursal.asignada')}">Sucursal asignada</span>
                 </div>
-            </header>
+                <th:block th:replace="~{general/fragmentos :: idioma}"></th:block>
+</header>
             <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
         </div>
         <section class="ck-recetas-espacio">
-            <div class="ck-section-head ck-recetas-section"><div><h2>Explora el menú</h2><p>Selecciona una categoría para ver sus productos.</p></div><span class="ck-cantidad-productos" th:text="|${#lists.size(productos)} productos|">0 productos</span></div>
+            <div class="ck-section-head ck-recetas-section"><div><h2>[[#{ui.explora.el.menu}]]</h2><p>[[#{ui.selecciona.una.categoria.para.ver.sus.productos}]]</p></div><span class="ck-cantidad-productos" th:text="#{ui.0.productos(${#lists.size(productos)})}">0 productos</span></div>
             <div class="ck-recetas-categorias" id="categoriasCocina">
                 <button type="button" th:each="c : ${categorias}" class="ck-receta-categoria" data-cat-card
                         th:attr="data-categoria=${c.id}">
                     <img th:if="${c.tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${c.id})}" class="ck-receta-foto" alt="">
-                    <span class="ck-categoria-texto"><strong th:text="${c.nombre}">Categoría</strong><small th:text="${c.descripcion != null and !#strings.isEmpty(c.descripcion) ? c.descripcion : 'Explorar productos'}">Productos</small></span>
-                    <span class="ck-categoria-accion">Ver productos <svg class="ck-ico"><use href="#ck-arrow"/></svg></span>
+                    <span class="ck-categoria-texto"><strong th:text="${c.nombre}">Categoria</strong><small th:text="${c.descripcion != null and !#strings.isEmpty(c.descripcion) ? c.descripcion : #messages.msg('ui.explorar.productos')}">Productos</small></span>
+                    <span class="ck-categoria-accion">[[#{ui.ver.productos}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg></span>
                 </button>
             </div>
-            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(categorias)}">No hay categorías registradas para esta empresa.</p>
-            <div class="ck-section-head ck-recetas-segundo"><div><h2>Productos del restaurante</h2><p>Precios y existencias reales de la sucursal seleccionada.</p></div>
-                <div class="ck-filtros-recetas" role="group" aria-label="Filtrar productos">
-                    <button class="ck-filtro-receta activo" data-stock-filtro="todos" aria-pressed="true" type="button">Todos</button>
-                    <button class="ck-filtro-receta" data-stock-filtro="disponible" aria-pressed="false" type="button">Disponibles</button>
-                    <button class="ck-filtro-receta" data-stock-filtro="agotado" aria-pressed="false" type="button">Agotados</button>
+            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(categorias)}">[[#{ui.no.hay.categorias.registradas.para.esta.empresa}]]</p>
+            <div class="ck-section-head ck-recetas-segundo"><div><h2>[[#{ui.productos.del.restaurante}]]</h2><p>[[#{ui.precios.y.existencias.reales.de.la.sucursal.seleccionada}]]</p></div>
+                <div class="ck-filtros-recetas" role="group" aria-label="Filtrar productos" th:aria-label="#{ui.filtrar.productos}">
+                    <button class="ck-filtro-receta activo" data-stock-filtro="todos" aria-pressed="true" type="button">[[#{ui.todos}]]</button>
+                    <button class="ck-filtro-receta" data-stock-filtro="disponible" aria-pressed="false" type="button">[[#{ui.disponibles}]]</button>
+                    <button class="ck-filtro-receta" data-stock-filtro="agotado" aria-pressed="false" type="button">[[#{ui.agotados.2}]]</button>
                 </div>
             </div>
             <div class="ck-recetas-grid" id="gridRecetas">
                 <article class="ck-receta-card" th:each="p : ${productos}" th:attr="data-nombre=${p.nombre},data-descripcion=${p.descripcion},data-categoria=${p.categoria.id},data-stock=${existencias.get(p.id) ?: 0}">
                     <div class="ck-receta-imagen">
                         <img th:if="${p.tieneImagen}" th:src="@{/catalogo/imagenes/producto/{id}(id=${p.id})}" class="ck-receta-foto" loading="lazy" alt="">
-                        <span class="ck-receta-chip" th:text="${p.categoria.nombre}">Categoría</span></div>
+                        <span class="ck-receta-chip" th:text="${p.categoria.nombre}">Categoria</span></div>
                     <div class="ck-receta-cuerpo"><h3 th:text="${p.nombre}">Producto</h3>
-                        <p th:text="${p.descripcion != null and !#strings.isEmpty(p.descripcion) ? p.descripcion : 'Sin descripción registrada.'}">Descripción</p>
+                        <p th:text="${p.descripcion != null and !#strings.isEmpty(p.descripcion) ? p.descripcion : #messages.msg('ui.sin.descripcion.registrada')}">Descripcion</p>
                         <div class="ck-receta-extra"><span th:text="|₡${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}|">₡0.00</span>
-                            <span class="ck-stock-bueno" th:if="${(existencias.get(p.id) ?: 0) > 0}" th:text="|${existencias.get(p.id)} disponibles|">Disponible</span>
-                            <span class="ck-stock-agotado" th:unless="${(existencias.get(p.id) ?: 0) > 0}">Sin existencias</span>
+                            <span class="ck-stock-bueno" th:if="${(existencias.get(p.id) ?: 0) > 0}" th:text="#{ui.0.disponibles(${existencias.get(p.id)})}">Disponible</span>
+                            <span class="ck-stock-agotado" th:unless="${(existencias.get(p.id) ?: 0) > 0}">[[#{ui.sin.existencias}]]</span>
                         </div>
                     </div>
                 </article>
             </div>
-            <div id="sinRecetas" class="ck-dato-vacio" hidden>No encontramos productos con esos filtros.</div>
-            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(productos)}">Esta empresa aún no tiene productos activos.</p>
+            <div id="sinRecetas" class="ck-dato-vacio" hidden>[[#{ui.no.encontramos.productos.con.esos.filtros}]]</div>
+            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(productos)}">[[#{ui.esta.empresa.aun.no.tiene.productos.activos}]]</p>
         </section>
     </main>
 </div>

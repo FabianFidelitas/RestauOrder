@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{mesero/fragmentos :: head}">
     </head>
     <body class="ad-page">
@@ -16,86 +16,86 @@
                     </div>
                     <section class="ad-heading">
                         <div>
-                            <span class="ad-eyebrow">NUEVA COMANDA</span>
-                            <h1>Registrar pedido</h1>
-                            <p>Selecciona la sucursal, el responsable y los productos solicitados.</p>
+                            <span class="ad-eyebrow">[[#{ui.nueva.comanda}]]</span>
+                            <h1>[[#{ui.registrar.pedido}]]</h1>
+                            <p>[[#{ui.selecciona.la.sucursal.el.responsable.y.los.productos.soli}]]</p>
                         </div>
-                        <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">Volver a pedidos</a>
+                        <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">[[#{ui.volver.a.pedidos}]]</a>
                     </section>
                     <section class="ad-panel">
                         <form th:action="@{/pedido/guardar}" th:object="${pedido}" method="post" class="ad-form-grid">
                             <div class="ad-field">
-                                <label for="sucursalPedido">Sucursal</label>
+                                <label for="sucursalPedido">[[#{ui.sucursal}]]</label>
                                 <select id="sucursalPedido" name="sucursal.id" class="form-select" required>
-                                    <option value="">Selecciona sucursal</option>
+                                    <option value="">[[#{ui.selecciona.sucursal}]]</option>
                                     <option th:each="s : ${sucursales}" th:value="${s.id}" th:text="${s.nombre}">
                                     </option>
                                 </select>
                             </div>
                             <div class="ad-field">
-                                <label for="empleadoPedido">Empleado responsable</label>
+                                <label for="empleadoPedido">[[#{ui.empleado.responsable}]]</label>
                                 <select id="empleadoPedido" name="empleado.id" class="form-select" required>
-                                    <option value="">Selecciona empleado</option>
+                                    <option value="">[[#{ui.selecciona.empleado}]]</option>
                                     <option th:each="e : ${empleados}" th:value="${e.id}" th:text="|${e.nombre} ${e.primerApellido} ${e.segundoApellido}|">
                                     </option>
                                 </select>
                             </div>
                             <div class="ad-field">
-                                <label for="tipoPedido">Tipo de pedido</label>
+                                <label for="tipoPedido">[[#{ui.tipo.de.pedido}]]</label>
                                 <select id="tipoPedido" th:field="*{tipo}" class="form-select" required>
-                                    <option th:each="tipo : ${tipos}" th:value="${tipo}" th:text="${tipo}">
+                                    <option th:each="tipo : ${tipos}" th:value="${tipo}" th:text="${(#messages.msgOrNull('valor.' + tipo) ?: tipo)}">
                                     </option>
                                 </select>
                             </div>
                             <div class="ad-field">
-                                <label for="mesaPedido">Mesa (solo pedidos de salón)</label>
+                                <label for="mesaPedido">[[#{ui.mesa.solo.pedidos.de.salon}]]</label>
                                 <select id="mesaPedido" name="mesa.id" class="form-select">
-                                    <option value="">Sin mesa</option>
-                                    <option th:each="m : ${mesas}" th:value="${m.id}" th:text="|Mesa ${m.numero} · ${m.sucursal.nombre} (${m.estado})|">
+                                    <option value="">[[#{ui.sin.mesa}]]</option>
+                                    <option th:each="m : ${mesas}" th:value="${m.id}" th:text="#{ui.mesa.0.1.2(${m.numero},${m.sucursal.nombre},${m.estado})}">
                                     </option>
                                 </select>
                             </div>
                             <div class="ad-field ad-field-wide">
-                                <label for="clientePedido">Cliente (opcional)</label>
+                                <label for="clientePedido">[[#{ui.cliente.opcional}]]</label>
                                 <select id="clientePedido" name="cliente.id" class="form-select">
-                                    <option value="">Cliente de salón / sin cuenta</option>
+                                    <option value="">[[#{ui.cliente.de.salon.sin.cuenta}]]</option>
                                     <option th:each="c : ${clientes}" th:value="${c.id}" th:text="|${c.nombre} ${c.primerApellido} ${c.segundoApellido}|">
                                     </option>
                                 </select>
                             </div>
                             <div class="ad-field ad-field-wide">
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <label>Productos del pedido</label>
-                                    <button type="button" class="ad-btn ad-btn-light" id="agregarProductoPedido">+ Agregar producto</button>
+                                    <label>[[#{ui.productos.del.pedido}]]</label>
+                                    <button type="button" class="ad-btn ad-btn-light" id="agregarProductoPedido">[[#{ui.agregar.producto}]]</button>
                                 </div>
                             </div>
                             <div id="pedidoDetalles" class="ad-field ad-field-wide">
                                 <div class="pedido-detalle ad-form-grid" data-index="0">
                                     <div class="ad-field">
-                                        <label>Producto</label>
+                                        <label>[[#{ui.producto}]]</label>
                                         <select name="detalles[0].producto.id" class="form-select" required>
-                                            <option value="">Selecciona producto</option>
+                                            <option value="">[[#{ui.selecciona.producto}]]</option>
                                             <option th:each="p : ${productos}" th:value="${p.id}" th:text="|${p.nombre} · ₡${#numbers.formatDecimal(p.precio,1,'POINT',2,'COMMA')}|">
                                             </option>
                                         </select>
                                     </div>
                                     <div class="ad-field">
-                                        <label>Cantidad</label>
+                                        <label>[[#{ui.cantidad}]]</label>
                                         <input name="detalles[0].cantidad" type="number" class="form-control" value="1" min="1" max="99" required>
                                     </div>
                                     <div class="ad-field ad-field-wide">
-                                        <label>Notas de preparación</label>
-                                        <input name="detalles[0].notas" type="text" class="form-control" maxlength="255" placeholder="Ej. sin cebolla, salsa aparte...">
+                                        <label>[[#{ui.notas.de.preparacion}]]</label>
+                                        <input name="detalles[0].notas" type="text" class="form-control" maxlength="255" placeholder="Ej. sin cebolla, salsa aparte..." th:placeholder="#{ui.ej.sin.cebolla.salsa.aparte}">
                                     </div>
                                 </div>
                             </div>
                             <div class="ad-form-actions">
-                                <button type="submit" class="ad-btn ad-btn-primary">Registrar pedido</button>
-                                <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">Cancelar</a>
+                                <button type="submit" class="ad-btn ad-btn-primary">[[#{ui.registrar.pedido}]]</button>
+                                <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">[[#{ui.cancelar}]]</a>
                             </div>
                         </form>
                     </section>
-                    <div class="ad-overview-note mt-3">El sistema calcula el precio, subtotal, impuesto y total a partir de los productos registrados.</div>
+                    <div class="ad-overview-note mt-3">[[#{ui.el.sistema.calcula.el.precio.subtotal.impuesto.y.total.a.p}]]</div>
                     <script th:src="@{/js/modulos/pedidos.js}" defer>
                     </script>
                 </div>

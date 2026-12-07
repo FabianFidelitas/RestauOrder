@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{cocina/fragmentos :: head}"></head>
 <body class="ck-pagina ck-pagina-interna">
 <svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
@@ -9,82 +9,83 @@
         <div class="ck-header-shell">
             <header class="ck-inter-header">
                 <div class="ck-header-identidad">
-                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>Resumen</strong></div>
-                    <p class="ck-inter-subtitulo">Actividad y estado general de la cocina.</p>
+                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>[[#{ui.resumen}]]</strong></div>
+                    <p class="ck-inter-subtitulo">[[#{ui.actividad.y.estado.general.de.la.cocina}]]</p>
                 </div>
                 <div class="ck-inter-actions">
-                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}"><span class="visually-hidden">Sucursal</span>
+                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}"><span class="visually-hidden">[[#{ui.sucursal}]]</span>
                         <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}">
                             <option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${sucursal != null and s.id == sucursal.id}" th:text="${s.nombre}"></option>
                         </select><svg class="ck-ico"><use href="#ck-chevron"/></svg>
                     </label>
-                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}" th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal asignada'}">Sucursal asignada</span>
+                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}" th:text="${sucursal != null ? sucursal.nombre : #messages.msg('ui.sin.sucursal.asignada')}">Sucursal asignada</span>
                 </div>
-            </header>
+                <th:block th:replace="~{general/fragmentos :: idioma}"></th:block>
+</header>
             <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
         </div>
         <section class="ck-inicio-bienvenida">
             <div>
-                <span class="ck-inicio-eyebrow">PANEL DE COCINA</span>
-                <h1 th:text="|${saludo}, equipo de cocina|">Buenas noches, equipo de cocina</h1>
-                <p>Gestiona las comandas y consulta las existencias de la sucursal.</p>
+                <span class="ck-inicio-eyebrow">[[#{ui.panel.de.cocina}]]</span>
+                <h1 th:text="#{ui.0.equipo.de.cocina(${#messages.msgOrNull('rotulo.' + saludo) ?: saludo})}">Buenas noches, equipo de cocina</h1>
+                <p>[[#{ui.gestiona.las.comandas.y.consulta.las.existencias.de.la.suc}]]</p>
             </div>
         </section>
-        <div th:if="${sucursal == null}" class="ck-alerta ck-error">No hay sucursales activas. Activa una sucursal para ver las operaciones.</div>
-        <section class="ck-resumen-grid" aria-label="Resumen de cocina">
+        <div th:if="${sucursal == null}" class="ck-alerta ck-error">[[#{ui.no.hay.sucursales.activas.activa.una.sucursal.para.ver.las}]]</div>
+        <section class="ck-resumen-grid" aria-label="Resumen de cocina" th:aria-label="#{ui.resumen.de.cocina}">
             <article class="ck-inicio-card ck-inicio-principal">
-                <div class="ck-resumen-superior"><div><small class="ck-sobretitulo">SERVICIO DE COCINA</small><h2>Comandas activas</h2>
-                    <p th:if="${resumen.proximoPedidoId != null}" th:text="|Siguiente pedido por preparar: #${resumen.proximoPedidoId}|">Siguiente pedido</p>
-                    <p th:unless="${resumen.proximoPedidoId != null}">No hay comandas pendientes de preparación.</p>
-                </div><a class="ck-link-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Abrir comandas <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
-                <div class="ck-cifra"><small>Pedidos activos</small><strong th:text="${resumen.activos}">0</strong>
-                    <p th:text="|${resumen.pendientes} nuevos · ${resumen.preparacion} en preparación · ${resumen.listos} listos|">Sin pedidos</p></div>
+                <div class="ck-resumen-superior"><div><small class="ck-sobretitulo">[[#{ui.servicio.de.cocina}]]</small><h2>[[#{ui.comandas.activas}]]</h2>
+                    <p th:if="${resumen.proximoPedidoId != null}" th:text="#{dato.siguiente.pedido.por.preparar.0(${resumen.proximoPedidoId})}">Siguiente pedido</p>
+                    <p th:unless="${resumen.proximoPedidoId != null}">[[#{ui.no.hay.comandas.pendientes.de.preparacion}]]</p>
+                </div><a class="ck-link-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">[[#{ui.abrir.comandas}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
+                <div class="ck-cifra"><small>[[#{ui.pedidos.activos}]]</small><strong th:text="${resumen.activos}">0</strong>
+                    <p th:text="#{ui.0.nuevos.1.en.preparacion.2.listos(${resumen.pendientes},${resumen.preparacion},${resumen.listos})}">Sin pedidos</p></div>
                 <div class="ck-stock-aviso" th:classappend="${resumen.alertasStock == 0 ? ' sin-alertas' : ''}">
                     <svg class="ck-ico"><use href="#ck-alert"/></svg>
-                    <span th:text="${resumen.alertasStock == 0 ? 'Sin alertas de existencias en esta sucursal' : resumen.alertasStock + ' producto(s) con existencias bajas o agotadas'}">Estado de stock</span>
+                    <span th:text="${resumen.alertasStock == 0 ? #messages.msg('ui.sin.alertas.de.existencias.en.esta.sucursal') : resumen.alertasStock + ' ' + #messages.msg('ui.producto.s.con.existencias.bajas.o.agotadas')}">Estado de stock</span>
                 </div>
             </article>
             <article class="ck-inicio-card ck-inicio-equipo">
-                <div class="ck-resumen-superior"><div><h2>Sucursal actual</h2><p th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal seleccionada'}">Sucursal</p></div><span class="ck-equipo-icono"><svg class="ck-ico"><use href="#ck-chef"/></svg></span></div>
+                <div class="ck-resumen-superior"><div><h2>[[#{ui.sucursal.actual}]]</h2><p th:text="${sucursal != null ? sucursal.nombre : #messages.msg('ui.sin.sucursal.seleccionada')}">Sucursal</p></div><span class="ck-equipo-icono"><svg class="ck-ico"><use href="#ck-chef"/></svg></span></div>
                 <dl class="ck-equipo-datos">
-                    <div><dt>Empleados activos</dt><dd th:text="${resumen.empleadosActivos}">0</dd></div>
-                    <div><dt>Pedidos registrados hoy</dt><dd th:text="${resumen.registradosHoy}">0</dd></div>
-                    <div><dt>Entregados entre los de hoy</dt><dd th:text="${resumen.entregadosDeHoy}">0</dd></div>
-                    <div><dt>Requieren atención</dt><dd th:text="${resumen.demorados}">0</dd></div>
+                    <div><dt>[[#{ui.empleados.activos}]]</dt><dd th:text="${resumen.empleadosActivos}">0</dd></div>
+                    <div><dt>[[#{ui.pedidos.registrados.hoy}]]</dt><dd th:text="${resumen.registradosHoy}">0</dd></div>
+                    <div><dt>[[#{ui.entregados.entre.los.de.hoy}]]</dt><dd th:text="${resumen.entregadosDeHoy}">0</dd></div>
+                    <div><dt>[[#{ui.requieren.atencion}]]</dt><dd th:text="${resumen.demorados}">0</dd></div>
                 </dl>
-                <a class="ck-accion-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Ver tablero de cocina <svg class="ck-ico"><use href="#ck-arrow"/></svg></a>
+                <a class="ck-accion-naranja" th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">[[#{ui.ver.tablero.de.cocina}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg></a>
             </article>
         </section>
         <section class="ck-almacen-acceso" aria-labelledby="tituloAlmacenCocina">
             <div class="ck-almacen-icono"><svg class="ck-ico"><use href="#ck-box"/></svg></div>
             <div class="ck-almacen-contenido">
-                <span class="ck-inicio-eyebrow">INVENTARIO DE LA SUCURSAL</span>
-                <h2 id="tituloAlmacenCocina">Almacén y existencias</h2>
-                <p>Consulta cuánto queda de cada producto y detecta cuáles necesitan reposición.</p>
+                <span class="ck-inicio-eyebrow">[[#{ui.inventario.de.la.sucursal}]]</span>
+                <h2 id="tituloAlmacenCocina">[[#{ui.almacen.y.existencias}]]</h2>
+                <p>[[#{ui.consulta.cuanto.queda.de.cada.producto.y.detecta.cuales.ne}]]</p>
                 <div class="ck-almacen-metricas">
-                    <span><strong th:text="${totalProductosAlmacen}">0</strong> productos registrados</span>
-                    <span><strong th:text="${productosBajoStock}">0</strong> bajo mínimo</span>
-                    <span><strong th:text="${productosAgotados}">0</strong> agotados</span>
+                    <span><strong th:text="${totalProductosAlmacen}">0</strong> [[#{ui.productos.registrados}]]</span>
+                    <span><strong th:text="${productosBajoStock}">0</strong> [[#{ui.bajo.minimo}]]</span>
+                    <span><strong th:text="${productosAgotados}">0</strong> [[#{ui.agotados}]]</span>
                 </div>
             </div>
             <a th:if="${sucursal != null}" class="ck-almacen-accion"
                th:href="@{/cocina/inventario(sucursalId=${sucursal.id})}">
-                Consultar inventario <svg class="ck-ico"><use href="#ck-arrow"/></svg>
+                [[#{ui.consultar.inventario}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg>
             </a>
-            <span th:unless="${sucursal != null}" class="ck-almacen-sin-sucursal">Sucursal no disponible</span>
+            <span th:unless="${sucursal != null}" class="ck-almacen-sin-sucursal">[[#{ui.sucursal.no.disponible}]]</span>
         </section>
         <section class="ck-actividad-panel">
-            <div class="ck-section-head"><div><h2>Actividad reciente</h2><p>Últimos pedidos registrados hoy en esta sucursal</p></div><a th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">Ver tablero <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
+            <div class="ck-section-head"><div><h2>[[#{ui.actividad.reciente}]]</h2><p>[[#{ui.ultimos.pedidos.registrados.hoy.en.esta.sucursal}]]</p></div><a th:href="@{/cocina/tablero(sucursalId=${sucursal != null ? sucursal.id : null})}">[[#{ui.ver.tablero}]] <svg class="ck-ico"><use href="#ck-arrow"/></svg></a></div>
             <div class="ck-actividad-grid" th:if="${!#lists.isEmpty(resumen.actividades)}">
                 <div class="ck-actividad" th:each="a : ${resumen.actividades}"><span class="ck-actividad-icon"><svg class="ck-ico"><use href="#ck-check"/></svg></span>
-                    <div><strong th:text="|Pedido #${a.pedidoId} · ${a.estado}|">Pedido</strong><span th:text="${a.tipo}">Tipo</span><small th:text="|Registrado a las ${a.hora}|">Hora</small></div>
+                    <div><strong th:text="#{dato.pedido.0.1(${a.pedidoId},${a.estado})}">Pedido</strong><span th:text="${(#messages.msgOrNull('valor.' + a.tipo) ?: a.tipo)}">Tipo</span><small th:text="#{ui.registrado.a.las.0(${a.hora})}">Hora</small></div>
                 </div>
             </div>
-            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(resumen.actividades)}">Hoy todavía no se han registrado pedidos en esta sucursal.</p>
+            <p class="ck-dato-vacio" th:if="${#lists.isEmpty(resumen.actividades)}">[[#{ui.hoy.todavia.no.se.han.registrado.pedidos.en.esta.sucursal}]]</p>
         </section>
         <section class="ck-stock-panel" th:if="${resumen.alertasStock > 0}">
-            <div class="ck-section-head"><div><h2>Existencias por revisar</h2><p>Productos que alcanzaron o bajaron del stock mínimo.</p></div><span class="ck-conteo-alerta" th:text="|${resumen.alertasStock} alertas|">0 alertas</span></div>
-            <div class="ck-stock-lista"><div th:each="a : ${resumen.alertas}" class="ck-stock-linea"><strong th:text="${a.producto}">Producto</strong><span th:text="|${a.existencias} disponibles · mínimo ${a.minimo}|">Stock</span></div></div>
+            <div class="ck-section-head"><div><h2>[[#{ui.existencias.por.revisar}]]</h2><p>[[#{ui.productos.que.alcanzaron.o.bajaron.del.stock.minimo}]]</p></div><span class="ck-conteo-alerta" th:text="#{ui.0.alertas(${resumen.alertasStock})}">0 alertas</span></div>
+            <div class="ck-stock-lista"><div th:each="a : ${resumen.alertas}" class="ck-stock-linea"><strong th:text="${a.producto}">Producto</strong><span th:text="#{ui.0.disponibles.minimo.1(${a.existencias},${a.minimo})}">Stock</span></div></div>
         </section>
     </main>
 </div>

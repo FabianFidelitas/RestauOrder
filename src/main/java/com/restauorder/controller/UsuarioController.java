@@ -9,7 +9,7 @@ import com.restauorder.service.UsuarioService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -368,7 +368,7 @@ public class UsuarioController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

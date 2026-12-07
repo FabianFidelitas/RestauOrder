@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RestauOrder | Administración</title>
+    <title>[[#{ui.restauorder.administracion}]]</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/administrador.css}">
     <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
     <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
     <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
+    <th:block th:replace="~{general/fragmentos :: textosJs}"></th:block>
 </head>
 <body>
 <svg th:fragment="iconos" class="ad-iconos" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,95 +30,96 @@
 <aside th:fragment="lateral" class="ad-sidebar" id="adSidebar">
     <a class="ad-brand" th:href="@{${rutaInicioPanel}}">
         <span class="ad-brand-mark">R!</span>
-        <span class="ad-brand-copy"><strong>RestauOrder</strong><small th:text="${etiquetaPanel}">ADMINISTRACIÓN</small></span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small th:text="${#messages.msgOrNull('rotulo.' + etiquetaPanel) ?: etiquetaPanel}">ADMINISTRACION</small></span>
     </a>
 
-    <div class="ad-nav-caption">PANEL PRINCIPAL</div>
-    <nav class="ad-nav" aria-label="Navegación administrativa">
+    <div class="ad-nav-caption">[[#{ui.panel.principal}]]</div>
+    <nav class="ad-nav" aria-label="Navegacion administrativa" th:aria-label="#{ui.navegacion.administrativa}">
         <a class="ad-nav-link ad-nav-home" th:classappend="${seccionAdmin == 'inicio' ? ' activo' : ''}" th:href="@{${rutaInicioPanel}}">
-            <svg class="ad-ico"><use href="#ad-grid"/></svg><span>Resumen</span>
+            <svg class="ad-ico"><use href="#ad-grid"/></svg><span>[[#{ui.resumen}]]</span>
         </a>
 
         <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'usuarios' or seccionAdmin == 'empleados'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-users"/></svg><span>Personal y accesos</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-users"/></svg><span>[[#{ui.personal.y.accesos}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'usuarios' ? ' activo' : ''}" th:href="@{/usuario/listado}">Usuarios</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empleados' ? ' activo' : ''}" th:href="@{/empleado/listado}">Equipo de trabajo</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'usuarios' ? ' activo' : ''}" th:href="@{/usuario/listado}">[[#{ui.usuarios}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empleados' ? ' activo' : ''}" th:href="@{/empleado/listado}">[[#{ui.equipo.de.trabajo}]]</a>
             </div>
         </details>
 
         <details class="ad-nav-group" th:if="${!esGerente}" th:attr="open=${seccionAdmin == 'empresas' or seccionAdmin == 'sucursales'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-store"/></svg><span>Empresa y sucursales</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-store"/></svg><span>[[#{ui.empresa.y.sucursales}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empresas' ? ' activo' : ''}" th:href="@{/empresa/listado}">Empresa</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'sucursales' ? ' activo' : ''}" th:href="@{/sucursal/listado}">Sucursales</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empresas' ? ' activo' : ''}" th:href="@{/empresa/listado}">[[#{ui.empresa}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'sucursales' ? ' activo' : ''}" th:href="@{/sucursal/listado}">[[#{ui.sucursales}]]</a>
             </div>
         </details>
 
         <a class="ad-nav-link" th:if="${esGerente}" th:classappend="${seccionAdmin == 'sucursales' ? ' activo' : ''}" th:href="@{/sucursal/listado}">
-            <svg class="ad-ico"><use href="#ad-store"/></svg><span>Mi sucursal</span>
+            <svg class="ad-ico"><use href="#ad-store"/></svg><span>[[#{ui.mi.sucursal}]]</span>
         </a>
 
         <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'productos' or seccionAdmin == 'categorias' or seccionAdmin == 'clientes' or seccionAdmin == 'proveedores' or seccionAdmin == 'mesas'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-box"/></svg><span>Restaurante y catálogo</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-box"/></svg><span>[[#{ui.restaurante.y.catalogo}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'productos' ? ' activo' : ''}" th:href="@{/producto/listado}">Productos</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'categorias' ? ' activo' : ''}" th:href="@{/categoria/listado}">Categorías</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'clientes' ? ' activo' : ''}" th:href="@{/cliente/listado}">Clientes</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'proveedores' ? ' activo' : ''}" th:href="@{/proveedor/listado}">Proveedores</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'mesas' ? ' activo' : ''}" th:href="@{/mesa/listado}">Mesas</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'productos' ? ' activo' : ''}" th:href="@{/producto/listado}">[[#{ui.productos}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'categorias' ? ' activo' : ''}" th:href="@{/categoria/listado}">[[#{ui.categorias}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'clientes' ? ' activo' : ''}" th:href="@{/cliente/listado}">[[#{ui.clientes}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'proveedores' ? ' activo' : ''}" th:href="@{/proveedor/listado}">[[#{ui.proveedores}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'mesas' ? ' activo' : ''}" th:href="@{/mesa/listado}">[[#{ui.mesas}]]</a>
             </div>
         </details>
 
         <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'pedidos'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>Pedidos</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>[[#{ui.pedidos}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pedidos' ? ' activo' : ''}" th:href="${esGerente} ? @{/gerente/pedidos} : @{/administrador/pedidos}">Gestión de pedidos</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pedidos' ? ' activo' : ''}" th:href="${esGerente} ? @{/gerente/pedidos} : @{/administrador/pedidos}">[[#{ui.gestion.de.pedidos}]]</a>
             </div>
         </details>
 
         <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'compras' or seccionAdmin == 'inventario'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-cart"/></svg><span>Compras e inventario</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-cart"/></svg><span>[[#{ui.compras.e.inventario}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'compras' ? ' activo' : ''}" th:href="@{/compra/listado}">Compras</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'inventario' ? ' activo' : ''}" th:href="@{/inventario/listado}">Inventario</a>
-                <a class="ad-nav-link" th:href="@{/movimientoInventario/listado}">Movimientos</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'compras' ? ' activo' : ''}" th:href="@{/compra/listado}">[[#{ui.compras}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'inventario' ? ' activo' : ''}" th:href="@{/inventario/listado}">[[#{ui.inventario}]]</a>
+                <a class="ad-nav-link" th:href="@{/movimientoInventario/listado}">[[#{ui.movimientos}]]</a>
             </div>
         </details>
 
         <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'pagos' or seccionAdmin == 'facturacion'} ? 'open' : null">
-            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>Pagos y facturación</span><i></i></summary>
+            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>[[#{ui.pagos.y.facturacion}]]</span><i></i></summary>
             <div class="ad-subnav">
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pagos' ? ' activo' : ''}" th:href="@{/pago/listado}">Pagos</a>
-                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'facturacion' ? ' activo' : ''}" th:href="@{/factura/listado}">Facturación</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pagos' ? ' activo' : ''}" th:href="@{/pago/listado}">[[#{ui.pagos}]]</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'facturacion' ? ' activo' : ''}" th:href="@{/factura/listado}">[[#{ui.facturacion}]]</a>
             </div>
         </details>
     </nav>
 
     <div class="ad-sidebar-bottom ro-sidebar-footer">
         <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
-        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">[[#{ui.cerrar.sesion}]] <span aria-hidden="true">↗</span></button></form>
     </div>
 </aside>
 
 <div th:fragment="cabecera" class="ad-header-shell">
     <header class="ad-topbar">
-        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
-        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong th:text="${esGerente ? 'Gerencia' : 'Administración'}">Administración</strong></div>
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menu" th:aria-label="#{ui.abrir.menu}"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong th:text="${esGerente ? #messages.msg('ui.gerencia.2') : #messages.msg('ui.administracion.2')}">Administracion</strong></div>
         <div class="ad-top-actions">
             <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
             <span class="ad-current-company" th:if="${esGerente and sucursalActual != null}" th:text="${sucursalActual.nombre}">Sucursal activa</span>
-            <a class="ad-company-switch" th:if="${esGerente}" th:href="@{/gerente/seleccionar-sucursal}">Cambiar sucursal</a>
-            <a class="ad-company-switch" th:unless="${esGerente}" th:href="@{/administrador/seleccionar-empresa}">Cambiar empresa</a>
+            <a class="ad-company-switch" th:if="${esGerente}" th:href="@{/gerente/seleccionar-sucursal}">[[#{ui.cambiar.sucursal}]]</a>
+            <a class="ad-company-switch" th:unless="${esGerente}" th:href="@{/administrador/seleccionar-empresa}">[[#{ui.cambiar.empresa}]]</a>
         </div>
-    </header>
+        <th:block th:replace="~{general/fragmentos :: idioma}"></th:block>
+</header>
     <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
 </div>
 
 <div th:fragment="mensajes" class="ad-messages">
     <div th:if="${todoOk}" class="alert alert-success py-2" role="status" th:text="${todoOk}"></div>
     <div th:if="${mensaje}" class="alert alert-success py-2" role="status" th:text="${mensaje}"></div>
-    <div th:if="${error}" class="alert alert-danger py-2" role="alert" th:text="${error}"></div>
+    <div th:if="${error}" class="alert alert-danger py-2" role="alert" th:text="${#messages.msgOrNull('error.operacion.' + error) ?: error}"></div>
 </div>
 
 <th:block th:fragment="scripts">

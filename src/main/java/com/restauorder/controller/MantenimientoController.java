@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +22,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/mantenimiento")
 @Slf4j
 public class MantenimientoController {
+
+    private final MessageSource mensajes;
 
     private final MantenimientoService mantenimientoService;
 
@@ -84,12 +88,12 @@ public class MantenimientoController {
     private String ejecutar(Runnable accion, RedirectAttributes attrs, String destino) {
         try {
             accion.run();
-            attrs.addFlashAttribute("mensajeMantenimiento", "Cambios guardados correctamente.");
+            attrs.addFlashAttribute("mensajeMantenimiento", mensajes.getMessage("aviso.cambios.guardados.correctamente", null, LocaleContextHolder.getLocale()));
         } catch (IllegalArgumentException ex) {
             attrs.addFlashAttribute("errorMantenimiento", ex.getMessage());
         } catch (DataAccessException ex) {
             log.error("Error al guardar cambios de mantenimiento", ex);
-            attrs.addFlashAttribute("errorMantenimiento", "No se pudo guardar en la base de datos. Verifica las tablas de mantenimiento.");
+            attrs.addFlashAttribute("errorMantenimiento", mensajes.getMessage("aviso.no.se.pudo.guardar.en.la.base.de.datos.verifica.las.tablas", null, LocaleContextHolder.getLocale()));
         }
         return "redirect:/mantenimiento/" + destino;
     }

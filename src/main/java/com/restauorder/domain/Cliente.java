@@ -24,40 +24,40 @@ public class Cliente implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "empresa_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una empresa.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.empresa}")
     private Empresa empresa;
 
     @Column(nullable = false, length = 100)
-    @NotBlank(message = "El nombre del cliente es obligatorio.")
-    @Size(max = 100,message = "El nombre no puede superar los 100 caracteres."
+    @NotBlank(message = "{validacion.el.nombre.del.cliente.es.obligatorio}")
+    @Size(max = 100,message = "{validacion.el.nombre.no.puede.superar.los.100.caracteres}"
     )
     private String nombre;
 
     @Column(name = "primer_apellido", nullable = false, length = 100)
-    @NotBlank(message = "El primer apellido es obligatorio.")
-    @Size(max = 100,message = "El primer apellido no puede superar los 100 caracteres."
+    @NotBlank(message = "{validacion.el.primer.apellido.es.obligatorio}")
+    @Size(max = 100,message = "{validacion.el.primer.apellido.no.puede.superar.los.100.caracteres}"
     )
     private String primerApellido;
 
     @Column(name = "segundo_apellido", nullable = false, length = 100)
-    @NotBlank(message = "El segundo apellido es obligatorio.")
-    @Size(max = 100, message = "El segundo apellido no puede superar los 100 caracteres."
+    @NotBlank(message = "{validacion.el.segundo.apellido.es.obligatorio}")
+    @Size(max = 100, message = "{validacion.el.segundo.apellido.no.puede.superar.los.100.caracteres}"
     )
     private String segundoApellido;
 
     @Column(length = 20)
-    @Size(max = 20, message = "El teléfono no puede superar los 20 caracteres."
+    @Size(max = 20, message = "{validacion.el.telefono.no.puede.superar.los.20.caracteres}"
     )
     private String telefono;
 
     @Column(length = 100)
-    @Email(message = "Debe ingresar un correo válido.")
-    @Size(max = 100, message = "El correo no puede superar los 100 caracteres."
+    @Email(message = "{validacion.debe.ingresar.un.correo.valido}")
+    @Size(max = 100, message = "{validacion.el.correo.no.puede.superar.los.100.caracteres}"
     )
     private String correo;
 
     @Column(length = 30)
-    @Size(max = 30, message = "La identificación no puede superar los 30 caracteres."
+    @Size(max = 30, message = "{validacion.la.identificacion.no.puede.superar.los.30.caracteres}"
     )
     private String identificacion;
 

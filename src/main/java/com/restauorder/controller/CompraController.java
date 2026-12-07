@@ -10,7 +10,7 @@ import com.restauorder.service.ProductoService;
 import com.restauorder.service.ProveedorService;
 import com.restauorder.service.SucursalService;
 import jakarta.validation.Valid;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -338,7 +338,7 @@ public class CompraController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

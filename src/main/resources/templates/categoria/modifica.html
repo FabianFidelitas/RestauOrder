@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,18 +9,18 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">CATÁLOGO</span><h1>Modificar categoría</h1><p>Actualiza la clasificación del menú.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.catalogo}]]</span><h1>[[#{ui.modificar.categoria}]]</h1><p>[[#{ui.actualiza.la.clasificacion.del.menu}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar categoría</h2><p>Modifica los datos seleccionados.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.categoria}]]</h2><p>[[#{ui.modifica.los.datos.seleccionados}]]</p></div></div>
 <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post" enctype="multipart/form-data" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre de categoría</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="50" required></div><div class="ad-field ad-field-wide"><label>Descripción</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div>
+<div class="ad-field"><label>[[#{ui.empresa}]]</label><select class="form-select" th:field="*{empresa.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">[[#{ui.nombre.de.categoria}]]</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="50" required></div><div class="ad-field ad-field-wide"><label>[[#{ui.descripcion}]]</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div>
 <div class="ad-field ad-field-wide">
-    <label for="archivoImagen">Imagen (opcional)</label><img th:if="*{tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${categoria.id})}" width="80" height="64" style="object-fit:cover" alt="Imagen actual">
+    <label for="archivoImagen">[[#{ui.imagen.opcional}]]</label><img th:if="*{tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${categoria.id})}" width="80" height="64" style="object-fit:cover" alt="Imagen actual" th:alt="#{ui.imagen.actual}">
     <input class="form-control" type="file" id="archivoImagen" name="archivoImagen" accept="image/jpeg,image/png" aria-describedby="ayudaImagen">
-    <small id="ayudaImagen">JPG o PNG de hasta 5 MB.</small>
+    <small id="ayudaImagen">[[#{ui.jpg.o.png.de.hasta.5.mb}]]</small>
 </div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/categoria/listado}">Cancelar</a></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/categoria/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

@@ -4,7 +4,7 @@ import com.restauorder.domain.Cliente;
 import com.restauorder.service.ClienteService;
 import com.restauorder.service.EmpresaService;
 import jakarta.validation.Valid;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -206,7 +206,7 @@ public class ClienteController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

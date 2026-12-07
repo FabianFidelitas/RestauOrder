@@ -14,6 +14,8 @@ import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/administrador")
 @RequiredArgsConstructor
 public class AdministradorController {
+
+    private final MessageSource mensajes;
 
     private final EmpresaService empresaContext;
     private final UsuarioService usuarioService;
@@ -49,7 +53,7 @@ public class AdministradorController {
             RedirectAttributes redirectAttributes) {
         try {
             empresaContext.seleccionarEmpresa(empresaId);
-            redirectAttributes.addFlashAttribute("todoOk", "Empresa seleccionada. Ahora administra únicamente sus datos.");
+            redirectAttributes.addFlashAttribute("todoOk", mensajes.getMessage("aviso.empresa.seleccionada.ahora.administra.unicamente.sus.datos", null, LocaleContextHolder.getLocale()));
             return "redirect:/administrador/inicio";
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -120,7 +124,7 @@ public class AdministradorController {
         try {
             pedidoService.cambiarEstado(idPedido, nuevoEstado);
             redirectAttributes.addFlashAttribute("todoOk",
-                    "El estado del pedido se actualizó correctamente.");
+                    mensajes.getMessage("aviso.el.estado.del.pedido.se.actualizo.correctamente", null, LocaleContextHolder.getLocale()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }

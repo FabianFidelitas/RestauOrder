@@ -5,7 +5,7 @@ import com.restauorder.domain.Inventario;
 import com.restauorder.service.EmpleadoService;
 import com.restauorder.service.InventarioService;
 import com.restauorder.service.SucursalService;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -215,7 +215,7 @@ public class InventarioController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

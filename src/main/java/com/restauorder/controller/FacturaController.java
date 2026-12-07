@@ -3,7 +3,7 @@ package com.restauorder.controller;
 import com.restauorder.domain.Factura;
 import com.restauorder.service.FacturaService;
 import com.restauorder.service.PedidoService;
-import java.util.Locale;
+import org.springframework.context.i18n.LocaleContextHolder;
 import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -186,7 +186,7 @@ public class FacturaController {
                 codigo,
                 null,
                 textoPredeterminado,
-                Locale.getDefault()
+                LocaleContextHolder.getLocale()
         );
     }
 }

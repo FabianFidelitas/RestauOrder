@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,55 +9,55 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">OPERACIÓN</span><h1>Mesas</h1><p>Configura las mesas disponibles para atención y pedidos.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.operacion}]]</span><h1>[[#{ui.mesas}]]</h1><p>[[#{ui.configura.las.mesas.disponibles.para.atencion.y.pedidos}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Registrar mesa</h2><p>Asigna cada mesa a una sucursal y define su capacidad y estado.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.registrar.mesa}]]</h2><p>[[#{ui.asigna.cada.mesa.a.una.sucursal.y.define.su.capacidad.y.es}]]</p></div></div>
 <form th:action="@{/mesa/guardar}" th:object="${mesa}" method="post" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Sucursal</label><select class="form-select" th:field="*{sucursal.id}"><option value="">Seleccione</option><option th:each="op : ${sucursales}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_numero">Número de mesa</label><input id="f_numero" class="form-control" type="number" th:field="*{numero}" min="1" required></div><div class="ad-field"><label for="f_capacidad">Capacidad de personas</label><input id="f_capacidad" class="form-control" type="number" th:field="*{capacidad}" min="1" required></div><div class="ad-field"><label>Estado</label><select class="form-select" th:field="*{estado}"><option value="">Seleccione</option><option th:each="op : ${estados}" th:value="${op}" th:text="${op}"></option></select></div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar</button><a class="ad-btn ad-btn-light" th:href="@{/mesa/listado}">Cancelar</a></div>
+<div class="ad-field"><label>[[#{ui.sucursal}]]</label><select class="form-select" th:field="*{sucursal.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${sucursales}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_numero">[[#{ui.numero.de.mesa}]]</label><input id="f_numero" class="form-control" type="number" th:field="*{numero}" min="1" required></div><div class="ad-field"><label for="f_capacidad">[[#{ui.capacidad.de.personas}]]</label><input id="f_capacidad" class="form-control" type="number" th:field="*{capacidad}" min="1" required></div><div class="ad-field"><label>[[#{ui.estado}]]</label><select class="form-select" th:field="*{estado}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${estados}" th:value="${op}" th:text="${(#messages.msgOrNull('valor.' + op) ?: op)}"></option></select></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar}]]</button><a class="ad-btn ad-btn-light" th:href="@{/mesa/listado}">[[#{ui.cancelar}]]</a></div>
 </form>
             </section>
             <section class="ad-panel ad-list-panel">
                 <div class="ad-panel-head">
-                    <div><h2>Mesas por sucursal</h2><p th:text="|${totalMesas} mesas registradas|"></p></div>
+                    <div><h2>[[#{ui.mesas.por.sucursal}]]</h2><p th:text="#{ui.0.mesas.registradas(${totalMesas})}"></p></div>
                 </div>
                 <div class="ad-mesa-grid">
                     <article class="ad-mesa-card" th:each="m : ${mesas}">
                         <header>
                             <div class="ad-mesa-title">
                                 <span class="ad-mesa-icon"><svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg></span>
-                                <h3 th:text="|Mesa ${m.numero}|">Mesa 1</h3>
+                                <h3 th:text="#{ui.mesa.0(${m.numero})}">Mesa 1</h3>
                             </div>
                             <span class="ad-pill" th:attr="data-estado=${m.estado}"
-                                  th:text="${#strings.capitalize(#strings.toLowerCase(m.estado))}">Disponible</span>
+                                  th:text="${#messages.msgOrNull('valor.' + m.estado) ?: #strings.capitalize(#strings.toLowerCase(m.estado))}">Disponible</span>
                         </header>
                         <p><svg class="ad-ico" aria-hidden="true"><use href="#ad-store"/></svg><span th:text="${m.sucursal.nombre}"></span></p>
-                        <p><svg class="ad-ico" aria-hidden="true"><use href="#ad-users"/></svg><span th:text="${m.capacidad == 1 ? '1 persona' : m.capacidad + ' personas'}"></span></p>
+                        <p><svg class="ad-ico" aria-hidden="true"><use href="#ad-users"/></svg><span th:text="${m.capacidad == 1 ? #messages.msg('ui.1.persona') : m.capacidad + ' ' + #messages.msg('ui.personas')}"></span></p>
                         <details>
-                            <summary>Gestionar mesa</summary>
+                            <summary>[[#{ui.gestionar.mesa}]]</summary>
                             <form th:action="@{/mesa/cambiarEstado}" method="post">
                                 <input type="hidden" name="idMesa" th:value="${m.id}">
-                                <label th:for="|estado-mesa-${m.id}|">Estado de la mesa</label>
+                                <label th:for="|estado-mesa-${m.id}|">[[#{ui.estado.de.la.mesa}]]</label>
                                 <div class="ad-mesa-controls">
                                     <select class="form-select" name="estado" th:id="|estado-mesa-${m.id}|">
                                         <option th:each="e : ${estados}" th:value="${e}"
-                                                th:text="${#strings.capitalize(#strings.toLowerCase(e))}" th:selected="${e == m.estado}"></option>
+                                                th:text="${#messages.msgOrNull('valor.' + e) ?: #strings.capitalize(#strings.toLowerCase(e))}" th:selected="${e == m.estado}"></option>
                                     </select>
-                                    <button class="ad-btn ad-btn-primary" type="submit">Actualizar</button>
+                                    <button class="ad-btn ad-btn-primary" type="submit">[[#{ui.actualizar}]]</button>
                                 </div>
                             </form>
                             <div class="ad-mesa-links">
-                                <a class="ad-action-link" th:href="@{/mesa/modificar/{id}(id=${m.id})}">Editar mesa</a>
+                                <a class="ad-action-link" th:href="@{/mesa/modificar/{id}(id=${m.id})}">[[#{ui.editar.mesa}]]</a>
                                 <form th:if="${m.estado != 'INACTIVA'}" th:action="@{/mesa/desactivar}" method="post">
                                     <input type="hidden" name="idMesa" th:value="${m.id}">
-                                    <button class="ad-action-link ad-danger-link" type="submit">Desactivar</button>
+                                    <button class="ad-action-link ad-danger-link" type="submit">[[#{ui.desactivar}]]</button>
                                 </form>
                             </div>
                         </details>
                     </article>
                 </div>
-                <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">No hay mesas registradas.</p>
+                <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">[[#{ui.no.hay.mesas.registradas}]]</p>
             </section>
         </div>
     </main>

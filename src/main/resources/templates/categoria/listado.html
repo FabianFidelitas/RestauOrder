@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,19 +9,19 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">CATÁLOGO</span><h1>Categorías</h1><p>Organiza los productos para facilitar su administración y consulta.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.catalogo}]]</span><h1>[[#{ui.categorias}]]</h1><p>[[#{ui.organiza.los.productos.para.facilitar.su.administracion.y}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Registrar categoría</h2><p>Agrupa los productos del menú por tipo.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.registrar.categoria}]]</h2><p>[[#{ui.agrupa.los.productos.del.menu.por.tipo}]]</p></div></div>
 <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post" enctype="multipart/form-data" class="ad-form-grid">
 <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre de categoría</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="50" required></div><div class="ad-field ad-field-wide"><label>Descripción</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div>
+<div class="ad-field"><label>[[#{ui.empresa}]]</label><select class="form-select" th:field="*{empresa.id}"><option value="">[[#{ui.seleccione}]]</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">[[#{ui.nombre.de.categoria}]]</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="50" required></div><div class="ad-field ad-field-wide"><label>[[#{ui.descripcion}]]</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div>
 <div class="ad-field ad-field-wide">
-    <label for="archivoImagen">Imagen (opcional)</label>
+    <label for="archivoImagen">[[#{ui.imagen.opcional}]]</label>
     <input class="form-control" type="file" id="archivoImagen" name="archivoImagen" accept="image/jpeg,image/png" aria-describedby="ayudaImagen">
-    <small id="ayudaImagen">JPG o PNG de hasta 5 MB.</small>
+    <small id="ayudaImagen">[[#{ui.jpg.o.png.de.hasta.5.mb}]]</small>
 </div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar</button><a class="ad-btn ad-btn-light" th:href="@{/categoria/listado}">Cancelar</a></div>
-</form></section><section class="ad-panel ad-list-panel"><div class="ad-panel-head"><div><h2>Categorías</h2><p th:text="|${totalCategorias} categorías registradas|">Categorías</p></div></div><div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Nombre</th><th>Empresa</th><th>Descripción</th><th>Acciones</th></tr></thead><tbody><tr th:each="c : ${categorias}"><td><img th:if="${c.tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${c.id})}" loading="lazy" width="46" height="38" class="rounded me-2" style="object-fit:cover" alt=""><strong th:text="${c.nombre}">Categoría</strong></td><td th:text="${c.empresa.nombreEmpresa}">Empresa</td><td th:text="${c.descripcion}">Descripción</td><td><div class="ad-row-actions"><a class="ad-action-link" th:href="@{/categoria/modificar/{id}(id=${c.id})}">Editar</a><form th:action="@{/categoria/eliminar}" method="post" onsubmit="return confirm('¿Eliminar esta categoría?')"><input type="hidden" name="idCategoria" th:value="${c.id}"><button class="ad-action-link ad-danger-link">Eliminar</button></form></div></td></tr><tr th:if="${#lists.isEmpty(categorias)}"><td colspan="4" class="ad-empty">No hay categorías.</td></tr></tbody></table></div></section>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar}]]</button><a class="ad-btn ad-btn-light" th:href="@{/categoria/listado}">[[#{ui.cancelar}]]</a></div>
+</form></section><section class="ad-panel ad-list-panel"><div class="ad-panel-head"><div><h2>[[#{ui.categorias}]]</h2><p th:text="#{ui.0.categorias.registradas(${totalCategorias})}">Categorias</p></div></div><div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>[[#{ui.nombre}]]</th><th>[[#{ui.empresa}]]</th><th>[[#{ui.descripcion}]]</th><th>[[#{ui.acciones}]]</th></tr></thead><tbody><tr th:each="c : ${categorias}"><td><img th:if="${c.tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${c.id})}" loading="lazy" width="46" height="38" class="rounded me-2" style="object-fit:cover" alt=""><strong th:text="${c.nombre}">Categoria</strong></td><td th:text="${c.empresa.nombreEmpresa}">Empresa</td><td th:text="${c.descripcion}">Descripcion</td><td><div class="ad-row-actions"><a class="ad-action-link" th:href="@{/categoria/modificar/{id}(id=${c.id})}">[[#{ui.editar}]]</a><form th:action="@{/categoria/eliminar}" method="post" th:data-confirm="#{ui.eliminar.esta.categoria}" onsubmit="return confirm(this.dataset.confirm)"><input type="hidden" name="idCategoria" th:value="${c.id}"><button class="ad-action-link ad-danger-link">[[#{ui.eliminar}]]</button></form></div></td></tr><tr th:if="${#lists.isEmpty(categorias)}"><td colspan="4" class="ad-empty">[[#{ui.no.hay.categorias}]]</td></tr></tbody></table></div></section>
         </div>
     </main>
 </div>

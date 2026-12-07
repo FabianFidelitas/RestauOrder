@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const contenedorBoton = document.createElement('div');
     contenedorBoton.className = 'ad-field ad-field-wide';
-    contenedorBoton.innerHTML = '<button type="button" class="ad-action-link quitar-producto">Quitar este producto</button>';
+    contenedorBoton.innerHTML = '<button type="button" class="ad-action-link quitar-producto">' + window.roText["ui.quitar.este.producto"] + '</button>';
     contenedorBoton.querySelector('button').addEventListener('click', () => fila.remove());
     fila.appendChild(contenedorBoton);
     contenedor.appendChild(fila);

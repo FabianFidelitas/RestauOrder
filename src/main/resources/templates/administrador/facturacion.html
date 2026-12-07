@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
 <div class="ad-layout"><aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
 <main class="ad-main"><header th:replace="~{administrador/fragmentos :: cabecera}"></header><div class="ad-content">
     <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-    <section class="ad-heading"><div><span class="ad-eyebrow">CONTROL FINANCIERO</span><h1>Facturación</h1><p>Genera comprobantes de pedidos pagados y consulta las facturas emitidas.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+    <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.control.financiero}]]</span><h1>[[#{ui.facturacion}]]</h1><p>[[#{ui.genera.comprobantes.de.pedidos.pagados.y.consulta.las.fact}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
     <section class="ad-stats">
-        <article class="ad-stat ad-stat-dark"><div class="ad-stat-top"><span>Facturas emitidas</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div><strong th:text="${totalFacturas}">0</strong><small>Documentos registrados</small></article>
-        <article class="ad-stat"><div class="ad-stat-top"><span>Pendientes de facturar</span><svg class="ad-ico"><use href="#ad-check"/></svg></div><strong th:text="${#lists.size(pedidosSinFactura)}">0</strong><small>Pedidos pagados sin factura</small></article>
+        <article class="ad-stat ad-stat-dark"><div class="ad-stat-top"><span>[[#{ui.facturas.emitidas}]]</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div><strong th:text="${totalFacturas}">0</strong><small>[[#{ui.documentos.registrados}]]</small></article>
+        <article class="ad-stat"><div class="ad-stat-top"><span>[[#{ui.pendientes.de.facturar}]]</span><svg class="ad-ico"><use href="#ad-check"/></svg></div><strong th:text="${#lists.size(pedidosSinFactura)}">0</strong><small>[[#{ui.pedidos.pagados.sin.factura}]]</small></article>
     </section>
     <section class="ad-panel ad-list-panel">
-        <div class="ad-panel-head"><div><h2>Pedidos pagados sin factura</h2><p>Los pedidos deben estar completamente pagados antes de emitir su comprobante.</p></div></div>
-        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Pedido</th><th>Sucursal</th><th>Fecha</th><th>Total</th><th>Acción</th></tr></thead><tbody>
-            <tr th:each="pedido : ${pedidosSinFactura}"><td><strong th:text="|Pedido #${pedido.id}|">Pedido</strong></td><td th:text="${pedido.sucursal.nombre}">Sucursal</td><td th:text="${#temporals.format(pedido.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td><td th:text="|₡${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}|">₡0,00</td><td><form th:action="@{/factura/generar}" method="post"><input type="hidden" name="idPedido" th:value="${pedido.id}"><button type="submit" class="ad-action-link">Generar factura</button></form></td></tr>
-            <tr th:if="${#lists.isEmpty(pedidosSinFactura)}"><td colspan="5" class="ad-empty">No hay pedidos pagados pendientes de facturación.</td></tr>
+        <div class="ad-panel-head"><div><h2>[[#{ui.pedidos.pagados.sin.factura}]]</h2><p>[[#{ui.los.pedidos.deben.estar.completamente.pagados.antes.de.emi}]]</p></div></div>
+        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>[[#{ui.pedido}]]</th><th>[[#{ui.sucursal}]]</th><th>[[#{ui.fecha}]]</th><th>[[#{ui.total}]]</th><th>[[#{ui.accion}]]</th></tr></thead><tbody>
+            <tr th:each="pedido : ${pedidosSinFactura}"><td><strong th:text="#{dato.pedido.0(${pedido.id})}">Pedido</strong></td><td th:text="${pedido.sucursal.nombre}">Sucursal</td><td th:text="${#temporals.format(pedido.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td><td th:text="|₡${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}|">₡0,00</td><td><form th:action="@{/factura/generar}" method="post"><input type="hidden" name="idPedido" th:value="${pedido.id}"><button type="submit" class="ad-action-link">[[#{ui.generar.factura}]]</button></form></td></tr>
+            <tr th:if="${#lists.isEmpty(pedidosSinFactura)}"><td colspan="5" class="ad-empty">[[#{ui.no.hay.pedidos.pagados.pendientes.de.facturacion}]]</td></tr>
         </tbody></table></div>
     </section>
     <section class="ad-panel ad-list-panel">
-        <div class="ad-panel-head"><div><h2>Facturas emitidas</h2><p>Historial de comprobantes generados desde RestauOrder.</p></div><a class="ad-text-link" th:href="@{/pago/listado}">Consultar pagos <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></div>
-        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Factura</th><th>Pedido</th><th>Fecha</th><th>Subtotal</th><th>Impuesto</th><th>Total</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>
-            <tr th:each="factura : ${facturas}"><td><strong th:text="${factura.numeroFactura}">RO-0001</strong></td><td th:text="|#${factura.pedido.id}|">Pedido</td><td th:text="${#temporals.format(factura.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td><td th:text="|₡${#numbers.formatDecimal(factura.subtotal,1,'POINT',2,'COMMA')}|">₡0,00</td><td th:text="|₡${#numbers.formatDecimal(factura.impuesto,1,'POINT',2,'COMMA')}|">₡0,00</td><td th:text="|₡${#numbers.formatDecimal(factura.total,1,'POINT',2,'COMMA')}|">₡0,00</td><td><span class="ad-pill" th:classappend="${factura.estado == 'EMITIDA' ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${factura.estado}">EMITIDA</span></td><td><a class="ad-text-link" th:href="@{/factura/ver/{id}(id=${factura.id})}">Ver factura</a></td></tr>
-            <tr th:if="${#lists.isEmpty(facturas)}"><td colspan="8" class="ad-empty">No hay facturas emitidas.</td></tr>
+        <div class="ad-panel-head"><div><h2>[[#{ui.facturas.emitidas}]]</h2><p>[[#{ui.historial.de.comprobantes.generados.desde.restauorder}]]</p></div><a class="ad-text-link" th:href="@{/pago/listado}">[[#{ui.consultar.pagos}]] <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></div>
+        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>[[#{ui.factura}]]</th><th>[[#{ui.pedido}]]</th><th>[[#{ui.fecha}]]</th><th>[[#{ui.subtotal}]]</th><th>[[#{ui.impuesto}]]</th><th>[[#{ui.total}]]</th><th>[[#{ui.estado}]]</th><th>[[#{ui.detalle}]]</th></tr></thead><tbody>
+            <tr th:each="factura : ${facturas}"><td><strong th:text="${factura.numeroFactura}">RO-0001</strong></td><td th:text="|#${factura.pedido.id}|">Pedido</td><td th:text="${#temporals.format(factura.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td><td th:text="|₡${#numbers.formatDecimal(factura.subtotal,1,'POINT',2,'COMMA')}|">₡0,00</td><td th:text="|₡${#numbers.formatDecimal(factura.impuesto,1,'POINT',2,'COMMA')}|">₡0,00</td><td th:text="|₡${#numbers.formatDecimal(factura.total,1,'POINT',2,'COMMA')}|">₡0,00</td><td><span class="ad-pill" th:classappend="${factura.estado == 'EMITIDA' ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${(#messages.msgOrNull('valor.' + factura.estado) ?: factura.estado)}">EMITIDA</span></td><td><a class="ad-text-link" th:href="@{/factura/ver/{id}(id=${factura.id})}">[[#{ui.ver.factura}]]</a></td></tr>
+            <tr th:if="${#lists.isEmpty(facturas)}"><td colspan="8" class="ad-empty">[[#{ui.no.hay.facturas.emitidas}]]</td></tr>
         </tbody></table></div>
     </section>
 </div></main></div>

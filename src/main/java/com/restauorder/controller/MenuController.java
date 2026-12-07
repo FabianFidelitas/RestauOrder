@@ -25,6 +25,8 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,6 +41,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/menu")
 public class MenuController {
+
+    private final MessageSource mensajes;
 
     @Getter
     @Setter
@@ -77,7 +81,9 @@ public class MenuController {
 
         LocalDate hoy = LocalDate.now(ZONA);
         LocalTime ahora = LocalTime.now(ZONA);
-        DateTimeFormatter fechaFormato = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", new Locale("es", "CR"));
+        Locale idioma = LocaleContextHolder.getLocale();
+        String patron = "en".equals(idioma.getLanguage()) ? "EEEE, MMMM d" : "EEEE, d 'de' MMMM";
+        DateTimeFormatter fechaFormato = DateTimeFormatter.ofPattern(patron, idioma);
         String fecha = hoy.format(fechaFormato);
         model.addAttribute("fechaActual", Character.toUpperCase(fecha.charAt(0)) + fecha.substring(1));
         model.addAttribute("abierta", actual != null && estaAbierta(actual, ahora));
@@ -95,7 +101,7 @@ public class MenuController {
         Usuario cuenta = obtenerCuenta(authentication);
         if (cuenta == null || cuenta.getCliente() == null) {
             redirectAttributes.addFlashAttribute("errorMenu",
-                    "Esta cuenta no tiene un perfil de cliente asociado.");
+                    mensajes.getMessage("aviso.esta.cuenta.no.tiene.un.perfil.de.cliente.asociado", null, LocaleContextHolder.getLocale()));
             return "redirect:/menu/menu";
         }
         model.addAttribute("clienteActual", cuenta.getCliente());
@@ -181,7 +187,7 @@ public class MenuController {
             Pedido guardado = pedidoService.registrarPedidoCliente(pedido, cuenta.getCliente());
             redirectAttributes.addFlashAttribute("sucursalConfirmada", sucursalId);
             redirectAttributes.addFlashAttribute("pedidoCreado",
-                    "Tu pedido #" + guardado.getId() + " fue enviado a cocina.");
+                    mensajes.getMessage("menu.enviado", new Object[]{guardado.getId()}, LocaleContextHolder.getLocale()));
             return "redirect:/menu/mis-pedidos";
 
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -189,10 +195,10 @@ public class MenuController {
         } catch (DataIntegrityViolationException e) {
             log.warn("No se pudo registrar el pedido desde el menú", e);
             redirectAttributes.addFlashAttribute("errorMenu",
-                    "No se pudo registrar el pedido. Revisa que la sucursal y los productos sigan activos.");
+                    mensajes.getMessage("aviso.no.se.pudo.registrar.el.pedido.revisa.que.la.sucursal.y.lo", null, LocaleContextHolder.getLocale()));
         } catch (Exception e) {
             log.error("Error inesperado al registrar pedido desde el menú", e);
-            redirectAttributes.addFlashAttribute("errorMenu", "Ocurrió un error al enviar el pedido.");
+            redirectAttributes.addFlashAttribute("errorMenu", mensajes.getMessage("aviso.ocurrio.un.error.al.enviar.el.pedido", null, LocaleContextHolder.getLocale()));
         }
         return "redirect:/menu/menu" + (sucursalId == null ? "" : "?sucursalId=" + sucursalId);
     }

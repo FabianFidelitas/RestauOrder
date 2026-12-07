@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,12 +9,12 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">CONFIGURACIÓN GENERAL</span><h1>Modificar empresa</h1><p>Actualiza los datos de la empresa seleccionada.</p></div><a class="ad-btn ad-btn-light" th:href="@{/administrador/inicio}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.configuracion.general}]]</span><h1>[[#{ui.modificar.empresa}]]</h1><p>[[#{ui.actualiza.los.datos.de.la.empresa.seleccionada}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{/administrador/inicio}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-<div class="ad-panel-head"><div><h2>Editar empresa</h2><p>Los cambios se guardarán en el registro actual.</p></div></div>
+<div class="ad-panel-head"><div><h2>[[#{ui.editar.empresa}]]</h2><p>[[#{ui.los.cambios.se.guardaran.en.el.registro.actual}]]</p></div></div>
 <form th:action="@{/empresa/modificar/{id}(id=${empresa.id})}" th:object="${empresa}" method="post" class="ad-form-grid">
-<div class="ad-field"><label for="f_descripcion">Descripción</label><input id="f_descripcion" class="form-control" type="text" th:field="*{descripcion}" maxlength="150" required></div><div class="ad-field"><label for="f_nombreEmpresa">Nombre de la empresa</label><input id="f_nombreEmpresa" class="form-control" type="text" th:field="*{nombreEmpresa}" maxlength="150" required></div><div class="ad-field"><label for="f_cedulaJuridica">Cédula jurídica</label><input id="f_cedulaJuridica" class="form-control" type="text" th:field="*{cedulaJuridica}" maxlength="20" required></div><div class="ad-field"><label for="f_correo">Correo electrónico</label><input id="f_correo" class="form-control" type="email" th:field="*{correo}" maxlength="100" required></div><div class="ad-field"><label for="f_telefono">Teléfono</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20" required></div><div class="ad-field"><label for="f_moneda">Moneda</label><input id="f_moneda" class="form-control" type="text" th:field="*{moneda}" maxlength="3" required placeholder="CRC"></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activa}"> Empresa activa</label></div>
-<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/empresa/listado}">Cancelar</a></div>
+<div class="ad-field"><label for="f_descripcion">[[#{ui.descripcion}]]</label><input id="f_descripcion" class="form-control" type="text" th:field="*{descripcion}" maxlength="150" required></div><div class="ad-field"><label for="f_nombreEmpresa">[[#{ui.nombre.de.la.empresa}]]</label><input id="f_nombreEmpresa" class="form-control" type="text" th:field="*{nombreEmpresa}" maxlength="150" required></div><div class="ad-field"><label for="f_cedulaJuridica">[[#{ui.cedula.juridica}]]</label><input id="f_cedulaJuridica" class="form-control" type="text" th:field="*{cedulaJuridica}" maxlength="20" required></div><div class="ad-field"><label for="f_correo">[[#{ui.correo.electronico}]]</label><input id="f_correo" class="form-control" type="email" th:field="*{correo}" maxlength="100" required></div><div class="ad-field"><label for="f_telefono">[[#{ui.telefono}]]</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20" required></div><div class="ad-field"><label for="f_moneda">[[#{ui.moneda}]]</label><input id="f_moneda" class="form-control" type="text" th:field="*{moneda}" maxlength="3" required placeholder="CRC" th:placeholder="#{ui.crc}"></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activa}"> [[#{ui.empresa.activa}]]</label></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.cambios}]]</button><a class="ad-btn ad-btn-light" th:href="@{/empresa/listado}">[[#{ui.cancelar}]]</a></div>
 </form></section>
         </div>
     </main>

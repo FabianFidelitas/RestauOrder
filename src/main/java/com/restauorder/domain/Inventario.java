@@ -22,27 +22,27 @@ public class Inventario implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "sucursal_id", nullable = false)
-    @NotNull(message = "Debe seleccionar una sucursal.")
+    @NotNull(message = "{validacion.debe.seleccionar.una.sucursal}")
     private Sucursal sucursal;
 
     @ManyToOne
     @JoinColumn(name = "producto_id", nullable = false)
-    @NotNull(message = "Debe seleccionar un producto.")
+    @NotNull(message = "{validacion.debe.seleccionar.un.producto}")
     private Producto producto;
 
     @Column(nullable = false)
-    @NotNull(message = "Debe indicar las existencias.")
+    @NotNull(message = "{validacion.debe.indicar.las.existencias}")
     @Min(
             value = 0,
-            message = "Las existencias no pueden ser negativas."
+            message = "{validacion.las.existencias.no.pueden.ser.negativas}"
     )
     private Integer existencias = 0;
 
     @Column(name = "stock_minimo", nullable = false)
-    @NotNull(message = "Debe indicar el stock mínimo.")
+    @NotNull(message = "{validacion.debe.indicar.el.stock.minimo}")
     @Min(
             value = 0,
-            message = "El stock mínimo no puede ser negativo."
+            message = "{validacion.el.stock.minimo.no.puede.ser.negativo}"
     )
     private Integer stockMinimo = 5;
 

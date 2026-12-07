@@ -3,6 +3,10 @@ package com.restauorder;
 import com.restauorder.controller.EmpresaController.EmpresaContextInterceptor;
 import com.restauorder.service.EmpresaService;
 import jakarta.servlet.DispatcherType;
+import java.util.Locale;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,8 +25,28 @@ public class ProjectConfig implements WebMvcConfigurer {
         this.empresaService = empresaService;
     }
 
+    @Bean
+    LocaleResolver localeResolver() {
+        var resolver = new SessionLocaleResolver();
+        resolver.setDefaultLocale(Locale.forLanguageTag("es"));
+        return resolver;
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        var idioma = new LocaleChangeInterceptor() {
+            @Override
+            protected Locale parseLocaleValue(String valor) {
+                if (!"es".equals(valor) && !"en".equals(valor)) {
+                    throw new IllegalArgumentException("Unsupported language");
+                }
+                return Locale.forLanguageTag(valor);
+            }
+        };
+        idioma.setParamName("lang");
+        idioma.setHttpMethods("GET");
+        idioma.setIgnoreInvalidLocale(true);
+        registry.addInterceptor(idioma);
         registry.addInterceptor(new EmpresaContextInterceptor(empresaService))
                 .addPathPatterns("/**")
                 .excludePathPatterns(

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{administrador/fragmentos :: head}"></head>
 <body class="ad-page">
 <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
@@ -9,29 +9,29 @@
         <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
         <div class="ad-content">
             <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
-            <section class="ad-heading"><div><span class="ad-eyebrow">GESTIÓN DEL EQUIPO</span><h1>Empleados</h1><p>Registra al personal, asigna su sucursal y define el rol operativo.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-heading"><div><span class="ad-eyebrow">[[#{ui.gestion.del.equipo}]]</span><h1>[[#{ui.empleados}]]</h1><p>[[#{ui.registra.al.personal.asigna.su.sucursal.y.define.el.rol.op}]]</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">[[#{ui.volver.al.resumen}]]</a></section>
             <section class="ad-panel ad-form-panel">
-                <div class="ad-panel-head"><div><h2>Registrar empleado</h2><p>Después de crear el empleado, puedes generar su cuenta desde la sección Usuarios.</p></div></div>
+                <div class="ad-panel-head"><div><h2>[[#{ui.registrar.empleado}]]</h2><p>[[#{ui.despues.de.crear.el.empleado.puedes.generar.su.cuenta.desd}]]</p></div></div>
                 <form th:action="@{/empleado/guardar}" th:object="${empleado}" method="post" class="ad-form-grid">
                     <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-                    <div class="ad-field"><label for="nombre">Nombre</label><input id="nombre" class="form-control" th:field="*{nombre}" maxlength="60" required></div>
-                    <div class="ad-field"><label for="primerApellido">Primer apellido</label><input id="primerApellido" class="form-control" th:field="*{primerApellido}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="segundoApellido">Segundo apellido</label><input id="segundoApellido" class="form-control" th:field="*{segundoApellido}" maxlength="100" required></div>
-                    <div class="ad-field"><label for="identificacion">Identificación</label><input id="identificacion" class="form-control" th:field="*{identificacion}" maxlength="30" required></div>
-                    <div class="ad-field"><label for="correoEmpleado">Correo electrónico</label><input id="correoEmpleado" type="email" class="form-control" th:field="*{correo}" maxlength="100" required></div>
-                    <div class="ad-field" th:if="${esGerente}"><label>Sucursal asignada</label><input class="form-control" type="text" th:value="${sucursalActual.nombre}" readonly><input type="hidden" name="sucursal.id" th:value="${sucursalActual.id}"></div>
-                    <div class="ad-field" th:unless="${esGerente}"><label for="sucursalEmpleado">Sucursal</label><select id="sucursalEmpleado" name="sucursal.id" class="form-select" required><option value="">Selecciona una sucursal</option><option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${empleado.sucursal != null and empleado.sucursal.id == s.id}" th:text="${s.nombre}"></option></select></div>
-                    <div class="ad-field"><label for="rolEmpleado">Rol</label><select id="rolEmpleado" th:field="*{rol}" class="form-select" required><option th:each="rol : ${roles}" th:value="${rol}" th:text="${rol}"></option></select></div>
-                    <div class="ad-field"><label for="fechaIngreso">Fecha de ingreso</label><input id="fechaIngreso" type="date" class="form-control" th:field="*{fechaIngreso}" required></div>
-                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Empleado activo</label></div>
-                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar empleado</button><button type="reset" class="ad-btn ad-btn-light">Limpiar</button></div>
+                    <div class="ad-field"><label for="nombre">[[#{ui.nombre}]]</label><input id="nombre" class="form-control" th:field="*{nombre}" maxlength="60" required></div>
+                    <div class="ad-field"><label for="primerApellido">[[#{ui.primer.apellido}]]</label><input id="primerApellido" class="form-control" th:field="*{primerApellido}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="segundoApellido">[[#{ui.segundo.apellido}]]</label><input id="segundoApellido" class="form-control" th:field="*{segundoApellido}" maxlength="100" required></div>
+                    <div class="ad-field"><label for="identificacion">[[#{ui.identificacion}]]</label><input id="identificacion" class="form-control" th:field="*{identificacion}" maxlength="30" required></div>
+                    <div class="ad-field"><label for="correoEmpleado">[[#{ui.correo.electronico}]]</label><input id="correoEmpleado" type="email" class="form-control" th:field="*{correo}" maxlength="100" required></div>
+                    <div class="ad-field" th:if="${esGerente}"><label>[[#{ui.sucursal.asignada}]]</label><input class="form-control" type="text" th:value="${sucursalActual.nombre}" readonly><input type="hidden" name="sucursal.id" th:value="${sucursalActual.id}"></div>
+                    <div class="ad-field" th:unless="${esGerente}"><label for="sucursalEmpleado">[[#{ui.sucursal}]]</label><select id="sucursalEmpleado" name="sucursal.id" class="form-select" required><option value="">[[#{ui.selecciona.una.sucursal}]]</option><option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${empleado.sucursal != null and empleado.sucursal.id == s.id}" th:text="${s.nombre}"></option></select></div>
+                    <div class="ad-field"><label for="rolEmpleado">[[#{ui.rol}]]</label><select id="rolEmpleado" th:field="*{rol}" class="form-select" required><option th:each="rol : ${roles}" th:value="${rol}" th:text="${(#messages.msgOrNull('valor.' + rol) ?: rol)}"></option></select></div>
+                    <div class="ad-field"><label for="fechaIngreso">[[#{ui.fecha.de.ingreso}]]</label><input id="fechaIngreso" type="date" class="form-control" th:field="*{fechaIngreso}" required></div>
+                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> [[#{ui.empleado.activo}]]</label></div>
+                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">[[#{ui.guardar.empleado}]]</button><button type="reset" class="ad-btn ad-btn-light">[[#{ui.limpiar}]]</button></div>
                 </form>
             </section>
             <section class="ad-panel ad-list-panel">
-                <div class="ad-panel-head"><div><h2>Personal registrado</h2><p th:text="|${totalEmpleados} empleados en el sistema|">Empleados</p></div></div>
-                <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Nombre</th><th>Identificación</th><th>Correo</th><th>Rol</th><th>Sucursal</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-                    <tr th:each="persona : ${empleados}"><td><strong th:text="|${persona.nombre} ${persona.primerApellido} ${persona.segundoApellido}|">Nombre</strong></td><td th:text="${persona.identificacion}">Identificación</td><td th:text="${persona.correo}">Correo</td><td><span class="ad-role" th:text="${persona.rol}">ROL</span></td><td th:text="${persona.sucursal != null ? persona.sucursal.nombre : '—'}">Sucursal</td><td><span class="ad-pill" th:classappend="${persona.activo ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${persona.activo ? 'Activo' : 'Inactivo'}">Activo</span></td><td><div class="ad-row-actions"><a th:href="@{/empleado/modificar/{id}(id=${persona.id})}" class="ad-action-link">Editar</a><form th:action="@{/empleado/eliminar}" method="post" onsubmit="return confirm('¿Deseas eliminar este empleado?')"><input type="hidden" name="idEmpleado" th:value="${persona.id}"><button class="ad-action-link ad-danger-link" type="submit">Eliminar</button></form></div></td></tr>
-                    <tr th:if="${#lists.isEmpty(empleados)}"><td colspan="7" class="ad-empty">No hay empleados registrados todavía.</td></tr>
+                <div class="ad-panel-head"><div><h2>[[#{ui.personal.registrado}]]</h2><p th:text="#{ui.0.empleados.en.el.sistema(${totalEmpleados})}">Empleados</p></div></div>
+                <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>[[#{ui.nombre}]]</th><th>[[#{ui.identificacion}]]</th><th>[[#{ui.correo}]]</th><th>[[#{ui.rol}]]</th><th>[[#{ui.sucursal}]]</th><th>[[#{ui.estado}]]</th><th>[[#{ui.acciones}]]</th></tr></thead><tbody>
+                    <tr th:each="persona : ${empleados}"><td><strong th:text="|${persona.nombre} ${persona.primerApellido} ${persona.segundoApellido}|">Nombre</strong></td><td th:text="${persona.identificacion}">Identificacion</td><td th:text="${persona.correo}">Correo</td><td><span class="ad-role" th:text="${(#messages.msgOrNull('valor.' + persona.rol) ?: persona.rol)}">ROL</span></td><td th:text="${persona.sucursal != null ? persona.sucursal.nombre : '—'}">Sucursal</td><td><span class="ad-pill" th:classappend="${persona.activo ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${persona.activo ? #messages.msg('ui.activo') : #messages.msg('ui.inactivo')}">Activo</span></td><td><div class="ad-row-actions"><a th:href="@{/empleado/modificar/{id}(id=${persona.id})}" class="ad-action-link">[[#{ui.editar}]]</a><form th:action="@{/empleado/eliminar}" method="post" th:data-confirm="#{ui.deseas.eliminar.este.empleado}" onsubmit="return confirm(this.dataset.confirm)"><input type="hidden" name="idEmpleado" th:value="${persona.id}"><button class="ad-action-link ad-danger-link" type="submit">[[#{ui.eliminar}]]</button></form></div></td></tr>
+                    <tr th:if="${#lists.isEmpty(empleados)}"><td colspan="7" class="ad-empty">[[#{ui.no.hay.empleados.registrados.todavia}]]</td></tr>
                 </tbody></table></div>
             </section>
         </div>
