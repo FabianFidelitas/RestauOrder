@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.*;
 import com.restauorder.repository.*;
 import jakarta.persistence.EntityManager;
@@ -34,6 +37,7 @@ public class PedidoService {
     private final ProductoRepository productoRepository;
     private final MesaRepository mesaRepository;
     private final PagoRepository pagoRepository;
+    private final EmpresaService empresaContext;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -41,42 +45,57 @@ public class PedidoService {
     // Obtener todos los pedidos.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidos() {
-        return pedidoRepository.findAll();
+        if (empresaContext.esGerente()) {
+            return pedidoRepository.findBySucursal_IdAndSucursal_Empresa_Id(
+                    empresaContext.getSucursalGerenteActualId(), empresaContext.getEmpresaIdActual());
+        }
+        return pedidoRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener un pedido por ID.
     @Transactional(readOnly = true)
     public Optional<Pedido> getPedido(Integer id) {
         validarId(id);
-        return pedidoRepository.findById(id);
+        return pedidoRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId()));
     }
 
     // Obtener pedidos por estado.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorEstado(String estado) {
         validarEstado(estado);
-        return pedidoRepository.findByEstado(estado);
+        return getPedidos().stream().filter(p -> estado.equals(p.getEstado())).toList();
     }
 
     // Obtener pedidos de un cliente.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorCliente(Integer clienteId) {
         validarId(clienteId);
-        return pedidoRepository.findByCliente_Id(clienteId);
+        clienteRepository.findByIdAndEmpresa_Id(clienteId, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("El cliente no pertenece a la empresa activa."));
+        return pedidoRepository.findByCliente_IdAndSucursal_Empresa_IdOrderByFechaHoraDesc(
+                clienteId, empresaContext.getEmpresaIdActual()).stream()
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
     // Obtener pedidos de una sucursal.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
-        return pedidoRepository.findBySucursal_Id(sucursalId);
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return pedidoRepository.findBySucursal_IdAndSucursal_Empresa_Id(
+                sucursalId, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener pedidos de una empresa.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorEmpresa(Integer empresaId) {
         validarId(empresaId);
-        return pedidoRepository.findBySucursal_Empresa_Id(empresaId);
+        empresaContext.validarEmpresa(empresaId);
+        return pedidoRepository.findBySucursal_Empresa_Id(empresaId).stream()
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
     // Obtener pedidos por empresa y estado.
@@ -86,17 +105,18 @@ public class PedidoService {
             String estado) {
 
         validarId(empresaId);
+        empresaContext.validarEmpresa(empresaId);
         validarEstado(estado);
 
         return pedidoRepository.findBySucursal_Empresa_IdAndEstado(
                 empresaId,
                 estado
-        );
+        ).stream().filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
     // Registrar un pedido nuevo.
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void registrarPedido(Pedido pedido) {
+    public Pedido registrarPedido(Pedido pedido) {
 
         if (pedido == null) {
             throw new IllegalArgumentException(
@@ -116,6 +136,8 @@ public class PedidoService {
                     "Debe seleccionar una sucursal."
             );
         }
+
+        empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
 
         if (pedido.getEmpleado() == null
                 || pedido.getEmpleado().getId() == null) {
@@ -141,9 +163,10 @@ public class PedidoService {
 
         // Bloquear la sucursal antes de trabajar con sus mesas.
         Sucursal sucursal = sucursalRepository
-                .buscarParaActualizar(pedido.getSucursal().getId())
+                .buscarParaActualizarPorEmpresa(
+                        pedido.getSucursal().getId(), empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "La sucursal seleccionada no existe."
+                        "La sucursal seleccionada no existe en la empresa activa."
                 ));
 
         if (!sucursal.isActiva()
@@ -154,11 +177,12 @@ public class PedidoService {
         }
 
         Integer empresaId = sucursal.getEmpresa().getId();
+        empresaContext.validarEmpresa(empresaId);
 
         Empleado empleado = empleadoRepository
-                .findById(pedido.getEmpleado().getId())
+                .findByIdAndSucursal_Empresa_Id(pedido.getEmpleado().getId(), empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "El empleado seleccionado no existe."
+                        "El empleado seleccionado no existe en la empresa activa."
                 ));
 
         if (!empleado.isActivo()) {
@@ -182,9 +206,9 @@ public class PedidoService {
                 && pedido.getCliente().getId() != null) {
 
             cliente = clienteRepository
-                    .findById(pedido.getCliente().getId())
+                    .findByIdAndEmpresa_Id(pedido.getCliente().getId(), empresaId)
                     .orElseThrow(() -> new IllegalArgumentException(
-                            "El cliente seleccionado no existe."
+                            "El cliente seleccionado no existe en la empresa activa."
                     ));
 
             if (!Objects.equals(
@@ -208,7 +232,7 @@ public class PedidoService {
                 );
             }
 
-            mesa = mesaRepository.findById(pedido.getMesa().getId())
+            mesa = mesaRepository.findByIdAndSucursal_Empresa_Id(pedido.getMesa().getId(), empresaId)
                     .orElseThrow(() -> new IllegalArgumentException(
                             "La mesa seleccionada no existe."
                     ));
@@ -267,7 +291,7 @@ public class PedidoService {
             }
 
             Producto producto = productoRepository
-                    .findById(detalle.getProducto().getId())
+                    .findByIdAndEmpresa_Id(detalle.getProducto().getId(), empresaId)
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Uno de los productos seleccionados no existe."
                     ));
@@ -376,6 +400,7 @@ public class PedidoService {
         pedidoGuardar.setTotal(total);
         pedidoGuardar.setInventarioDescontado(false);
 
+        validarDisponibilidad(sucursal.getId(), cantidadesPorProducto(detallesGuardar, empresaId), 0);
         pedidoRepository.save(pedidoGuardar);
 
         for (DetallePedido detalle : detallesGuardar) {
@@ -389,6 +414,33 @@ public class PedidoService {
             mesa.setEstado("OCUPADA");
             mesaRepository.save(mesa);
         }
+        return pedidoGuardar;
+    }
+
+    /** Registra un pedido desde el portal del cliente y asigna un mesero activo de la sucursal.
+     * El esquema exige empleado_id; la asignación se realiza en servidor, nunca desde el formulario.
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Pedido registrarPedidoCliente(Pedido pedido, Cliente cliente) {
+        if (pedido == null || pedido.getSucursal() == null || pedido.getSucursal().getId() == null) {
+            throw new IllegalArgumentException("Debe seleccionar una sucursal válida.");
+        }
+        if (cliente == null || cliente.getId() == null) {
+            throw new IllegalArgumentException("La cuenta no tiene un perfil de cliente asociado.");
+        }
+        Integer sucursalId = pedido.getSucursal().getId();
+        Empleado responsable = empleadoRepository.findBySucursal_IdAndRolAndSucursal_Empresa_Id(
+                        sucursalId, "MESERO", empresaContext.getEmpresaIdActual())
+                .stream()
+                .filter(Empleado::isActivo)
+                .min(java.util.Comparator.comparing(Empleado::getId))
+                .orElseThrow(() -> new IllegalStateException(
+                        "La sucursal no tiene un mesero activo para recibir pedidos."));
+        pedido.setEmpleado(responsable);
+        pedido.setCliente(cliente);
+        pedido.setMesa(null);
+        pedido.setTipo("LLEVAR");
+        return registrarPedido(pedido);
     }
 
     // Cambiar el estado respetando el flujo del pedido.
@@ -456,24 +508,20 @@ public class PedidoService {
         }
     }
 
-    // Descontar inventario al comenzar la preparación.
-    private void descontarInventario(Pedido pedido) {
-
-        if (pedido.isInventarioDescontado()) {
-            throw new IllegalStateException(
-                    "El inventario de este pedido ya fue descontado."
-            );
+    // La sucursal ya está bloqueada tanto al registrar como al iniciar la preparación.
+    private void validarDisponibilidad(Integer sucursalId, Map<Integer, Integer> cantidades, int excluirPedidoId) {
+        var disponibles = inventarioRepository.disponiblesParaPedido(sucursalId, excluirPedidoId);
+        for (var entrada : cantidades.entrySet()) {
+            int unidades = disponibles.getOrDefault(entrada.getKey(), 0);
+            if (entrada.getValue() > unidades) {
+                String nombre = productoRepository.getReferenceById(entrada.getKey()).getNombre();
+                throw new IllegalStateException("Stock insuficiente para " + nombre
+                        + ". Unidades disponibles en esta sucursal: " + unidades + ".");
+            }
         }
+    }
 
-        List<DetallePedido> detalles =
-                detallePedidoRepository.findByPedido_Id(pedido.getId());
-
-        if (detalles.isEmpty()) {
-            throw new IllegalStateException(
-                    "El pedido no tiene productos registrados."
-            );
-        }
-
+    private Map<Integer, Integer> cantidadesPorProducto(List<DetallePedido> detalles, Integer empresaId) {
         // Agrupar productos repetidos y procesarlos por ID.
         Map<Integer, Integer> cantidades = new TreeMap<>();
 
@@ -489,7 +537,7 @@ public class PedidoService {
             Producto producto = detalle.getProducto();
 
             if (!Objects.equals(
-                    pedido.getSucursal().getEmpresa().getId(),
+                    empresaId,
                     producto.getEmpresa().getId())) {
                 throw new IllegalStateException(
                         "Un producto del pedido pertenece a otra empresa."
@@ -512,6 +560,30 @@ public class PedidoService {
 
             cantidades.put(productoId, (int) cantidadTotal);
         }
+
+        return cantidades;
+    }
+
+    // Descontar inventario al comenzar la preparación.
+    private void descontarInventario(Pedido pedido) {
+
+        if (pedido.isInventarioDescontado()) {
+            throw new IllegalStateException(
+                    "El inventario de este pedido ya fue descontado."
+            );
+        }
+
+        List<DetallePedido> detalles =
+                detallePedidoRepository.findByPedido_Id(pedido.getId());
+
+        if (detalles.isEmpty()) {
+            throw new IllegalStateException(
+                    "El pedido no tiene productos registrados."
+            );
+        }
+
+        Map<Integer, Integer> cantidades = cantidadesPorProducto(detalles, pedido.getSucursal().getEmpresa().getId());
+        validarDisponibilidad(pedido.getSucursal().getId(), cantidades, pedido.getId());
 
         for (Map.Entry<Integer, Integer> entrada
                 : cantidades.entrySet()) {
@@ -613,7 +685,8 @@ public class PedidoService {
     // primero sucursal y después pedido.
     private Pedido obtenerParaActualizar(Integer id) {
 
-        Pedido pedido = pedidoRepository.findById(id)
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El pedido con ID " + id + " no existe."
                 ));
@@ -740,25 +813,5 @@ public class PedidoService {
         }
 
         return resultado;
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

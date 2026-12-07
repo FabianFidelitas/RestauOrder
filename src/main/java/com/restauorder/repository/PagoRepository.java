@@ -11,4 +11,8 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
     public List<Pago> findByPedido_Id(Integer idPedido);
 
     public List<Pago> findByMetodoPago(String metodoPago);
+
+    public List<Pago> findByPedido_Sucursal_Empresa_Id(Integer empresaId);
+
+    public java.util.Optional<Pago> findByIdAndPedido_Sucursal_Empresa_Id(Integer id, Integer empresaId);
 }

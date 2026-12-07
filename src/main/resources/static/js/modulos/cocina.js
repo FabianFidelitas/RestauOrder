@@ -8,14 +8,10 @@
     const botonesFiltro = Array.from(document.querySelectorAll("[data-filtro]"));
     const contadorPorTipo = { SALON: "cantidadSalon", LLEVAR: "cantidadLlevar", DOMICILIO: "cantidadDomicilio" };
     let filtro = "TODOS";
-    let compacta = false;
-    let actualizacion = true;
     let segundosParaActualizar = 30;
 
     try {
         filtro = sessionStorage.getItem("ckFiltro") || "TODOS";
-        compacta = sessionStorage.getItem("ckCompacta") === "true";
-        actualizacion = sessionStorage.getItem("ckAutorefresh") !== "false";
     } catch (e) { /* El tablero también funciona si el navegador bloquea el almacenamiento. */ }
 
     Object.keys(contadorPorTipo).forEach(function (tipo) {
@@ -44,37 +40,13 @@
     if (!botonesFiltro.some(b => b.dataset.filtro === filtro)) filtro = "TODOS";
     filtrar(filtro);
 
-    const botonCompacta = document.getElementById("vistaCompacta");
-    function alternarVista() {
-        document.body.classList.toggle("ck-compacta", compacta);
-        botonCompacta.setAttribute("aria-pressed", String(compacta));
-        botonCompacta.querySelector("span").textContent = compacta ? "Vista cómoda" : "Vista compacta";
-    }
-    alternarVista();
-    botonCompacta.addEventListener("click", function () {
-        compacta = !compacta;
-        alternarVista();
-        try { sessionStorage.setItem("ckCompacta", String(compacta)); } catch (e) {}
-    });
-
-    const botonAutomatico = document.getElementById("actualizacionAutomatica");
     const estadoActualizacion = document.getElementById("estadoActualizacion");
-    function refrescarTexto() {
-        botonAutomatico.setAttribute("aria-pressed", String(actualizacion));
-        botonAutomatico.textContent = actualizacion ? "Pausar actualización" : "Reanudar actualización";
-        estadoActualizacion.textContent = actualizacion ? "Actualización cada 30 s" : "Actualización pausada";
+    if (estadoActualizacion) estadoActualizacion.textContent = "Actualización automática cada 30 s";
+
+    const botonRecargar = document.getElementById("recargarCocina");
+    if (botonRecargar) {
+        botonRecargar.addEventListener("click", function () { window.location.reload(); });
     }
-    refrescarTexto();
-    botonAutomatico.addEventListener("click", function () {
-        actualizacion = !actualizacion;
-        segundosParaActualizar = 30;
-        refrescarTexto();
-        try { sessionStorage.setItem("ckAutorefresh", String(actualizacion)); } catch (e) {}
-    });
-    document.getElementById("recargarCocina").addEventListener("click", function () { window.location.reload(); });
-    document.getElementById("ayudaCocina").addEventListener("click", function () {
-        window.alert("Nuevos → En preparación → Listos → Entregados. Los cambios se guardan en la base de datos. La pantalla se actualiza cada 30 segundos, salvo que pauses la actualización.");
-    });
 
     const selectorSucursal = document.getElementById("sucursalCocina");
     if (selectorSucursal) {
@@ -91,15 +63,9 @@
         });
     });
 
-    // Fecha y reloj de Costa Rica (no calculados a partir del navegador del restaurante).
-    function actualizarReloj() {
+    // Actualiza el tiempo transcurrido de cada comanda sin añadir fecha/hora al encabezado.
+    function actualizarTiemposPedidos() {
         const ahora = new Date();
-        const fecha = new Intl.DateTimeFormat("es-CR", { timeZone: "America/Costa_Rica", weekday: "long", day: "numeric", month: "short" }).format(ahora);
-        const hora = new Intl.DateTimeFormat("es-CR", { timeZone: "America/Costa_Rica", hour: "2-digit", minute: "2-digit", hour12: false }).format(ahora);
-        const fechaEl = document.getElementById("fechaCocina");
-        const horaEl = document.getElementById("horaCocina");
-        if (fechaEl) fechaEl.textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
-        if (horaEl) horaEl.textContent = hora;
         tarjetas.forEach(function (t) {
             const ms = Number(t.dataset.creado);
             if (!ms) return;
@@ -111,10 +77,10 @@
             if (ficha) ficha.classList.toggle("demorado", atrasado);
         });
     }
-    actualizarReloj();
-    window.setInterval(actualizarReloj, 15000);
+    actualizarTiemposPedidos();
+    window.setInterval(actualizarTiemposPedidos, 15000);
     window.setInterval(function () {
-        if (!actualizacion || document.hidden) return;
+        if (document.hidden) return;
         segundosParaActualizar--;
         if (segundosParaActualizar <= 0) window.location.reload();
     }, 1000);

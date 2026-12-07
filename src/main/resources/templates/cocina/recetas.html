@@ -6,16 +6,23 @@
 <div class="ck-app">
     <aside th:replace="~{cocina/fragmentos :: lateral}"></aside>
     <main class="ck-main ck-recetas-main" id="contenidoCocina">
-        <header class="ck-inter-header">
-            <div><div class="ck-titulo-fila"><h1>Menú &amp; recetas</h1><span class="ck-rol-etiqueta ck-etiqueta-verde">CATÁLOGO</span></div>
-                <p class="ck-inter-subtitulo">Consulta los productos y su disponibilidad en la sucursal.</p></div>
-            <div class="ck-inter-actions">
-                <label class="ck-busqueda-wrap"><svg class="ck-ico"><use href="#ck-grid"/></svg><input type="search" id="buscarReceta" placeholder="Buscar producto..." aria-label="Buscar productos" autocomplete="off"></label>
-                <label class="ck-select-wrap"><span class="visually-hidden">Sucursal</span>
-                    <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}"><option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${sucursal != null and sucursal.id == s.id}" th:text="${s.nombre}"></option></select><svg class="ck-ico"><use href="#ck-chevron"/></svg></label>
-                <a class="ck-btn ck-btn-oscuro" th:href="@{/}">Salir</a>
-            </div>
-        </header>
+        <div class="ck-header-shell">
+            <header class="ck-inter-header ck-recetas-header">
+                <div class="ck-header-identidad">
+                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>Menú</strong></div>
+                </div>
+                <div class="ck-inter-actions">
+                    <label class="ck-busqueda-wrap ck-menu-search">
+                        <svg class="ck-ico" aria-hidden="true"><use href="#ck-search"/></svg>
+                        <input type="search" id="buscarReceta" placeholder="Buscar productos..." aria-label="Buscar productos" autocomplete="off">
+                    </label>
+                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}"><span class="visually-hidden">Sucursal</span>
+                        <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}"><option th:each="s : ${sucursales}" th:value="${s.id}" th:selected="${sucursal != null and s.id == sucursal.id}" th:text="${s.nombre}"></option></select><svg class="ck-ico"><use href="#ck-chevron"/></svg></label>
+                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}" th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal asignada'}">Sucursal asignada</span>
+                </div>
+            </header>
+            <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+        </div>
         <section class="ck-recetas-espacio">
             <div class="ck-section-head ck-recetas-section"><div><h2>Explora el menú</h2><p>Selecciona una categoría para ver sus productos.</p></div><span class="ck-cantidad-productos" th:text="|${#lists.size(productos)} productos|">0 productos</span></div>
             <div class="ck-recetas-categorias" id="categoriasCocina">
@@ -47,10 +54,11 @@
             </div>
             <div id="sinRecetas" class="ck-dato-vacio" hidden>No encontramos productos con esos filtros.</div>
             <p class="ck-dato-vacio" th:if="${#lists.isEmpty(productos)}">Esta empresa aún no tiene productos activos.</p>
-            <p class="ck-recetas-aviso">De momento no esta lista la parte de tiempos de receta</p>
         </section>
     </main>
 </div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" defer></script>
 <script th:src="@{/js/modulos/cocina-interno.js}" defer></script>
+<th:block th:replace="~{general/fragmentos :: modalPerfilUsuario}"></th:block>
 </body>
 </html>

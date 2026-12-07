@@ -5,12 +5,14 @@ import com.restauorder.service.PagoService;
 import com.restauorder.service.PedidoService;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Comparator;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -27,9 +29,13 @@ public class PagoController {
 
     // Mostrar todos los pagos.
     @GetMapping("/listado")
-    public String listado(Model model) {
+    public String listado(Model model, Authentication cuenta) {
 
-        var pagos = pagoService.getPagos();
+        var pagos = pagoService.getPagos().stream()
+                .sorted(Comparator.comparing(
+                        com.restauorder.domain.Pago::getFechaHora,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
 
         model.addAttribute("pagos", pagos);
         model.addAttribute("totalPagos", pagos.size());
@@ -39,6 +45,19 @@ public class PagoController {
                 pedidoService.getPedidosPorEstado("ENTREGADO")
         );
 
+        if (esPanelAdministrativo(cuenta)) {
+            prepararVistaAdministrador(model, cuenta, "pagos");
+            BigDecimal totalCobrado = pagos.stream()
+                    .map(p -> p.getMonto() == null ? BigDecimal.ZERO : p.getMonto())
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalPropinas = pagos.stream()
+                    .map(p -> p.getPropina() == null ? BigDecimal.ZERO : p.getPropina())
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            model.addAttribute("totalCobrado", totalCobrado);
+            model.addAttribute("totalPropinas", totalPropinas);
+            return "administrador/pagos";
+        }
+
         return "pago/listado";
     }
 
@@ -47,7 +66,8 @@ public class PagoController {
     public String nuevo(
             @PathVariable("idPedido") Integer idPedido,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication cuenta) {
 
         try {
             Pedido pedido = pedidoService.getPedido(idPedido)
@@ -93,6 +113,11 @@ public class PagoController {
                             "TRANSFERENCIA"
                     )
             );
+
+            if (esPanelAdministrativo(cuenta)) {
+                prepararVistaAdministrador(model, cuenta, "pagos");
+                return "administrador/pago-nuevo";
+            }
 
             return "pago/nuevo";
 
@@ -175,7 +200,8 @@ public class PagoController {
     public String porPedido(
             @PathVariable("idPedido") Integer idPedido,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication cuenta) {
 
         try {
             Pedido pedido = pedidoService.getPedido(idPedido)
@@ -204,6 +230,11 @@ public class PagoController {
                     pedido.getTotal().subtract(totalPagado)
             );
 
+            if (esPanelAdministrativo(cuenta)) {
+                prepararVistaAdministrador(model, cuenta, "pagos");
+                return "administrador/pago-pedido";
+            }
+
             return "pago/pedido";
 
         } catch (IllegalArgumentException e) {
@@ -214,6 +245,17 @@ public class PagoController {
 
             return "redirect:/pago/listado";
         }
+    }
+
+    private boolean esPanelAdministrativo(Authentication cuenta) {
+        return cuenta != null && cuenta.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())
+                        || "ROLE_GERENTE".equals(authority.getAuthority()));
+    }
+
+    private void prepararVistaAdministrador(Model model, Authentication cuenta, String seccion) {
+        model.addAttribute("seccionAdmin", seccion);
+        model.addAttribute("correoAdministrador", cuenta == null ? "Administrador" : cuenta.getName());
     }
 
     // Consultar messages.properties con un texto de respaldo.

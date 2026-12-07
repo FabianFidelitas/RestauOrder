@@ -15,9 +15,17 @@ public interface CompraRepository extends JpaRepository<Compra, Integer> {
 
     public List<Compra> findBySucursal_Id(Integer sucursalId);
 
+    public List<Compra> findBySucursal_IdAndSucursal_Empresa_Id(Integer sucursalId, Integer empresaId);
+
     public List<Compra> findByProveedor_Id(Integer proveedorId);
 
     public List<Compra> findByEstado(String estado);
+
+    public List<Compra> findBySucursal_Empresa_Id(Integer empresaId);
+
+    public List<Compra> findBySucursal_Empresa_IdAndEstado(Integer empresaId, String estado);
+
+    public java.util.Optional<Compra> findByIdAndSucursal_Empresa_Id(Integer id, Integer empresaId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Compra c WHERE c.id = :id")

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{menu/fragmentos :: head}"></head>
+<body th:attr="data-cliente=${clienteActual?.id},data-empresa=${empresaActual?.id},data-confirmada=${sucursalConfirmada}" class="ad-page pc-historial">
+    <svg th:replace="~{menu/fragmentos :: iconos}"></svg>
+    <svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+    <div class="ad-layout">
+        <aside th:replace="~{menu/fragmentos :: lateral('historial')}"></aside>
+        <main class="ad-main">
+            <header th:replace="~{menu/fragmentos :: cabecera}"></header>
+            <div class="ad-content">
+                <section class="ad-heading"><div><h1>Mis pedidos</h1>
+                    <p th:text="${total == 1 ? '1 pedido registrado' : total + ' pedidos registrados'}"></p></div>
+                    <div class="historial-metricas">
+                        <div><svg class="ad-ico"><use href="#pc-bag"/></svg><span><strong th:text="${activos == 1 ? '1 activo' : activos + ' activos'}"></strong><small>En cocina</small></span></div>
+                        <div><svg class="ad-ico"><use href="#pc-check"/></svg><span><strong th:text="${completados == 1 ? '1 completado' : completados + ' completados'}"></strong><small>Entregados o pagados</small></span></div>
+                    </div>
+                    <a class="ad-btn ad-btn-light" th:href="@{/menu/menu}">← Volver al menú</a></section>
+                <div class="historial-barra">
+                    <span th:if="${pedidoCreado}" class="pc-feedback pc-feedback-ok" role="status" th:text="${pedidoCreado}"></span>
+                    <nav class="historial-filtros" aria-label="Filtrar pedidos">
+                        <a th:href="@{/menu/mis-pedidos(filtro='todos')}" th:attr="aria-current=${filtro == 'todos' ? 'page' : null}">Todos <b th:text="${total}"></b></a>
+                        <a th:href="@{/menu/mis-pedidos(filtro='cocina')}" th:attr="aria-current=${filtro == 'cocina' ? 'page' : null}">En cocina <b th:text="${activos}"></b></a>
+                        <a th:href="@{/menu/mis-pedidos(filtro='entregados')}" th:attr="aria-current=${filtro == 'entregados' ? 'page' : null}">Entregados <b th:text="${completados}"></b></a>
+                    </nav>
+                    <button class="ad-btn ad-btn-light" id="autoPedidos" hidden type="button" aria-pressed="true">↻ Actualización automática</button>
+                </div>
+                <div th:if="${errorMenu}" class="pc-feedback pc-feedback-error" role="alert" th:text="${errorMenu}"></div>
+                <section class="historial-lista" aria-label="Historial de pedidos" th:unless="${#lists.isEmpty(pedidosCliente)}">
+                    <details class="historial-pedido" th:classappend="${pedido.estado == 'PENDIENTE' or pedido.estado == 'EN_PREPARACION' or pedido.estado == 'LISTO'} ? 'en-cocina'" th:each="pedido : ${pedidosCliente}">
+                        <summary>
+                            <span class="historial-insignia"><svg class="ad-ico"><use th:href="${pedido.tipo == 'LLEVAR' ? '#pc-bag' : '#ad-receipt'}"/></svg></span>
+                            <span class="historial-identidad">
+                                <strong th:text="|Pedido #${pedido.id}|">Pedido</strong>
+                                <small th:text="${#temporals.format(pedido.fechaHora, 'dd/MM/yyyy · HH:mm')}">Fecha</small>
+                            </span>
+                            <span class="historial-sucursal">
+                                <span th:text="${pedido.sucursal.nombre}">Sucursal</span>
+                                <small th:text="${pedido.tipo == 'LLEVAR' ? 'Para llevar' : (pedido.tipo == 'SALON' ? 'En salón' : 'A domicilio')}"></small>
+                            </span>
+                            <span class="ad-pill historial-estado" th:classappend="${pedido.estado == 'PAGADO' ? 'ad-pill-ok' : (pedido.estado == 'CANCELADO' ? 'ad-pill-off' : '')}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(pedido.estado,'_',' ')))}">Pagado</span>
+                            <span class="historial-importe"><small>Total</small>
+                                <strong th:text="|₡${#numbers.formatDecimal(pedido.total,1,'COMMA',2,'POINT')}|"></strong>
+                            </span>
+                            <svg class="ad-ico historial-flecha" aria-hidden="true"><use href="#pc-chevron"/></svg>
+                        </summary>
+                        <div class="historial-detalle">
+                            <h2>Detalle del pedido</h2>
+                            <ul>
+                                <li th:each="d : ${pedido.detalles}">
+                                    <span><b th:text="|${d.cantidad} ×|"></b> <span th:text="${d.producto.nombre}"></span></span>
+                                    <span th:text="|₡${#numbers.formatDecimal(d.precioUnitario * d.cantidad,1,'COMMA',2,'POINT')}|"></span>
+                                </li>
+                            </ul>
+                            <dl><div><dt>Subtotal</dt><dd th:text="|₡${#numbers.formatDecimal(pedido.subtotal,1,'COMMA',2,'POINT')}|"></dd></div>
+                                <div><dt>Impuesto</dt><dd th:text="|₡${#numbers.formatDecimal(pedido.impuesto,1,'COMMA',2,'POINT')}|"></dd></div></dl>
+                        </div>
+                    </details>
+                </section>
+                <p class="ad-panel text-center" th:if="${total > 0 and #lists.isEmpty(pedidosCliente)}">No hay pedidos en esta categoría.</p>
+                <section class="ad-panel text-center py-5" th:if="${total == 0}">
+                    <h2 class="h5">Aún no tienes pedidos</h2><p>Tu primer pedido aparecerá aquí al confirmarlo.</p>
+                    <a class="ad-btn ad-btn-primary" th:href="@{/menu/menu}">Explorar menú</a>
+                </section>
+            </div>
+        </main>
+    </div>
+    <section th:replace="~{menu/fragmentos :: modales(true)}"></section>
+    <th:block th:replace="~{menu/fragmentos :: scripts}"></th:block>
+</body>
+</html>

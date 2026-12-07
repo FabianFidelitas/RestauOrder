@@ -1,11 +1,11 @@
 /* Cocina RestauOrder — estilo del tablero de referencia, sin datos simulados. */
-:root{--ck-bg:#f5f1e9;--ck-ink:#24201d;--ck-muted:#8d8580;--ck-orange:#f44925;--ck-border:#ece5de;--ck-black:#27221f;--ck-yellow:#fff7d9;--ck-green:#e7f5ee;--ck-red:#fff0e9}
+:root{--ck-bg:var(--ro-bg);--ck-ink:var(--ro-ink);--ck-muted:var(--ro-muted);--ck-orange:var(--ro-orange);--ck-border:var(--ro-border);--ck-black:var(--ro-dark);--ck-yellow:var(--ro-yellow-bg);--ck-green:var(--ro-green-bg);--ck-red:var(--ro-red-bg)}
 *{box-sizing:border-box}
-body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ck-ink);font-size:14px}
+body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ck-ink);font-size:14px}
 .ck-definiciones{position:absolute;width:0;height:0;overflow:hidden}
 .ck-ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ck-app{display:flex;min-height:100vh;max-width:2000px;margin:0 auto}
-.ck-sidebar{width:102px;flex:none;background:#29231f;color:#c6beb9;display:flex;flex-direction:column;align-items:center;padding:26px 12px;position:sticky;top:0;height:100vh;z-index:10}
+.ck-sidebar{width:102px;flex:none;background:var(--ro-dark);color:#c6beb9;display:flex;flex-direction:column;align-items:center;padding:26px 12px;position:sticky;top:0;height:100vh;z-index:10}
 .ck-logo{width:51px;height:51px;display:flex;align-items:center;justify-content:center;background:var(--ck-orange);border-radius:14px;color:#fff;text-decoration:none;font-size:23px;font-weight:750;letter-spacing:-1px;margin-bottom:29px}
 .ck-logo:hover{color:#fff}
 .ck-nav{display:flex;flex-direction:column;gap:9px;width:100%}
@@ -20,7 +20,7 @@ body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,system-ui,-app
 .ck-header{min-height:111px;padding:26px 1px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #e5dbcf}
 .ck-titulo-fila{display:flex;align-items:center;gap:12px}
 .ck-header h1{font-size:32px;line-height:1.1;font-weight:450;margin:0;letter-spacing:-.7px}
-.ck-en-vivo{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:6px 9px;background:#e8f5eb;color:#239061;font-size:9px;font-weight:780;letter-spacing:.02em}
+.ck-en-vivo{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:6px 9px;background:var(--ro-green-bg);color:var(--ro-green);font-size:9px;font-weight:780;letter-spacing:.02em}
 .ck-en-vivo i,.ck-punto{width:6px;height:6px;display:inline-block;background:#289869;border-radius:50%}
 .ck-header p{font-size:12px;color:#7f7771;margin:7px 0 0}
 .ck-separador{color:#bcb2aa;padding:0 2px}
@@ -29,8 +29,8 @@ body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,system-ui,-app
 .ck-btn .ck-ico{width:14px;height:14px}
 .ck-btn-blanco,.ck-selector{background:white;color:#39312c}
 .ck-btn-blanco:hover{background:#fef9f3}
-.ck-btn-oscuro{background:#292320;border-color:#292320;color:#fff}
-.ck-btn-oscuro:hover{background:#443a33;color:#fff}
+.ck-btn-oscuro{background:var(--ro-dark);border-color:var(--ro-dark);color:#fff}
+.ck-btn-oscuro:hover{background:var(--ro-dark-hover);color:#fff}
 .ck-select-wrap{position:relative;display:flex;align-items:center}
 .ck-selector{max-width:175px;padding-right:28px;appearance:none;text-overflow:ellipsis}
 .ck-select-wrap>.ck-ico{pointer-events:none;position:absolute;right:9px;width:13px;height:13px;color:#999}
@@ -92,7 +92,6 @@ body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,system-ui,-app
 .ck-lista:has(.ck-pedido:not([hidden])) .ck-vacio{display:none}
 .ck-alerta{border-radius:10px;padding:11px 16px;margin-bottom:15px;font-size:12px}
 .ck-exito{background:#e3f7e8;color:#146c3b}.ck-error{background:#ffebe9;color:#b52b20}
-.ck-compacta .ck-pedido{padding:9px 10px}.ck-compacta .ck-productos{padding:6px 0}.ck-compacta .ck-producto{font-size:10px}.ck-compacta .ck-lista{gap:7px}.ck-compacta .ck-columna{padding:10px 9px}
 @media(max-width:1250px){.ck-main{padding-left:18px;padding-right:18px}.ck-stat{padding:12px}.ck-stat-pie{display:none}.ck-header{align-items:flex-start}.ck-header h1{font-size:27px}.ck-pedido{padding:10px}.ck-columna{padding:10px}}
 @media(max-width:1000px){.ck-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-tablero{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-columna-listos{grid-column:1/-1}.ck-columna-listos .ck-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.ck-header{flex-wrap:wrap}}
 @media(max-width:650px){.ck-sidebar{width:62px;padding:18px 5px}.ck-logo{width:39px;height:39px;font-size:17px}.ck-nav-item{height:58px}.ck-nav-item span{font-size:9px}.ck-main{padding:0 10px 20px}.ck-header{padding:17px 2px;min-height:0}.ck-header h1{font-size:25px}.ck-acciones{justify-content:flex-start}.ck-btn,.ck-selector{font-size:10px}.ck-stat{min-height:77px;gap:8px;padding:10px}.ck-stat strong{font-size:21px}.ck-stat small{font-size:10px}.ck-stat-icon{width:29px;height:29px}.ck-barra-filtros{flex-direction:column;align-items:flex-start}.ck-actualizacion{display:none}.ck-tablero{grid-template-columns:minmax(0,1fr)}.ck-columna-listos{grid-column:auto}.ck-columna-listos .ck-lista{display:flex}.ck-columna{min-height:150px}.ck-pedido-cabecera strong{font-size:19px}}
@@ -203,3 +202,522 @@ body.ck-pagina{margin:0;background:var(--ck-bg);font-family:Inter,system-ui,-app
 @media(max-width:1200px){.ck-recetas-categorias{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-actividad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.ck-resumen-grid{grid-template-columns:1fr}.ck-inicio-bienvenida h1{font-size:25px}.ck-recetas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-inter-header{flex-wrap:wrap}.ck-inter-actions{justify-content:flex-start}}
 @media(max-width:650px){.ck-resumen-grid,.ck-recetas-grid,.ck-stock-lista{grid-template-columns:1fr}.ck-recetas-categorias{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-actividad-grid{grid-template-columns:1fr}.ck-inicio-bienvenida{align-items:flex-start;flex-direction:column}.ck-inicio-bienvenida h1{font-size:22px}.ck-inter-header h1{font-size:23px}.ck-filtros-recetas{margin-top:10px}.ck-recetas-segundo{align-items:flex-start;flex-direction:column}.ck-receta-imagen{height:175px}.ck-busqueda-wrap input{width:120px}.ck-inicio-card{padding:16px}.ck-categoria-texto strong{font-size:12px}}
+
+.ck-logout-form{width:100%;margin:0;padding-top:11px;border-top:1px solid rgba(255,255,255,.12)}
+.ck-logout{width:100%;min-height:32px;padding:6px 2px;border:0;border-radius:8px;background:transparent;color:#c6beb9;font-size:9px;font-weight:700;text-align:center;cursor:pointer;white-space:normal}
+.ck-logout:hover{background:#3a322e;color:#fff}
+.ck-sucursal-fija{display:inline-flex;align-items:center;min-height:36px;padding:9px 12px;border:1px solid var(--ck-border);border-radius:10px;background:#fff;color:var(--ck-ink);font-size:11px;font-weight:650;white-space:nowrap}
+
+
+/* =============================================================
+   Ajuste de estructura: Cocina adopta las dimensiones del panel
+   administrativo (sidebar, encabezado blanco y tipografía).
+   ============================================================= */
+.ck-app { min-height: 100vh; max-width: 2000px; margin: 0 auto; }
+.ck-sidebar {
+    width: 218px;
+    flex: 0 0 218px;
+    align-items: stretch;
+    padding: 22px 13px 14px;
+    border-right: 1px solid #211c19;
+}
+.ck-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 22px;
+    margin: 0;
+    color: #fff;
+    text-decoration: none;
+}
+.ck-brand:hover { color: #fff; }
+.ck-logo {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    margin: 0;
+    border-radius: 10px;
+    background: var(--ro-orange);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: -.3px;
+}
+.ck-brand-copy { min-width: 0; }
+.ck-brand-copy strong { display: block; color: #fff; font-size: 14px; line-height: 1.1; letter-spacing: -.3px; }
+.ck-brand-copy small { display: block; margin-top: 4px; color: #aaa19b; font-size: 8px; font-weight: 750; letter-spacing: .9px; }
+.ck-nav-caption { padding: 0 9px 8px; color: #9a948c; font-size: 8px; font-weight: 800; letter-spacing: 1.1px; }
+.ck-nav { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.ck-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: row;
+    gap: 9px;
+    width: 100%;
+    min-height: 36px;
+    height: auto;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: #c6beb9;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+.ck-nav-item .ck-ico { width: 16px; height: 16px; color: #aaa19b; }
+.ck-nav-item:hover { background: #3a322e; color: #fff; }
+.ck-nav-item.activo { background: rgba(255,255,255,.96); color: var(--ro-ink); font-weight: 750; box-shadow: 0 2px 7px rgba(0,0,0,.08); }
+.ck-nav-item.activo .ck-ico { color: var(--ro-orange); }
+.ck-nav-abajo { display: grid; align-items: stretch; gap: 12px; width: 100%; margin-top: auto; padding-top: 15px; }
+.ck-logout-form { width: 100%; margin: 0; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.12); }
+.ck-logout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 5px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #e4ddd7;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.ck-logout:hover { background: transparent; color: var(--ro-orange); }
+
+/* Encabezado y navegación: una sola superficie blanca para Resumen, Comandas y Menú. */
+.ck-header-shell {
+    margin: 0 -30px;
+    background: #fff;
+    border: 0;
+    border-bottom: 1px solid var(--ro-border);
+}
+.ck-header-shell > .ck-header,
+.ck-header-shell > .ck-inter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 62px;
+    height: auto;
+    margin: 0;
+    padding: 10px 27px;
+    background: #fff;
+    border: 0;
+}
+.ck-header-shell > .ck-header { min-height: 62px; }
+.ck-header-identidad { min-width: 0; }
+.ck-header-shell .ck-ruta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    color: var(--ro-muted);
+    font-size: 11px;
+    line-height: 1.3;
+}
+.ck-header-shell .ck-ruta strong {
+    color: var(--ro-ink);
+    font-size: 12px;
+    font-weight: 750;
+}
+.ck-header-shell .ck-inter-subtitulo {
+    margin: 4px 0 0;
+    color: var(--ro-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+.ck-header-shell .ck-en-vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 3px;
+    padding: 5px 8px;
+    border-radius: 30px;
+    background: var(--ro-green-bg);
+    color: var(--ro-green);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+.ck-header-shell .ck-en-vivo i { width: 6px; height: 6px; border-radius: 50%; background: var(--ro-green); }
+.ck-header-shell > .ro-admin-nav-wrap {
+    min-height: 44px;
+    margin: 0;
+    padding: 5px 27px 7px;
+    background: #fff;
+    border: 0;
+    border-top: 1px solid var(--ro-border);
+}
+.ck-inter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+.ck-sucursal-fija {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid var(--ro-border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ro-text);
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.ck-header-shell .ck-selector { min-height: 36px; max-width: 210px; font-size: 10px; }
+.ck-header-shell .ck-busqueda-wrap { display: flex; align-items: center; gap: 7px; }
+.ck-header-shell .ck-busqueda-wrap input {
+    width: 190px;
+    min-height: 36px;
+    padding: 8px 11px;
+    border: 1px solid var(--ro-border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ro-ink);
+    font: inherit;
+    font-size: 10px;
+}
+.ck-header-shell .ck-busqueda-wrap input:focus { outline: 3px solid rgba(244,73,37,.12); border-color: #f49a83; }
+.ck-recetas-header .ck-rol-etiqueta { margin-left: 3px; }
+.ck-header-shell .ck-rol-etiqueta { border-radius: 99px; padding: 5px 8px; font-size: 8px; }
+.ck-main > .ro-admin-nav-wrap { margin: 0 -30px; }
+
+@media (max-width: 1250px) {
+    .ck-main { padding-left: 18px; padding-right: 18px; }
+    .ck-header-shell { margin-left: -18px; margin-right: -18px; }
+    .ck-header-shell > .ck-header,
+    .ck-header-shell > .ck-inter-header { padding-left: 18px; padding-right: 18px; }
+    .ck-header-shell > .ro-admin-nav-wrap { padding-left: 18px; padding-right: 18px; }
+}
+@media (max-width: 1050px) {
+    .ck-sidebar { width: 205px; flex-basis: 205px; }
+    .ck-header-shell > .ck-header,
+    .ck-header-shell > .ck-inter-header { align-items: flex-start; flex-wrap: wrap; }
+    .ck-inter-actions { justify-content: flex-start; }
+}
+@media (max-width: 700px) {
+    .ck-sidebar { width: 62px; flex-basis: 62px; align-items: center; padding: 18px 5px; }
+    .ck-brand { justify-content: center; padding: 0 0 20px; }
+    .ck-brand-copy, .ck-nav-caption, .ck-nav-item span, .ck-logout { display: none; }
+    .ck-logo { width: 39px; height: 39px; flex-basis: 39px; font-size: 17px; }
+    .ck-nav { align-items: center; }
+    .ck-nav-item { width: 50px; height: 52px; min-height: 52px; padding: 0; justify-content: center; flex-direction: column; border-radius: 10px; }
+    .ck-nav-item .ck-ico { width: 19px; height: 19px; }
+    .ck-nav-abajo { align-items: center; padding-top: 10px; }
+    .ck-logout-form { display: none; }
+    .ck-main { padding: 0 10px 20px; }
+    .ck-header-shell { margin-left: -10px; margin-right: -10px; }
+    .ck-header-shell > .ck-header,
+    .ck-header-shell > .ck-inter-header { min-height: 62px; padding: 10px 14px; }
+    .ck-header-shell > .ro-admin-nav-wrap { margin: 0; padding: 5px 14px 7px; }
+    .ck-header-shell .ck-ruta { gap: 7px; font-size: 10px; }
+    .ck-header-shell .ck-ruta strong { font-size: 11px; }
+    .ck-header-shell .ck-busqueda-wrap input { width: min(190px, 48vw); }
+    .ck-inter-actions { width: 100%; }
+}
+
+body.ck-pagina button, body.ck-pagina input, body.ck-pagina select, body.ck-pagina textarea { font-family: inherit; }
+
+
+/* Ajustes finales de contenido: encabezados limpios, búsqueda del menú y CTA legible. */
+.ck-header-comandas,
+.ck-recetas-main .ck-recetas-header {
+    min-height: 62px;
+}
+.ck-header-comandas .ck-header-identidad,
+.ck-recetas-main .ck-recetas-header .ck-header-identidad {
+    display: flex;
+    align-items: center;
+}
+.ck-header-comandas .ck-ruta,
+.ck-recetas-main .ck-recetas-header .ck-ruta {
+    margin: 0;
+}
+.ck-inicio-equipo > .ck-accion-naranja,
+.ck-main .ck-accion-naranja,
+.ck-main .ck-accion-naranja:visited,
+.ck-main .ck-accion-naranja:hover,
+.ck-main .ck-accion-naranja:focus {
+    color: #fff !important;
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 270px;
+    min-width: 210px;
+    height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--ro-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ro-muted);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search:focus-within {
+    border-color: #ef9b86;
+    box-shadow: 0 0 0 3px rgba(244, 73, 37, .10);
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search .ck-ico {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: #8d8580;
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search input {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ro-ink);
+    box-shadow: none;
+    font: inherit;
+    font-size: 12px;
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search input:focus {
+    outline: 0;
+    border: 0;
+    box-shadow: none;
+}
+.ck-header-shell .ck-busqueda-wrap.ck-menu-search input::placeholder {
+    color: #a49a93;
+    opacity: 1;
+}
+@media (max-width: 700px) {
+    .ck-header-shell .ck-busqueda-wrap.ck-menu-search {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Encabezado del resumen con las mismas proporciones del panel administrativo. */
+.ck-inicio-bienvenida {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 0 0 20px;
+    padding: 26px 0 0;
+}
+.ck-inicio-eyebrow {
+    display: block;
+    color: var(--ro-orange);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
+}
+.ck-inicio-bienvenida h1 {
+    margin: 6px 0 5px;
+    font-size: 26px;
+    font-weight: 780;
+    line-height: 1.18;
+    letter-spacing: -.8px;
+}
+.ck-inicio-bienvenida p {
+    margin: 0;
+    color: var(--ro-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Acceso directo al almacén desde el resumen de Cocina. */
+.ck-almacen-acceso {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 15px;
+    margin-top: 13px;
+    padding: 19px 21px;
+    border: 1px solid var(--ro-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(32, 24, 19, .035);
+}
+.ck-almacen-icono {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--ro-orange-soft);
+    color: var(--ro-orange);
+}
+.ck-almacen-icono .ck-ico { width: 21px; height: 21px; }
+.ck-almacen-contenido h2 {
+    margin: 4px 0 3px;
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.25;
+}
+.ck-almacen-contenido p {
+    margin: 0;
+    color: var(--ro-muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+.ck-almacen-metricas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 9px;
+    color: var(--ro-muted);
+    font-size: 10px;
+}
+.ck-almacen-metricas span { display: inline-flex; align-items: center; gap: 4px; }
+.ck-almacen-metricas strong { color: var(--ro-ink); font-size: 11px; font-weight: 800; }
+.ck-almacen-accion,
+.ck-almacen-sin-sucursal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 9px 13px;
+    border: 1px solid var(--ro-orange);
+    border-radius: 9px;
+    background: var(--ro-orange);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ck-almacen-accion:hover,
+.ck-almacen-accion:focus { background: #dc3f21; border-color: #dc3f21; color: #fff; }
+.ck-almacen-accion .ck-ico { width: 13px; height: 13px; }
+.ck-almacen-sin-sucursal { background: #f5f1eb; border-color: var(--ro-border); color: var(--ro-muted); }
+
+/* Vista de consulta de inventario para Cocina: sin controles de edición. */
+.ck-inventario-espacio { padding: 24px 0 42px; }
+.ck-inventario-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.ck-inventario-heading h1 {
+    margin: 6px 0 5px;
+    font-size: 26px;
+    font-weight: 780;
+    line-height: 1.18;
+    letter-spacing: -.8px;
+}
+.ck-inventario-heading p { margin: 0; color: var(--ro-muted); font-size: 11px; line-height: 1.5; }
+.ck-inventario-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ro-orange);
+    font-size: 10px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ck-inventario-volver:hover { color: #d83e20; }
+.ck-inventario-volver .ck-ico { width: 13px; height: 13px; }
+.ck-inventario-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
+}
+.ck-inventario-indicador {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 76px;
+    padding: 14px 16px;
+    border: 1px solid var(--ro-border);
+    border-radius: 12px;
+    background: #fff;
+}
+.ck-inventario-indicador-icono {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--ro-orange-soft);
+    color: var(--ro-orange);
+}
+.ck-inventario-indicador-icono .ck-ico { width: 18px; height: 18px; }
+.ck-inventario-indicador-icono.ck-indicador-alerta { background: #fff3df; color: #b87b18; }
+.ck-inventario-indicador-icono.ck-indicador-agotado { background: #ffebe7; color: #d94a32; }
+.ck-inventario-indicador strong { display: block; color: var(--ro-ink); font-size: 22px; font-weight: 800; line-height: 1.1; }
+.ck-inventario-indicador small { display: block; margin-top: 4px; color: var(--ro-muted); font-size: 10px; }
+.ck-inventario-panel {
+    overflow: hidden;
+    border: 1px solid var(--ro-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(32, 24, 19, .035);
+}
+.ck-inventario-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--ro-border);
+}
+.ck-inventario-panel-head h2 { margin: 0; font-size: 15px; font-weight: 780; }
+.ck-inventario-panel-head p { margin: 4px 0 0; color: var(--ro-muted); font-size: 10px; }
+.ck-inventario-total { color: var(--ro-muted); font-size: 10px; font-weight: 700; }
+.ck-inventario-tabla-wrap { width: 100%; overflow-x: auto; }
+.ck-inventario-tabla { width: 100%; border-collapse: collapse; min-width: 540px; }
+.ck-inventario-tabla th {
+    padding: 11px 17px;
+    background: #faf8f5;
+    color: var(--ro-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-align: left;
+    text-transform: uppercase;
+}
+.ck-inventario-tabla td { padding: 13px 17px; border-top: 1px solid #f0ebe5; color: var(--ro-text); font-size: 11px; }
+.ck-inventario-tabla td strong { color: var(--ro-ink); font-weight: 750; }
+.ck-inventario-tabla .ck-inventario-cantidad { font-size: 13px; }
+.ck-inventario-estado { display: inline-flex; align-items: center; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.ck-inventario-estado.disponible { background: var(--ro-green-bg); color: var(--ro-green); }
+.ck-inventario-estado.bajo { background: #fff3df; color: #a66d13; }
+.ck-inventario-estado.agotado { background: var(--ro-red-bg); color: var(--ro-red); }
+.ck-inventario-vacio { padding: 28px 17px !important; color: var(--ro-muted) !important; text-align: center; }
+
+@media (max-width: 900px) {
+    .ck-almacen-acceso { grid-template-columns: 42px minmax(0, 1fr); }
+    .ck-almacen-accion, .ck-almacen-sin-sucursal { grid-column: 2; justify-self: start; }
+    .ck-inventario-heading { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 650px) {
+    .ck-inicio-bienvenida h1, .ck-inventario-heading h1 { font-size: 23px; }
+    .ck-almacen-acceso { grid-template-columns: 1fr; align-items: start; padding: 16px; }
+    .ck-almacen-accion, .ck-almacen-sin-sucursal { grid-column: 1; width: 100%; }
+    .ck-almacen-metricas { gap: 8px 11px; }
+    .ck-inventario-indicadores { grid-template-columns: 1fr; }
+    .ck-inventario-panel-head { padding: 14px; }
+}

@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Empresa;
 import com.restauorder.domain.Sucursal;
 import com.restauorder.repository.EmpresaRepository;
@@ -22,22 +25,36 @@ public class SucursalService {
     private final SucursalRepository sucursalRepository;
     private final EmpresaRepository empresaRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todas las sucursales o solamente las activas.
     @Transactional(readOnly = true)
     public List<Sucursal> getSucursales(boolean activa) {
-        if (activa) {
-            return sucursalRepository.findByActivaTrue();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        if (empresaContext.esGerente()) {
+            Integer sucursalActual = empresaContext.getSucursalGerenteActualId();
+            return sucursalRepository.findByIdAndEmpresa_Id(sucursalActual, empresaId)
+                    .filter(s -> !activa || s.isActiva()).map(List::of).orElseGet(List::of);
         }
+        return activa ? sucursalRepository.findByEmpresa_IdAndActivaTrue(empresaId)
+                : sucursalRepository.findByEmpresa_Id(empresaId);
+    }
 
-        return sucursalRepository.findAll();
+    public Sucursal seleccionarActiva(List<Sucursal> activas, Integer sucursalId) {
+        for (Sucursal sucursal : activas) {
+            if (sucursal.getId().equals(sucursalId)) {
+                return sucursal;
+            }
+        }
+        return activas.isEmpty() ? null : activas.get(0);
     }
 
     // Obtener una sucursal por ID.
     @Transactional(readOnly = true)
     public Optional<Sucursal> getSucursal(Integer id) {
         validarId(id);
-        return sucursalRepository.findById(id);
+        empresaContext.validarSucursalGerente(id);
+        return sucursalRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener sucursales de una empresa.
@@ -45,6 +62,11 @@ public class SucursalService {
     public List<Sucursal> getSucursalesPorEmpresa(Integer empresaId) {
         validarId(empresaId);
 
+        empresaContext.validarEmpresa(empresaId);
+        if (empresaContext.esGerente()) {
+            return sucursalRepository.findByIdAndEmpresa_Id(empresaContext.getSucursalGerenteActualId(), empresaId)
+                    .map(List::of).orElseGet(List::of);
+        }
         return sucursalRepository.findByEmpresa_Id(empresaId);
     }
 
@@ -55,9 +77,12 @@ public class SucursalService {
 
         validarId(empresaId);
 
-        return sucursalRepository.findByEmpresa_IdAndActivaTrue(
-                empresaId
-        );
+        empresaContext.validarEmpresa(empresaId);
+        if (empresaContext.esGerente()) {
+            return sucursalRepository.findByIdAndEmpresa_Id(empresaContext.getSucursalGerenteActualId(), empresaId)
+                    .filter(Sucursal::isActiva).map(List::of).orElseGet(List::of);
+        }
+        return sucursalRepository.findByEmpresa_IdAndActivaTrue(empresaId);
     }
 
     // Registrar o modificar una sucursal.
@@ -72,30 +97,29 @@ public class SucursalService {
 
         Sucursal sucursalGuardar;
 
+        if (empresaContext.esGerente() && sucursal.getId() == null) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Un gerente puede administrar la sucursal seleccionada, pero no crear sucursales nuevas.");
+        }
+
         if (sucursal.getId() == null) {
             sucursalGuardar = new Sucursal();
         } else {
             validarId(sucursal.getId());
+            empresaContext.validarSucursalGerente(sucursal.getId());
 
             sucursalGuardar = sucursalRepository
-                    .buscarParaActualizar(sucursal.getId())
+                    .findByIdAndEmpresa_Id(sucursal.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "La sucursal que desea modificar no existe."
                     ));
         }
 
-        if (sucursal.getEmpresa() == null
-                || sucursal.getEmpresa().getId() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una empresa para la sucursal."
-            );
-        }
-
-        Integer empresaId = sucursal.getEmpresa().getId();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
         validarId(empresaId);
 
         // Recuperar la empresa desde la base de datos.
-        Empresa empresa = empresaRepository.findById(empresaId)
+        Empresa empresa = empresaRepository.findByIdAndActivaTrue(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
@@ -125,7 +149,12 @@ public class SucursalService {
         datos.setTelefono(telefono);
         datos.setHoraApertura(sucursal.getHoraApertura());
         datos.setHoraCierre(sucursal.getHoraCierre());
-        datos.setActiva(sucursal.isActiva());
+        // El gerente no puede activar ni desactivar sucursales. Como el formulario
+        // de gerente no envía ese campo, se conserva el valor persistido.
+        boolean activaFinal = empresaContext.esGerente()
+                ? sucursalGuardar.isActiva()
+                : sucursal.isActiva();
+        datos.setActiva(activaFinal);
 
         Set<ConstraintViolation<Sucursal>> errores =
                 validator.validate(datos);
@@ -144,7 +173,7 @@ public class SucursalService {
         sucursalGuardar.setTelefono(telefono);
         sucursalGuardar.setHoraApertura(sucursal.getHoraApertura());
         sucursalGuardar.setHoraCierre(sucursal.getHoraCierre());
-        sucursalGuardar.setActiva(sucursal.isActiva());
+        sucursalGuardar.setActiva(activaFinal);
 
         try {
             sucursalRepository.saveAndFlush(sucursalGuardar);
@@ -163,9 +192,13 @@ public class SucursalService {
     public void delete(Integer id) {
 
         validarId(id);
+        if (empresaContext.esGerente()) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Un gerente no puede eliminar sucursales.");
+        }
 
         Sucursal sucursal = sucursalRepository
-                .buscarParaActualizar(id)
+                .findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La sucursal con ID " + id + " no existe."
                 ));
@@ -183,23 +216,5 @@ public class SucursalService {
                     e
             );
         }
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

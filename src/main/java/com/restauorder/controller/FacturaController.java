@@ -4,11 +4,13 @@ import com.restauorder.domain.Factura;
 import com.restauorder.service.FacturaService;
 import com.restauorder.service.PedidoService;
 import java.util.Locale;
+import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -25,17 +27,27 @@ public class FacturaController {
 
     // Mostrar las facturas y los pedidos pagados.
     @GetMapping("/listado")
-    public String listado(Model model) {
+    public String listado(Model model, Authentication cuenta) {
 
-        var facturas = facturaService.getFacturas();
+        var facturas = facturaService.getFacturas().stream()
+                .sorted(Comparator.comparing(
+                        Factura::getFechaHora,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
 
         model.addAttribute("facturas", facturas);
         model.addAttribute("totalFacturas", facturas.size());
 
-        model.addAttribute(
-                "pedidos",
-                pedidoService.getPedidosPorEstado("PAGADO")
-        );
+        var pedidosSinFactura = pedidoService.getPedidosPorEstado("PAGADO")
+                .stream()
+                .filter(pedido -> pedido.getFactura() == null)
+                .toList();
+        model.addAttribute("pedidosSinFactura", pedidosSinFactura);
+
+        if (esPanelAdministrativo(cuenta)) {
+            prepararVistaAdministrador(model, cuenta, "facturacion");
+            return "administrador/facturacion";
+        }
 
         return "factura/listado";
     }
@@ -45,12 +57,18 @@ public class FacturaController {
     public String ver(
             @PathVariable("id") Integer id,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication cuenta) {
 
         try {
             Factura factura = facturaService.getFactura(id);
 
             model.addAttribute("factura", factura);
+
+            if (esPanelAdministrativo(cuenta)) {
+                prepararVistaAdministrador(model, cuenta, "facturacion");
+                return "administrador/factura-ver";
+            }
 
             return "factura/ver";
 
@@ -153,6 +171,17 @@ public class FacturaController {
         }
 
         return "redirect:/factura/listado";
+    }
+
+    private boolean esPanelAdministrativo(Authentication cuenta) {
+        return cuenta != null && cuenta.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())
+                        || "ROLE_GERENTE".equals(authority.getAuthority()));
+    }
+
+    private void prepararVistaAdministrador(Model model, Authentication cuenta, String seccion) {
+        model.addAttribute("seccionAdmin", seccion);
+        model.addAttribute("correoAdministrador", cuenta == null ? "Administrador" : cuenta.getName());
     }
 
     // Consultar messages.properties con un texto de respaldo.

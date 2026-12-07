@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{mesero/fragmentos :: head}">
+    </head>
+    <body class="ad-page">
+        <svg th:replace="~{administrador/fragmentos :: iconos}">
+        </svg>
+        <div class="ad-layout">
+            <aside th:replace="~{mesero/fragmentos :: lateral('mesas')}">
+            </aside>
+            <main class="ad-main">
+                <header th:replace="~{mesero/fragmentos :: cabecera}">
+                </header>
+                <div class="ad-content">
+                    <div th:replace="~{administrador/fragmentos :: mensajes}">
+                    </div>
+                    <section class="ad-heading">
+                        <div>
+                            <span class="ad-eyebrow">SERVICIO EN SALÓN</span>
+                            <h1>Estado de las mesas</h1>
+                            <p>Consulta la disponibilidad antes de asignar una mesa a un pedido.</p>
+                        </div>
+                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">+ Nuevo pedido</a>
+                    </section>
+                    <section class="ad-panel">
+                        <div class="ad-panel-head">
+                            <div>
+                                <h2>Mesas registradas</h2>
+                                <p>La disponibilidad se actualiza cuando se registra o finaliza un pedido.</p>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <div class="ad-overview-row" th:each="mesa : ${mesas}">
+                                <div>
+                                    <strong th:text="|Mesa ${mesa.numero} · ${mesa.capacidad} personas|">Mesa</strong>
+                                    <small class="d-block" th:text="${mesa.sucursal.nombre}">Sucursal</small>
+                                </div>
+                                <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${mesa.estado}">DISPONIBLE</span>
+                            </div>
+                            <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">No hay mesas registradas.</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+        <th:block th:replace="~{administrador/fragmentos :: scripts}">
+        </th:block>
+    </body>
+</html>

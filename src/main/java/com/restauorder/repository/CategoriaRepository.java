@@ -10,6 +10,8 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 
     public List<Categoria> findByEmpresa_Id(Integer empresaId);
 
+    public java.util.Optional<Categoria> findByIdAndEmpresa_Id(Integer id, Integer empresaId);
+
     public boolean existsByEmpresa_IdAndNombre(
             Integer empresaId, String nombre
     );

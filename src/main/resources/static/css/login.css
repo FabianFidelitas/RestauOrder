@@ -1,14 +1,14 @@
 /* RestauOrder: primera pantalla de acceso. */
 :root {
-    --ro-naranja: #fa4821;
-    --ro-naranja-oscuro: #dc3512;
-    --ro-crema: #f3f0e9;
-    --ro-texto: #27231f;
-    --ro-secundario: #716961;
-    --ro-borde: #e6d9cd;
+    --ro-naranja: var(--ro-orange);
+    --ro-naranja-oscuro: var(--ro-orange-hover);
+    --ro-crema: var(--ro-bg);
+    --ro-texto: var(--ro-ink);
+    --ro-secundario: var(--ro-muted);
+    --ro-borde: var(--ro-border);
 }
 * { box-sizing: border-box; }
-body.pagina-login { margin: 0; color: var(--ro-texto); background: var(--ro-crema); font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+body.pagina-login { margin: 0; color: var(--ro-texto); background: var(--ro-crema); font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 .icono { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .iconos-definiciones { position: absolute; width: 0; height: 0; overflow: hidden; }
 .contenedor-login { display: grid; grid-template-columns: 41% 59%; min-height: 100vh; min-height: 100svh; }

@@ -10,6 +10,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
 
     public List<Cliente> findByEmpresa_Id(Integer empresaId);
 
+    public java.util.Optional<Cliente> findByIdAndEmpresa_Id(Integer id, Integer empresaId);
+
     public boolean existsByIdentificacion(String identificacion);
 
     public boolean existsByIdentificacionAndIdNot(

@@ -14,6 +14,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 
     public List<Producto> findByEmpresa_IdAndActivoTrue(Integer empresaId);
 
+    public java.util.Optional<Producto> findByIdAndEmpresa_Id(Integer id, Integer empresaId);
+
     public List<Producto> findByCategoria_Id(Integer categoriaId);
 
     public List<Producto> findByCategoria_IdAndActivoTrue(Integer categoriaId);

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading"><div><span class="ad-eyebrow">OPERACIÓN</span><h1>Modificar mesa</h1><p>Actualiza los datos de la mesa seleccionada.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-panel ad-form-panel">
+<div class="ad-panel-head"><div><h2>Editar mesa</h2><p>El estado también puede cambiarse desde el listado.</p></div></div>
+<form th:action="@{/mesa/guardar}" th:object="${mesa}" method="post" class="ad-form-grid">
+<input type="hidden" th:if="*{id != null}" th:field="*{id}">
+<div class="ad-field"><label>Sucursal</label><select class="form-select" th:field="*{sucursal.id}"><option value="">Seleccione</option><option th:each="op : ${sucursales}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_numero">Número de mesa</label><input id="f_numero" class="form-control" type="number" th:field="*{numero}" min="1" required></div><div class="ad-field"><label for="f_capacidad">Capacidad de personas</label><input id="f_capacidad" class="form-control" type="number" th:field="*{capacidad}" min="1" required></div><div class="ad-field"><label>Estado</label><select class="form-select" th:field="*{estado}"><option value="">Seleccione</option><option th:each="op : ${estados}" th:value="${op}" th:text="${op}"></option></select></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/mesa/listado}">Cancelar</a></div>
+</form></section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

@@ -1,10 +1,15 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Empleado;
+import com.restauorder.domain.Rol;
 import com.restauorder.domain.Sucursal;
 import com.restauorder.domain.Usuario;
 import com.restauorder.repository.EmpleadoRepository;
 import com.restauorder.repository.SucursalRepository;
+import com.restauorder.repository.RolRepository;
 import com.restauorder.repository.UsuarioRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -23,30 +28,40 @@ public class EmpleadoService {
     private final EmpleadoRepository empleadoRepository;
     private final SucursalRepository sucursalRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RolRepository rolRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todos los empleados o solamente los activos.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleados(boolean activo) {
-        if (activo) {
-            return empleadoRepository.findByActivoTrue();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        if (empresaContext.esGerente()) {
+            Integer sucursalId = empresaContext.getSucursalGerenteActualId();
+            return activo ? empleadoRepository.findBySucursal_IdAndSucursal_Empresa_IdAndActivoTrue(sucursalId, empresaId)
+                    : empleadoRepository.findBySucursal_IdAndSucursal_Empresa_Id(sucursalId, empresaId);
         }
-
-        return empleadoRepository.findAll();
+        return activo ? empleadoRepository.findBySucursal_Empresa_IdAndActivoTrue(empresaId)
+                : empleadoRepository.findBySucursal_Empresa_Id(empresaId);
     }
 
     // Obtener un empleado por ID.
     @Transactional(readOnly = true)
     public Optional<Empleado> getEmpleado(Integer id) {
         validarId(id);
-        return empleadoRepository.findById(id);
+        return empleadoRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(e -> empresaContext.esSucursalGerenteActual(e.getSucursal().getId()));
     }
 
     // Obtener empleados de una sucursal.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
-        return empleadoRepository.findBySucursal_Id(sucursalId);
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaId)
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return empleadoRepository.findBySucursal_IdAndSucursal_Empresa_Id(sucursalId, empresaId);
     }
 
     // Obtener empleados activos de una sucursal.
@@ -56,16 +71,24 @@ public class EmpleadoService {
 
         validarId(sucursalId);
 
-        return empleadoRepository.findBySucursal_IdAndActivoTrue(
-                sucursalId
-        );
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaId)
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return empleadoRepository.findBySucursal_IdAndSucursal_Empresa_IdAndActivoTrue(sucursalId, empresaId);
     }
 
     // Obtener empleados por rol.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosPorRol(String rol) {
         validarRol(rol);
-        return empleadoRepository.findByRol(rol);
+        if (empresaContext.esGerente()) {
+            return empleadoRepository.findBySucursal_IdAndSucursal_Empresa_Id(
+                    empresaContext.getSucursalGerenteActualId(), empresaContext.getEmpresaIdActual())
+                    .stream().filter(e -> rol.equals(e.getRol())).toList();
+        }
+        return empleadoRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual()).stream()
+                .filter(e -> rol.equals(e.getRol())).toList();
     }
 
     // Obtener empleados por sucursal y rol.
@@ -77,10 +100,11 @@ public class EmpleadoService {
         validarId(sucursalId);
         validarRol(rol);
 
-        return empleadoRepository.findBySucursal_IdAndRol(
-                sucursalId,
-                rol
-        );
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaId)
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return empleadoRepository.findBySucursal_IdAndRolAndSucursal_Empresa_Id(sucursalId, rol, empresaId);
     }
 
     // Registrar o modificar un empleado.
@@ -101,7 +125,7 @@ public class EmpleadoService {
             validarId(empleado.getId());
 
             empleadoGuardar = empleadoRepository
-                    .findById(empleado.getId())
+                    .findByIdAndSucursal_Empresa_Id(empleado.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El empleado que desea modificar no existe."
                     ));
@@ -116,8 +140,9 @@ public class EmpleadoService {
         }
 
         Integer sucursalId = empleado.getSucursal().getId();
+        empresaContext.validarSucursalGerente(sucursalId);
 
-        Sucursal sucursal = sucursalRepository.findById(sucursalId)
+        Sucursal sucursal = sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La sucursal seleccionada no existe."
                 ));
@@ -143,6 +168,10 @@ public class EmpleadoService {
                 limpiarTexto(empleado.getIdentificacion());
         String correo = limpiarTexto(empleado.getCorreo());
         String rol = limpiarTexto(empleado.getRol());
+        if (empresaContext.esGerente() && ("ADMIN".equals(rol) || "GERENTE".equals(rol))) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Un gerente no puede asignar los roles ADMIN o GERENTE.");
+        }
 
         // Preparar los datos para validarlos antes de modificar
         // el registro existente.
@@ -182,7 +211,7 @@ public class EmpleadoService {
         Usuario usuario = empleadoGuardar.getUsuario();
 
         if (usuario != null) {
-            usuario.setRol(rol);
+            usuario.setRol(rolRepository.getReferenceById(rol));
 
             // Desactivar su cuenta si se desactiva al empleado.
             if (!empleadoGuardar.isActivo()) {
@@ -214,7 +243,8 @@ public class EmpleadoService {
 
         validarId(id);
 
-        Empleado empleado = empleadoRepository.findById(id)
+        Empleado empleado = empleadoRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(e -> empresaContext.esSucursalGerenteActual(e.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El empleado con ID " + id + " no existe."
                 ));
@@ -233,33 +263,14 @@ public class EmpleadoService {
         }
     }
 
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
 
     // Validar los roles permitidos para empleados.
     private void validarRol(String rol) {
-        if (!"ADMIN".equals(rol)
-                && !"MANTENIMIENTO".equals(rol)
-                && !"COCINA".equals(rol)
-                && !"MESERO".equals(rol)
-                && !"CAJERO".equals(rol)) {
+        if (!Rol.esDeEmpleado(rol)) {
             throw new IllegalArgumentException(
                     "El rol del empleado no es válido."
             );
         }
     }
 
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-        return texto.trim();
-    }
 }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RestauOrder | Servicio en salón</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/administrador.css}">
+    <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
+    <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
+    <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
+</head>
+<body>
+<aside th:fragment="lateral(seccion)" class="ad-sidebar" id="adSidebar">
+    <a class="ad-brand" th:href="@{/mesero/tablero}">
+        <span class="ad-brand-mark">R!</span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small>SERVICIO EN SALÓN</small></span>
+    </a>
+
+    <div class="ad-nav-caption">SERVICIO EN SALÓN</div>
+    <nav class="ad-nav" aria-label="Secciones de meseros">
+        <a class="ad-nav-link" th:href="@{/mesero/tablero}"
+           th:classappend="${seccion == 'tablero' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'tablero' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>Resumen</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/mesero/mesas}"
+           th:classappend="${seccion == 'mesas' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'mesas' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-store"/></svg><span>Mesas</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/pedido/listado}"
+           th:classappend="${seccion == 'listado' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'listado' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-receipt"/></svg><span>Pedidos</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/pedido/nuevo}"
+           th:classappend="${seccion == 'nuevo' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'nuevo' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-cart"/></svg><span>Nuevo pedido</span>
+        </a>
+    </nav>
+    <div class="ad-sidebar-bottom ro-sidebar-footer">
+        <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
+    </div>
+</aside>
+
+<div th:fragment="cabecera" class="ad-header-shell">
+    <header class="ad-topbar">
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong>Servicio en salón</strong></div>
+        <div class="ad-top-actions">
+            <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
+            <span class="ad-role" th:text="${esAdministrador ? 'Administración' : (esGerente ? 'Gerencia' : 'Mesero')}">Mesero</span>
+        </div>
+    </header>
+    <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+</div>
+
+</body>
+</html>

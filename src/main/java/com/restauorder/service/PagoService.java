@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Mesa;
 import com.restauorder.domain.Pago;
 import com.restauorder.domain.Pedido;
@@ -30,6 +33,7 @@ public class PagoService {
     private final MesaRepository mesaRepository;
     private final SucursalRepository sucursalRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -37,7 +41,8 @@ public class PagoService {
     // Obtener todos los pagos.
     @Transactional(readOnly = true)
     public List<Pago> getPagos() {
-        return pagoRepository.findAll();
+        return pagoRepository.findByPedido_Sucursal_Empresa_Id(empresaContext.getEmpresaIdActual()).stream()
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getPedido().getSucursal().getId())).toList();
     }
 
     // Obtener un pago por ID.
@@ -45,7 +50,8 @@ public class PagoService {
     public Pago getPago(Integer id) {
         validarId(id);
 
-        return pagoRepository.findById(id)
+        return pagoRepository.findByIdAndPedido_Sucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(p -> empresaContext.esSucursalGerenteActual(p.getPedido().getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró el pago con ID: " + id
                 ));
@@ -56,6 +62,9 @@ public class PagoService {
     public List<Pago> getPagosPorPedido(Integer idPedido) {
         validarId(idPedido);
 
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(idPedido, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("El pedido no pertenece a la empresa activa."));
+        empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
         return pagoRepository.findByPedido_Id(idPedido);
     }
 
@@ -64,7 +73,7 @@ public class PagoService {
     public List<Pago> getPagosPorMetodo(String metodoPago) {
         validarMetodo(metodoPago);
 
-        return pagoRepository.findByMetodoPago(metodoPago);
+        return getPagos().stream().filter(p -> metodoPago.equals(p.getMetodoPago())).toList();
     }
 
     // Registrar un pago total o parcial.
@@ -79,10 +88,11 @@ public class PagoService {
         validarId(idPedido);
         validarMetodo(metodoPago);
 
-        Pedido pedido = pedidoRepository.findById(idPedido)
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(idPedido, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró el pedido."
                 ));
+        empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
 
         // Bloquear primero la sucursal para coordinar
         // las operaciones relacionadas con sus mesas.
@@ -248,25 +258,5 @@ public class PagoService {
                     "El método de pago no es válido."
             );
         }
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

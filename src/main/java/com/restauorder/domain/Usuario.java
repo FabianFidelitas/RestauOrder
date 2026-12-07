@@ -3,7 +3,6 @@ package com.restauorder.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import lombok.*;
@@ -40,10 +39,9 @@ public class Usuario implements Serializable {
     @Size(max = 255,message = "La contraseña almacenada no puede superar los 255 caracteres.")
     private String contrasena;
 
-    @Column(nullable = false, length = 20)
-    @NotBlank(message = "El rol es obligatorio.")
-    @Pattern(regexp = "ADMIN|MANTENIMIENTO|COCINA|MESERO|CAJERO|CLIENTE",message = "El rol del usuario no es válido.")
-    private String rol;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "rol", referencedColumnName = "codigo", nullable = false)
+    private Rol rol;
 
     @Column(nullable = false)
     private boolean activo = true;

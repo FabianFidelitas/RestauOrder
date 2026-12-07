@@ -23,7 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ProveedorController {
 
     private final ProveedorService proveedorService;
-    private final EmpresaService empresaService;
+    private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
     // Permitir solamente los campos del formulario.
@@ -192,6 +192,7 @@ public class ProveedorController {
 
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
+        model.addAttribute("seccionAdmin", "proveedores");
 
         var proveedores = proveedorService.getProveedores(false);
 
@@ -200,7 +201,7 @@ public class ProveedorController {
 
         model.addAttribute(
                 "empresas",
-                empresaService.getEmpresas(false)
+                java.util.List.of(empresaContext.getEmpresaActualOptional().orElseThrow())
         );
     }
 

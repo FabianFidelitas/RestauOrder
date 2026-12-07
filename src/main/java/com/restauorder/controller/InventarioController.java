@@ -47,6 +47,7 @@ public class InventarioController {
                             : inventarioService
                                     .getInventarioPorSucursal(sucursalId));
 
+            model.addAttribute("seccionAdmin", "inventario");
             model.addAttribute("inventarios", inventarios);
             model.addAttribute("totalInventarios", inventarios.size());
             model.addAttribute("sucursalId", sucursalId);
@@ -82,6 +83,7 @@ public class InventarioController {
                             "El inventario seleccionado no existe."
                     ));
 
+            model.addAttribute("seccionAdmin", "inventario");
             model.addAttribute("inventario", inventario);
 
             model.addAttribute(

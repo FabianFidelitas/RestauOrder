@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{mesero/fragmentos :: head}">
+    </head>
+    <body class="ad-page">
+        <svg th:replace="~{administrador/fragmentos :: iconos}">
+        </svg>
+        <div class="ad-layout">
+            <aside th:replace="~{mesero/fragmentos :: lateral('tablero')}">
+            </aside>
+            <main class="ad-main">
+                <header th:replace="~{mesero/fragmentos :: cabecera}">
+                </header>
+                <div class="ad-content">
+                    <div th:replace="~{administrador/fragmentos :: mensajes}">
+                    </div>
+                    <section class="ad-heading">
+                        <div>
+                            <span class="ad-eyebrow">SERVICIO EN SALÓN</span>
+                            <h1>Panel de mesero</h1>
+                            <p>Consulta el estado de las mesas y registra nuevos pedidos.</p>
+                        </div>
+                        <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">+ Nuevo pedido</a>
+                    </section>
+                    <section class="ad-stats">
+                        <article class="ad-stat ad-stat-dark">
+                            <span class="ad-stat-top">Pedidos activos</span>
+                            <strong th:text="${pedidosActivos}">0</strong>
+                        </article>
+                        <article class="ad-stat">
+                            <span class="ad-stat-top">Mesas disponibles</span>
+                            <strong th:text="${mesasDisponibles}">0</strong>
+                        </article>
+                        <article class="ad-stat">
+                            <span class="ad-stat-top">Mesas ocupadas</span>
+                            <strong th:text="${mesasOcupadas}">0</strong>
+                        </article>
+                        <article class="ad-stat">
+                            <span class="ad-stat-top">Sucursales activas</span>
+                            <strong th:text="${#lists.size(sucursales)}">0</strong>
+                        </article>
+                    </section>
+                    <section class="ad-main-grid">
+                        <div class="ad-column-main">
+                            <article class="ad-panel">
+                                <div class="ad-panel-head">
+                                    <div>
+                                        <h2>Actividad reciente</h2>
+                                        <p>Pedidos registrados en RestauOrder.</p>
+                                    </div>
+                                    <a class="ad-text-link" th:href="@{/pedido/listado}">Ver pedidos</a>
+                                </div>
+                                <div class="ad-table-wrap">
+                                    <table class="ad-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Pedido</th>
+                                                <th>Sucursal</th>
+                                                <th>Mesa</th>
+                                                <th>Tipo</th>
+                                                <th>Total</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="pedido : ${pedidos}">
+                                                <td>
+                                                    <strong th:text="|#${pedido.id}|">#1</strong>
+                                                </td>
+                                                <td th:text="${pedido.sucursal.nombre}">Sucursal</td>
+                                                <td th:text="${pedido.mesa != null ? 'Mesa ' + pedido.mesa.numero : '—'}">Mesa</td>
+                                                <td th:text="${pedido.tipo}">SALON</td>
+                                                <td th:text="${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}">0,00</td>
+                                                <td>
+                                                    <span class="ad-pill" th:classappend="${pedido.estado == 'LISTO' ? ' ad-pill-ok' : ''}" th:text="${pedido.estado}">PENDIENTE</span>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(pedidos)}">
+                                                <td colspan="6" class="ad-empty">Todavía no hay pedidos registrados.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="ad-column-side">
+                            <article class="ad-panel">
+                                <div class="ad-panel-head">
+                                    <div>
+                                        <h2>Estado de las mesas</h2>
+                                        <p>Distribución actual por estado.</p>
+                                    </div>
+                                </div>
+                                <div class="d-grid">
+                                    <div class="ad-overview-row" th:each="mesa : ${mesas}">
+                                        <div>
+                                            <strong th:text="|Mesa ${mesa.numero}|">Mesa</strong>
+                                            <small class="d-block" th:text="${mesa.sucursal.nombre}">Sucursal</small>
+                                        </div>
+                                        <span class="ad-pill" th:classappend="${mesa.estado == 'DISPONIBLE' ? ' ad-pill-ok' : mesa.estado == 'INACTIVA' ? ' ad-pill-off' : ''}" th:text="${mesa.estado}">DISPONIBLE</span>
+                                    </div>
+                                    <p class="ad-empty" th:if="${#lists.isEmpty(mesas)}">No hay mesas registradas.</p>
+                                </div>
+                                <a class="ad-text-link" th:href="@{/mesero/mesas}">Ver mesas</a>
+                            </article>
+                            <article class="ad-panel">
+                                <div class="ad-panel-head">
+                                    <div>
+                                        <h2>Acciones rápidas</h2>
+                                        <p>Atajos para el servicio.</p>
+                                    </div>
+                                </div>
+                                <a class="ad-btn ad-btn-primary" th:href="@{/pedido/nuevo}">Registrar pedido</a>
+                                <a class="ad-btn ad-btn-light" th:href="@{/pedido/listado}">Consultar pedidos</a>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+        <th:block th:replace="~{administrador/fragmentos :: scripts}">
+        </th:block>
+    </body>
+</html>

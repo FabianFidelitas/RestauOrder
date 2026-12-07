@@ -10,4 +10,6 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Integer> {
 
     public List<Empresa> findByActivaTrue();
 
+    public java.util.Optional<Empresa> findByIdAndActivaTrue(Integer id);
+
 }

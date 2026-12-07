@@ -14,6 +14,10 @@ public interface MesaRepository extends JpaRepository<Mesa, Integer> {
 
     List<Mesa> findByEstado(String estado);
 
+    List<Mesa> findBySucursal_Empresa_Id(Integer empresaId);
+
+    java.util.Optional<Mesa> findByIdAndSucursal_Empresa_Id(Integer id, Integer empresaId);
+
     boolean existsBySucursal_IdAndNumero(Integer idSucursal, Integer numero);
 
     boolean existsBySucursal_IdAndNumeroAndIdNot(Integer idSucursal,Integer numero,Integer id);

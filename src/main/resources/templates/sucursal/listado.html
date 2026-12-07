@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading"><div><span class="ad-eyebrow">OPERACIÓN</span><h1>Sucursales</h1><p>Configura las sedes, sus datos de contacto y horarios.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-panel ad-form-panel">
+<div class="ad-panel-head"><div><h2 th:text="${esGerente ? 'Datos de mi sucursal' : 'Registrar sucursal'}">Registrar sucursal</h2><p th:text="${esGerente ? 'Actualiza los datos de la sucursal seleccionada.' : 'Define la ubicación y el horario de atención.'}">Define la ubicación y el horario de atención.</p></div></div>
+<form th:action="@{/sucursal/guardar}" th:object="${sucursal}" method="post" class="ad-form-grid">
+<input type="hidden" th:if="*{id != null}" th:field="*{id}">
+<div class="ad-field" th:if="${esGerente}"><label>Empresa</label><input class="form-control" type="text" th:value="${empresaActual.nombreEmpresa}" readonly></div>
+<div class="ad-field" th:unless="${esGerente}"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_direccion">Dirección</label><input id="f_direccion" class="form-control" type="text" th:field="*{direccion}" maxlength="255" required></div><div class="ad-field"><label for="f_telefono">Teléfono</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20" required></div><div class="ad-field"><label for="f_horaApertura">Hora de apertura</label><input id="f_horaApertura" class="form-control" type="time" th:field="*{horaApertura}" required></div><div class="ad-field"><label for="f_horaCierre">Hora de cierre</label><input id="f_horaCierre" class="form-control" type="time" th:field="*{horaCierre}" required></div><div class="ad-field" th:if="${!esGerente}"><label class="ad-check-label"><input type="checkbox" th:field="*{activa}"> Sucursal activa</label></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary" th:text="${esGerente ? 'Guardar cambios' : 'Guardar'}">Guardar</button><a class="ad-btn ad-btn-light" th:if="${!esGerente}" th:href="@{/sucursal/listado}">Cancelar</a></div>
+</form></section><section class="ad-panel ad-list-panel"><div class="ad-panel-head"><div><h2>Sucursales</h2><p th:text="|${totalSucursales} sucursales registradas|">Sucursales</p></div></div><div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Sucursal</th><th>Empresa</th><th>Dirección</th><th>Horario</th><th>Estado</th><th th:if="${!esGerente}">Acciones</th></tr></thead><tbody><tr th:each="s : ${sucursales}"><td><strong th:text="${s.nombre}">Sucursal</strong></td><td th:text="${s.empresa.nombreEmpresa}">Empresa</td><td th:text="${s.direccion}">Dirección</td><td th:text="|${s.horaApertura} - ${s.horaCierre}|">Horario</td><td><span class="ad-pill" th:classappend="${s.activa ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${s.activa ? 'Activa' : 'Inactiva'}"></span></td><td th:if="${!esGerente}"><div class="ad-row-actions"><a class="ad-action-link" th:href="@{/sucursal/modificar/{id}(id=${s.id})}">Editar</a><form th:action="@{/sucursal/eliminar}" method="post" onsubmit="return confirm('¿Eliminar esta sucursal?')"><input type="hidden" name="idSucursal" th:value="${s.id}"><button class="ad-action-link ad-danger-link">Eliminar</button></form></div></td></tr><tr th:if="${#lists.isEmpty(sucursales)}"><td th:attr="colspan=${esGerente ? 5 : 6}" class="ad-empty">No hay sucursales.</td></tr></tbody></table></div></section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

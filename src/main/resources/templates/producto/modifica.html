@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading"><div><span class="ad-eyebrow">CATÁLOGO</span><h1>Modificar producto</h1><p>Actualiza la información del producto.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-panel ad-form-panel">
+<div class="ad-panel-head"><div><h2>Editar producto</h2><p>Asegúrate de seleccionar la empresa y categoría correctas.</p></div></div>
+<form th:action="@{/producto/guardar}" th:object="${producto}" method="post" class="ad-form-grid">
+<input type="hidden" th:if="*{id != null}" th:field="*{id}">
+<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label>Categoría</label><select class="form-select" th:field="*{categoria.id}"><option value="">Seleccione</option><option th:each="op : ${categorias}" th:value="${op.id}" th:text="${op.nombre}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre del producto</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="100" required></div><div class="ad-field"><label for="f_precio">Precio</label><input id="f_precio" class="form-control" type="number" th:field="*{precio}" min="0" step="0.01" required></div><div class="ad-field"><label for="f_impuestoPct">Impuesto (%)</label><input id="f_impuestoPct" class="form-control" type="number" th:field="*{impuestoPct}" min="0" max="100" step="0.01" required></div><div class="ad-field ad-field-wide"><label>Descripción</label><textarea class="form-control" rows="3" th:field="*{descripcion}" maxlength="255"></textarea></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Producto activo</label></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/producto/listado}">Cancelar</a></div>
+</form></section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

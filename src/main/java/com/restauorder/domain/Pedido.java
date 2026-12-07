@@ -89,4 +89,9 @@ public class Pedido implements Serializable {
 
     @OneToOne(mappedBy = "pedido")
     private Factura factura;
+
+    public String getNombreCliente() {
+        if (cliente == null) return "Sin cliente asociado";
+        return String.join(" ", cliente.getNombre(), cliente.getPrimerApellido(), cliente.getSegundoApellido());
+    }
 }

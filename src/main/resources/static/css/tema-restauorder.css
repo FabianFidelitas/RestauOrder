@@ -1,0 +1,206 @@
+/*
+ * Tema visual global de RestauOrder.
+ * Los módulos conservan sus componentes y distribución, pero todos consumen
+ * esta misma paleta para superficies, texto, navegación, acciones y estados.
+ */
+:root {
+  --ro-bg: #f5f1e9;
+  --ro-panel: #ffffff;
+  --ro-sidebar: #29231f;
+  --ro-dark: #29231f;
+  --ro-dark-hover: #443a33;
+  --ro-ink: #24201d;
+  --ro-text: #544e48;
+  --ro-muted: #8d8580;
+  --ro-border: #ece5de;
+  --ro-orange: #f44925;
+  --ro-orange-hover: #df3e1c;
+  --ro-orange-soft: #fff0eb;
+  --ro-orange-border: #f7d8ce;
+  --ro-green: #278660;
+  --ro-green-bg: #e5f5ed;
+  --ro-red: #e75340;
+  --ro-red-bg: #fff0e9;
+  --ro-yellow: #bd7d09;
+  --ro-yellow-bg: #fff5dc;
+  --ro-blue: #357aa7;
+  --ro-blue-bg: #e7f2fb;
+  --ro-white: #ffffff;
+  --ro-shadow: 0 8px 18px rgba(32, 24, 19, .045);
+}
+
+body.ad-page, body.ck-pagina, body.op-page, body.mt-pagina,
+body.pagina-cliente, body.pagina-login {
+  background: var(--ro-bg) !important;
+  color: var(--ro-ink);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+}
+
+/* Una sola base para todos los paneles laterales. */
+.ad-sidebar, .ck-sidebar, .op-sidebar, .mt-sidebar, .pc-lateral {
+  background: var(--ro-dark) !important;
+  color: #c6beb9 !important;
+  border-color: #211c19 !important;
+}
+.ad-brand, .op-brand, .mt-brand, .pc-perfil-cabecera, .pc-perfil-pie {
+  color: var(--ro-white) !important;
+}
+.ad-brand-copy small, .op-brand small, .mt-brand-copy small,
+.pc-perfil-cabecera small, .pc-perfil-pie small {
+  color: #aaa19b !important;
+}
+.ad-nav-caption { color: #9a918a !important; }
+.ad-nav-link, .op-nav-link, .mt-nav-item, .pc-nav, .ck-nav-item {
+  color: #c6beb9 !important;
+}
+.ad-nav-link:hover, .op-nav-link:hover, .mt-nav-item:hover,
+.pc-nav:hover, .ck-nav-item:hover, .ad-nav-group > summary:hover {
+  background: #3a322e !important;
+  color: var(--ro-white) !important;
+}
+.ad-nav-link.activo, .op-nav-link.activo, .mt-nav-item.activo,
+.pc-nav.activo, .ck-nav-item.activo {
+  background: var(--ro-orange) !important;
+  color: var(--ro-white) !important;
+}
+.ad-nav-group { border-color: rgba(255,255,255,.09) !important; }
+.ad-nav-group > summary { color: #c6beb9 !important; }
+.ad-nav-group[open] > summary { background: #342d28 !important; color: #fff !important; }
+.ad-subnav { border-color: rgba(255,255,255,.10) !important; }
+.ad-subnav .ad-nav-link.activo { background: rgba(244,73,37,.18) !important; color: #ff8b70 !important; }
+.op-sidebar-bottom p, .mt-ayuda, .pc-ayuda {
+  background: #3b3530 !important;
+  border-color: #4b423b !important;
+  color: #eee8e2 !important;
+}
+.op-sidebar-bottom p, .mt-ayuda small, .pc-ayuda span { color: #bdb4ad !important; }
+.ad-profile, .mt-perfil, .pc-perfil-pie { border-color: rgba(255,255,255,.12) !important; }
+.ad-profile-copy strong, .mt-perfil strong { color: #fff !important; }
+.ad-profile-copy small, .mt-perfil small { color: #aaa19b !important; }
+.ad-logout, .op-logout, .mt-btn-claro { color: #e4ddd7 !important; border-color: rgba(255,255,255,.14) !important; }
+.ck-logo { background: var(--ro-orange) !important; }
+.ck-ayuda { background: #3b3530 !important; color: #cfc9c4 !important; }
+
+/* Fondos, tarjetas y encabezados respetan el mismo blanco cálido y borde. */
+.ad-topbar, .op-topbar, .mt-topbar, .pc-cabecera {
+  background: rgba(255,255,255,.88) !important;
+  border-color: var(--ro-border) !important;
+}
+.ad-stat, .ad-panel, .op-stat, .op-panel, .mt-panel, .mt-card,
+.pc-pedido, .pc-producto, .ck-inicio-card, .ck-actividad-panel,
+.ck-stock-panel, .ck-receta-card {
+  background: var(--ro-panel) !important;
+  border-color: var(--ro-border) !important;
+  box-shadow: var(--ro-shadow) !important;
+}
+.ad-stat-dark, .op-stat-dark { background: var(--ro-dark) !important; color: #fff !important; }
+.ad-btn-primary, .op-btn:not(.op-btn-light), .mt-btn-oscuro, .ck-btn-oscuro {
+  background: var(--ro-dark) !important;
+  border-color: var(--ro-dark) !important;
+  color: #fff !important;
+}
+.ad-btn-primary:hover, .op-btn:not(.op-btn-light):hover,
+.mt-btn-oscuro:hover, .ck-btn-oscuro:hover {
+  background: var(--ro-dark-hover) !important;
+  border-color: var(--ro-dark-hover) !important;
+  color: #fff !important;
+}
+.mt-btn-naranja, .pc-btn-naranja, .pc-agregar, .ck-link-naranja,
+.ck-accion-naranja, .ck-receta-categoria:hover {
+  color: var(--ro-orange) !important;
+}
+.pc-btn-naranja, .pc-agregar { background: var(--ro-orange) !important; border-color: var(--ro-orange) !important; color: #fff !important; }
+.pc-btn-naranja:hover:not(:disabled), .pc-agregar:not(:disabled):hover,
+.mt-btn-naranja:hover { background: var(--ro-orange-hover) !important; border-color: var(--ro-orange-hover) !important; }
+.ad-eyebrow, .ad-text-link, .op-eyebrow, .op-link, .mt-eyebrow,
+.pc-enlace, .ck-link-naranja { color: var(--ro-orange) !important; }
+.ad-quick-icon, .op-stat:not(.op-stat-dark) .op-stat-icon, .mt-icono-tarjeta { color: var(--ro-orange) !important; }
+.ad-pill-ok, .op-state-green { background: var(--ro-green-bg) !important; color: var(--ro-green) !important; }
+.ad-pill-off, .op-state-red { background: var(--ro-red-bg) !important; color: #c74c37 !important; }
+.ad-btn, .op-btn, .mt-btn, .pc-btn-claro, .pc-btn-oscuro { border-radius: 9px !important; }
+.ad-panel, .op-panel, .mt-panel, .mt-card, .pc-pedido { border-radius: 16px !important; }
+.ad-table th, .op-table th { background: #faf8f4 !important; color: var(--ro-muted) !important; }
+.ad-table td, .op-table td { border-color: #eee8e1 !important; }
+
+/* Estados semánticos compartidos entre formularios y módulos. */
+.ck-en-vivo, .ck-stat-icon.verde, .ck-stock-bueno { color: var(--ro-green) !important; }
+.ck-en-vivo { background: var(--ro-green-bg) !important; }
+.ck-stock-agotado, .ck-stat-icon.rojo, .ck-error { color: var(--ro-red) !important; }
+.ck-stat-icon.amarillo, .mt-dot-amber { color: var(--ro-yellow) !important; }
+.form-control:focus, .form-select:focus {
+  border-color: #f49a83 !important;
+  box-shadow: 0 0 0 3px rgba(244,73,37,.12) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(244,73,37,.25) !important;
+  outline-offset: 2px !important;
+}
+
+/* Detalles específicos del portal cliente sobre la misma paleta oscura. */
+.pc-nav { border-radius: 10px !important; }
+.pc-nav svg, .pc-lateral .pc-icono { color: currentColor; }
+.pc-ayuda strong { color: #fff !important; }
+.pc-avatar-oscuro { background: #f5c04b !important; color: #6b4315 !important; }
+.pc-feedback { border-radius: 10px !important; padding: 12px 14px !important; margin: 0 0 14px !important; font-size: 12px !important; }
+.pc-feedback-ok { background: var(--ro-green-bg) !important; color: #18784f !important; }
+.pc-feedback-error { background: var(--ro-red-bg) !important; color: #b83e2e !important; }
+.pc-feedback-info { background: var(--ro-yellow-bg) !important; color: #80651c !important; }
+.pc-historial-contenido, .pc-historial-panel, .pc-pedido-historial {
+  background: #fff !important; border: 1px solid var(--ro-border) !important;
+  border-radius: 15px !important; box-shadow: var(--ro-shadow) !important;
+}
+.ad-content, .op-content, .mt-container { color: var(--ro-ink); }
+.ad-form, .ad-form-card, .ad-form-panel, .mt-form-panel,
+.mt-list-panel, .mt-tasks-card {
+  background: #fff; border: 1px solid var(--ro-border);
+  border-radius: 15px; box-shadow: var(--ro-shadow);
+}
+.ad-field .form-control, .ad-field .form-select,
+.mt-form .form-control, .mt-form .form-select {
+  border-color: #e8e1d9; border-radius: 9px; min-height: 40px; box-shadow: none;
+}
+.ad-field .form-control:focus, .ad-field .form-select:focus,
+.mt-form .form-control:focus, .mt-form .form-select:focus {
+  border-color: #f49a83; box-shadow: 0 0 0 3px rgba(244,73,37,.12);
+}
+.ad-table-wrap, .op-table-wrap { border-radius: 10px; }
+
+@media (max-width: 700px) {
+  .ad-sidebar, .ck-sidebar, .op-sidebar, .mt-sidebar, .pc-lateral {
+    box-shadow: 12px 0 28px rgba(0,0,0,.18) !important;
+  }
+}
+
+/* Componentes del catálogo de Cocina usan el mismo naranja de acción. */
+.ck-receta-chip { background: var(--ro-orange-soft) !important; color: var(--ro-orange) !important; }
+.ck-receta-extra > span:first-child { color: var(--ro-orange) !important; }
+.ck-receta-categoria.seleccionada { border-color: var(--ro-orange) !important; box-shadow: 0 0 0 2px rgba(244,73,37,.08) !important; }
+
+
+/* Cocina comparte el patrón de selección del dashboard administrativo. */
+.ck-sidebar .ck-nav-item.activo {
+  background: rgba(255,255,255,.96) !important;
+  color: var(--ro-ink) !important;
+  box-shadow: 0 2px 7px rgba(0,0,0,.08) !important;
+}
+.ck-sidebar .ck-nav-item.activo .ck-ico { color: var(--ro-orange) !important; }
+
+
+/* Navegación activa uniforme: Administración y Cocina usan selección blanca. */
+.ad-sidebar .ad-nav-link.activo,
+.ck-sidebar .ck-nav-item.activo {
+  background: #fff !important;
+  color: var(--ro-ink) !important;
+  font-weight: 750 !important;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .08) !important;
+}
+.ad-sidebar .ad-nav-link.activo .ad-ico,
+.ck-sidebar .ck-nav-item.activo .ck-ico {
+  color: var(--ro-orange) !important;
+}
+.ad-sidebar .ad-subnav .ad-nav-link.activo {
+  background: #fff !important;
+  color: var(--ro-ink) !important;
+  box-shadow: inset 2px 0 var(--ro-orange), 0 2px 7px rgba(0, 0, 0, .04) !important;
+}

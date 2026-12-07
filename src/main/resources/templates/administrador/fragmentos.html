@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RestauOrder | Administración</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/administrador.css}">
+    <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
+    <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
+    <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
+</head>
+<body>
+<svg th:fragment="iconos" class="ad-iconos" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="ad-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="ad-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5a3.5 3.5 0 0 1 0 7m2 2a5 5 0 0 1 3.5 4.8V20"/></symbol>
+<symbol id="ad-store" viewBox="0 0 24 24"><path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></symbol>
+<symbol id="ad-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9M7 5.8l9 5"/></symbol>
+<symbol id="ad-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></symbol>
+<symbol id="ad-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+<symbol id="ad-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="ad-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+<symbol id="ad-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="ad-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="ad-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</defs></svg>
+
+<aside th:fragment="lateral" class="ad-sidebar" id="adSidebar">
+    <a class="ad-brand" th:href="@{${rutaInicioPanel}}">
+        <span class="ad-brand-mark">R!</span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small th:text="${etiquetaPanel}">ADMINISTRACIÓN</small></span>
+    </a>
+
+    <div class="ad-nav-caption">PANEL PRINCIPAL</div>
+    <nav class="ad-nav" aria-label="Navegación administrativa">
+        <a class="ad-nav-link ad-nav-home" th:classappend="${seccionAdmin == 'inicio' ? ' activo' : ''}" th:href="@{${rutaInicioPanel}}">
+            <svg class="ad-ico"><use href="#ad-grid"/></svg><span>Resumen</span>
+        </a>
+
+        <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'usuarios' or seccionAdmin == 'empleados'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-users"/></svg><span>Personal y accesos</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'usuarios' ? ' activo' : ''}" th:href="@{/usuario/listado}">Usuarios</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empleados' ? ' activo' : ''}" th:href="@{/empleado/listado}">Equipo de trabajo</a>
+            </div>
+        </details>
+
+        <details class="ad-nav-group" th:if="${!esGerente}" th:attr="open=${seccionAdmin == 'empresas' or seccionAdmin == 'sucursales'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-store"/></svg><span>Empresa y sucursales</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'empresas' ? ' activo' : ''}" th:href="@{/empresa/listado}">Empresa</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'sucursales' ? ' activo' : ''}" th:href="@{/sucursal/listado}">Sucursales</a>
+            </div>
+        </details>
+
+        <a class="ad-nav-link" th:if="${esGerente}" th:classappend="${seccionAdmin == 'sucursales' ? ' activo' : ''}" th:href="@{/sucursal/listado}">
+            <svg class="ad-ico"><use href="#ad-store"/></svg><span>Mi sucursal</span>
+        </a>
+
+        <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'productos' or seccionAdmin == 'categorias' or seccionAdmin == 'clientes' or seccionAdmin == 'proveedores' or seccionAdmin == 'mesas'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-box"/></svg><span>Restaurante y catálogo</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'productos' ? ' activo' : ''}" th:href="@{/producto/listado}">Productos</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'categorias' ? ' activo' : ''}" th:href="@{/categoria/listado}">Categorías</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'clientes' ? ' activo' : ''}" th:href="@{/cliente/listado}">Clientes</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'proveedores' ? ' activo' : ''}" th:href="@{/proveedor/listado}">Proveedores</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'mesas' ? ' activo' : ''}" th:href="@{/mesa/listado}">Mesas</a>
+            </div>
+        </details>
+
+        <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'pedidos'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>Pedidos</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pedidos' ? ' activo' : ''}" th:href="${esGerente} ? @{/gerente/pedidos} : @{/administrador/pedidos}">Gestión de pedidos</a>
+            </div>
+        </details>
+
+        <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'compras' or seccionAdmin == 'inventario'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-cart"/></svg><span>Compras e inventario</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'compras' ? ' activo' : ''}" th:href="@{/compra/listado}">Compras</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'inventario' ? ' activo' : ''}" th:href="@{/inventario/listado}">Inventario</a>
+                <a class="ad-nav-link" th:href="@{/movimientoInventario/listado}">Movimientos</a>
+            </div>
+        </details>
+
+        <details class="ad-nav-group" th:attr="open=${seccionAdmin == 'pagos' or seccionAdmin == 'facturacion'} ? 'open' : null">
+            <summary><svg class="ad-ico"><use href="#ad-receipt"/></svg><span>Pagos y facturación</span><i></i></summary>
+            <div class="ad-subnav">
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'pagos' ? ' activo' : ''}" th:href="@{/pago/listado}">Pagos</a>
+                <a class="ad-nav-link" th:classappend="${seccionAdmin == 'facturacion' ? ' activo' : ''}" th:href="@{/factura/listado}">Facturación</a>
+            </div>
+        </details>
+    </nav>
+
+    <div class="ad-sidebar-bottom ro-sidebar-footer">
+        <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
+    </div>
+</aside>
+
+<div th:fragment="cabecera" class="ad-header-shell">
+    <header class="ad-topbar">
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong th:text="${esGerente ? 'Gerencia' : 'Administración'}">Administración</strong></div>
+        <div class="ad-top-actions">
+            <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
+            <span class="ad-current-company" th:if="${esGerente and sucursalActual != null}" th:text="${sucursalActual.nombre}">Sucursal activa</span>
+            <a class="ad-company-switch" th:if="${esGerente}" th:href="@{/gerente/seleccionar-sucursal}">Cambiar sucursal</a>
+            <a class="ad-company-switch" th:unless="${esGerente}" th:href="@{/administrador/seleccionar-empresa}">Cambiar empresa</a>
+        </div>
+    </header>
+    <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+</div>
+
+<div th:fragment="mensajes" class="ad-messages">
+    <div th:if="${todoOk}" class="alert alert-success py-2" role="status" th:text="${todoOk}"></div>
+    <div th:if="${mensaje}" class="alert alert-success py-2" role="status" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert alert-danger py-2" role="alert" th:text="${error}"></div>
+</div>
+
+<th:block th:fragment="scripts">
+    <th:block th:replace="~{general/fragmentos :: modalPerfilUsuario}"></th:block>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" defer></script>
+    <script th:src="@{/js/modulos/administrador.js}" defer></script>
+</th:block>
+</body>
+</html>

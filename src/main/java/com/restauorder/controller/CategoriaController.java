@@ -23,7 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
-    private final EmpresaService empresaService;
+    private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
     // Permitir solamente los campos del formulario.
@@ -178,10 +178,11 @@ public class CategoriaController {
 
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
+        model.addAttribute("seccionAdmin", "categorias");
         var categorias = categoriaService.getCategorias();
         model.addAttribute("categorias", categorias);
         model.addAttribute("totalCategorias", categorias.size());
-        model.addAttribute("empresas",empresaService.getEmpresas(false)
+        model.addAttribute("empresas",java.util.List.of(empresaContext.getEmpresaActualOptional().orElseThrow())
         );
     }
 

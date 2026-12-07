@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{cocina/fragmentos :: head}"></head>
+<body class="ck-pagina ck-pagina-interna">
+<svg th:replace="~{cocina/fragmentos :: iconos}"></svg>
+<div class="ck-app">
+    <aside th:replace="~{cocina/fragmentos :: lateral}"></aside>
+    <main class="ck-main ck-inventario-main" id="contenidoCocina">
+        <div class="ck-header-shell">
+            <header class="ck-inter-header">
+                <div class="ck-header-identidad">
+                    <div class="ck-ruta"><span>RestauOrder</span><span aria-hidden="true">/</span><strong>Inventario</strong></div>
+                </div>
+                <div class="ck-inter-actions">
+                    <label class="ck-select-wrap" th:if="${puedeCambiarSucursal}">
+                        <span class="visually-hidden">Sucursal</span>
+                        <select id="sucursalInterna" class="ck-selector" th:disabled="${#lists.isEmpty(sucursales)}">
+                            <option th:each="s : ${sucursales}" th:value="${s.id}"
+                                    th:selected="${sucursal != null and s.id == sucursal.id}"
+                                    th:text="${s.nombre}"></option>
+                        </select>
+                        <svg class="ck-ico"><use href="#ck-chevron"/></svg>
+                    </label>
+                    <span class="ck-sucursal-fija" th:unless="${puedeCambiarSucursal}"
+                          th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal asignada'}">Sucursal asignada</span>
+                </div>
+            </header>
+            <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+        </div>
+
+        <section class="ck-inventario-espacio">
+            <div class="ck-inventario-heading">
+                <div>
+                    <span class="ck-inicio-eyebrow">ALMACÉN DE LA SUCURSAL</span>
+                    <h1>Existencias disponibles</h1>
+                    <p>Consulta las cantidades registradas para cada producto. Esta vista es de solo lectura.</p>
+                </div>
+                <a class="ck-inventario-volver" th:href="@{/cocina/inicio(sucursalId=${sucursal != null ? sucursal.id : null})}">
+                    Volver al resumen <svg class="ck-ico"><use href="#ck-arrow"/></svg>
+                </a>
+            </div>
+
+            <div th:if="${sucursal == null}" class="ck-alerta ck-error">
+                No hay una sucursal activa asignada para consultar el inventario.
+            </div>
+
+            <div class="ck-inventario-indicadores" th:if="${sucursal != null}">
+                <article class="ck-inventario-indicador">
+                    <span class="ck-inventario-indicador-icono"><svg class="ck-ico"><use href="#ck-box"/></svg></span>
+                    <div><strong th:text="${totalProductosAlmacen}">0</strong><small>Productos registrados</small></div>
+                </article>
+                <article class="ck-inventario-indicador">
+                    <span class="ck-inventario-indicador-icono ck-indicador-alerta"><svg class="ck-ico"><use href="#ck-alert"/></svg></span>
+                    <div><strong th:text="${productosBajoStock}">0</strong><small>En el mínimo o por debajo</small></div>
+                </article>
+                <article class="ck-inventario-indicador">
+                    <span class="ck-inventario-indicador-icono ck-indicador-agotado"><svg class="ck-ico"><use href="#ck-alert"/></svg></span>
+                    <div><strong th:text="${productosAgotados}">0</strong><small>Productos agotados</small></div>
+                </article>
+            </div>
+
+            <section class="ck-inventario-panel" th:if="${sucursal != null}">
+                <div class="ck-inventario-panel-head">
+                    <div><h2>Almacén</h2><p th:text="${sucursal.nombre}">Sucursal</p></div>
+                    <span class="ck-inventario-total" th:text="|${totalProductosAlmacen} productos|">0 productos</span>
+                </div>
+                <div class="ck-inventario-tabla-wrap">
+                    <table class="ck-inventario-tabla">
+                        <thead><tr><th>Producto</th><th>Existencias</th><th>Stock mínimo</th><th>Disponibilidad</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${inventarios}">
+                            <td><strong th:text="${i.producto.nombre}">Producto</strong></td>
+                            <td><strong class="ck-inventario-cantidad" th:text="${i.existencias}">0</strong></td>
+                            <td th:text="${i.stockMinimo}">0</td>
+                            <td>
+                                <span class="ck-inventario-estado"
+                                      th:classappend="${i.existencias == 0 ? ' agotado' : (i.existencias <= i.stockMinimo ? ' bajo' : ' disponible')}"
+                                      th:text="${i.existencias == 0 ? 'Agotado' : (i.existencias <= i.stockMinimo ? 'Stock bajo' : 'Disponible')}">Disponible</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(inventarios)}"><td colspan="4" class="ck-inventario-vacio">No hay productos registrados en el inventario de esta sucursal.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" defer></script>
+<script th:src="@{/js/modulos/cocina-interno.js}" defer></script>
+<th:block th:replace="~{general/fragmentos :: modalPerfilUsuario}"></th:block>
+</body>
+</html>

@@ -265,6 +265,7 @@ public class UsuarioController {
     // Preparar los datos de las vistas sin incluir contraseñas.
     private void cargarDatos(Model model) {
 
+        model.addAttribute("seccionAdmin", "usuarios");
         List<Map<String, Object>> usuarios = new ArrayList<>();
 
         for (Usuario usuario : usuarioService.getUsuarios(false)) {
@@ -273,7 +274,7 @@ public class UsuarioController {
 
             datos.put("id", usuario.getId());
             datos.put("correo", usuario.getCorreo());
-            datos.put("rol", usuario.getRol());
+            datos.put("rol", usuario.getRol().getCodigo());
             datos.put("activo", usuario.isActivo());
 
             if (usuario.getEmpleado() != null) {
@@ -326,6 +327,7 @@ public class UsuarioController {
                     )
             );
             datos.put("activo", empleado.isActivo());
+            datos.put("disponible", empleado.isActivo() && empleado.getUsuario() == null);
 
             empleados.add(datos);
         }
@@ -345,6 +347,7 @@ public class UsuarioController {
                             cliente.getSegundoApellido()
                     )
             );
+            datos.put("disponible", cliente.getUsuario() == null);
 
             clientes.add(datos);
         }

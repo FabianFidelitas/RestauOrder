@@ -17,22 +17,24 @@ public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
     private final EmpresaRepository empresaRepository;
+    private final EmpresaService empresaContext;
 
     // Obtener todas las categorías.
     @Transactional(readOnly = true)
     public List<Categoria> getCategorias() {
-        return categoriaRepository.findAll();
+        return categoriaRepository.findByEmpresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener una categoría por ID.
     @Transactional(readOnly = true)
     public Optional<Categoria> getCategoria(Integer id) {
-        return categoriaRepository.findById(id);
+        return categoriaRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener las categorías de una empresa.
     @Transactional(readOnly = true)
     public List<Categoria> getCategoriasPorEmpresa(Integer empresaId) {
+        empresaContext.validarEmpresa(empresaId);
         return categoriaRepository.findByEmpresa_Id(empresaId);
     }
 
@@ -53,22 +55,15 @@ public class CategoriaService {
             categoriaGuardar = new Categoria();
         } else {
             categoriaGuardar = categoriaRepository
-                    .findById(categoria.getId())
+                    .findByIdAndEmpresa_Id(categoria.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "La categoría que desea modificar no existe."
                     ));
         }
 
         // Validar que se haya seleccionado una empresa.
-        if (categoria.getEmpresa() == null
-                || categoria.getEmpresa().getId() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una empresa para la categoría."
-            );
-        }
-
-        // Recuperar la empresa desde la base de datos.
-        Integer empresaId = categoria.getEmpresa().getId();
+        // La empresa procede de la sesión, nunca del formulario.
+        Integer empresaId = empresaContext.getEmpresaIdActual();
 
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -142,7 +137,7 @@ public class CategoriaService {
                     "Debe indicar la categoría que desea eliminar."
             );
         }
-        Categoria categoria = categoriaRepository.findById(id)
+        Categoria categoria = categoriaRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La categoría con ID " + id + " no existe."
                 ));

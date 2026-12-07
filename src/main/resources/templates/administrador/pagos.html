@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading">
+                <div><span class="ad-eyebrow">CONTROL FINANCIERO</span><h1>Pagos</h1><p>Consulta las transacciones y supervisa los pedidos que todavía tienen saldo pendiente.</p></div>
+                <a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a>
+            </section>
+
+            <section class="ad-stats" aria-label="Resumen de pagos">
+                <article class="ad-stat ad-stat-dark"><div class="ad-stat-top"><span>Pagos registrados</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div><strong th:text="${totalPagos}">0</strong><small>Transacciones en el sistema</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span>Total cobrado</span><svg class="ad-ico"><use href="#ad-check"/></svg></div><strong th:text="|₡${#numbers.formatDecimal(totalCobrado,1,'POINT',2,'COMMA')}|">₡0,00</strong><small>Montos registrados como pago</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span>Propinas registradas</span><svg class="ad-ico"><use href="#ad-users"/></svg></div><strong th:text="|₡${#numbers.formatDecimal(totalPropinas,1,'POINT',2,'COMMA')}|">₡0,00</strong><small>Propinas asociadas a pagos</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span>Pendientes de cobro</span><svg class="ad-ico"><use href="#ad-cart"/></svg></div><strong th:text="${#lists.size(pedidos)}">0</strong><small>Pedidos entregados</small></article>
+            </section>
+
+            <section class="ad-panel ad-list-panel">
+                <div class="ad-panel-head"><div><h2>Pedidos pendientes de cobro</h2><p>Pedidos entregados que pueden recibir un pago completo o parcial.</p></div></div>
+                <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Sucursal</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+                    <tr th:each="pedido : ${pedidos}">
+                        <td><strong th:text="|Pedido #${pedido.id}|">Pedido</strong></td><td th:text="${pedido.nombreCliente}"></td>
+                        <td th:text="${pedido.sucursal.nombre}">Sucursal</td>
+                        <td th:text="${#temporals.format(pedido.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td>
+                        <td th:text="|₡${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}|">₡0,00</td>
+                        <td><span class="ad-pill ad-pill-ok" th:text="${pedido.estado}">ENTREGADO</span></td>
+                        <td><a class="ad-text-link" th:href="@{/pago/nuevo/{id}(id=${pedido.id})}">Registrar pago <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="7" class="ad-empty">No hay pedidos entregados pendientes de cobro.</td></tr>
+                </tbody></table></div>
+            </section>
+
+            <section class="ad-panel ad-list-panel">
+                <div class="ad-panel-head"><div><h2>Historial de pagos</h2><p th:text="|${totalPagos} transacciones registradas|">Historial</p></div><a class="ad-text-link" th:href="@{/factura/listado}">Ir a facturación <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></div>
+                <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Pago</th><th>Pedido</th><th>Cliente</th><th>Método</th><th>Fecha</th><th>Monto</th><th>Propina</th><th>Detalle</th></tr></thead><tbody>
+                    <tr th:each="pago : ${pagos}">
+                        <td><strong th:text="|#${pago.id}|">#1</strong></td>
+                        <td th:text="|#${pago.pedido.id}|">Pedido</td><td th:text="${pago.pedido.nombreCliente}"></td>
+                        <td th:text="${pago.metodoPago}">Efectivo</td>
+                        <td th:text="${#temporals.format(pago.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td>
+                        <td th:text="|₡${#numbers.formatDecimal(pago.monto,1,'POINT',2,'COMMA')}|">₡0,00</td>
+                        <td th:text="|₡${#numbers.formatDecimal(pago.propina,1,'POINT',2,'COMMA')}|">₡0,00</td>
+                        <td><a class="ad-text-link" th:href="@{/pago/pedido/{id}(id=${pago.pedido.id})}">Ver pedido</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="8" class="ad-empty">Todavía no hay pagos registrados.</td></tr>
+                </tbody></table></div>
+            </section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

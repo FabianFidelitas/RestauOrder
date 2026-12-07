@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Empresa;
 import com.restauorder.domain.Proveedor;
 import com.restauorder.repository.EmpresaRepository;
@@ -22,22 +25,21 @@ public class ProveedorService {
     private final ProveedorRepository proveedorRepository;
     private final EmpresaRepository empresaRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todos los proveedores o solamente los activos.
     @Transactional(readOnly = true)
     public List<Proveedor> getProveedores(boolean activo) {
-        if (activo) {
-            return proveedorRepository.findByActivoTrue();
-        }
-
-        return proveedorRepository.findAll();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        return activo ? proveedorRepository.findByEmpresa_IdAndActivoTrue(empresaId)
+                : proveedorRepository.findByEmpresa_Id(empresaId);
     }
 
     // Obtener un proveedor por ID.
     @Transactional(readOnly = true)
     public Optional<Proveedor> getProveedor(Integer id) {
         validarId(id);
-        return proveedorRepository.findById(id);
+        return proveedorRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener proveedores de una empresa.
@@ -45,6 +47,7 @@ public class ProveedorService {
     public List<Proveedor> getProveedoresPorEmpresa(Integer empresaId) {
         validarId(empresaId);
 
+        empresaContext.validarEmpresa(empresaId);
         return proveedorRepository.findByEmpresa_Id(empresaId);
     }
 
@@ -55,9 +58,8 @@ public class ProveedorService {
 
         validarId(empresaId);
 
-        return proveedorRepository.findByEmpresa_IdAndActivoTrue(
-                empresaId
-        );
+        empresaContext.validarEmpresa(empresaId);
+        return proveedorRepository.findByEmpresa_IdAndActivoTrue(empresaId);
     }
 
     // Registrar o modificar un proveedor.
@@ -78,20 +80,13 @@ public class ProveedorService {
             validarId(proveedor.getId());
 
             proveedorGuardar = proveedorRepository
-                    .findById(proveedor.getId())
+                    .findByIdAndEmpresa_Id(proveedor.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El proveedor que desea modificar no existe."
                     ));
         }
 
-        if (proveedor.getEmpresa() == null
-                || proveedor.getEmpresa().getId() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una empresa para el proveedor."
-            );
-        }
-
-        Integer empresaId = proveedor.getEmpresa().getId();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
         validarId(empresaId);
 
         // Recuperar la empresa desde la base de datos.
@@ -167,7 +162,7 @@ public class ProveedorService {
 
         validarId(id);
 
-        Proveedor proveedor = proveedorRepository.findById(id)
+        Proveedor proveedor = proveedorRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El proveedor con ID " + id + " no existe."
                 ));
@@ -184,23 +179,5 @@ public class ProveedorService {
                     e
             );
         }
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

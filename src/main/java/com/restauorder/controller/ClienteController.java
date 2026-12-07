@@ -23,7 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ClienteController {
 
     private final ClienteService clienteService;
-    private final EmpresaService empresaService;
+    private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
     // Permitir solamente los campos del formulario.
@@ -31,7 +31,6 @@ public class ClienteController {
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
                 "id",
-                "empresa.id",
                 "nombre",
                 "primerApellido",
                 "segundoApellido",
@@ -41,13 +40,18 @@ public class ClienteController {
         );
     }
 
+    @ModelAttribute("cliente")
+    public Cliente clienteDelFormulario() {
+        Cliente cliente = new Cliente();
+        cliente.setEmpresa(empresaContext.getEmpresaActualOptional().orElseThrow());
+        return cliente;
+    }
+
     // Mostrar los clientes y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
         cargarDatos(model);
-
-        model.addAttribute("cliente", new Cliente());
 
         return "cliente/listado";
     }
@@ -193,16 +197,13 @@ public class ClienteController {
 
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
+        model.addAttribute("seccionAdmin", "clientes");
 
         var clientes = clienteService.getClientes();
 
         model.addAttribute("clientes", clientes);
         model.addAttribute("totalClientes", clientes.size());
 
-        model.addAttribute(
-                "empresas",
-                empresaService.getEmpresas(false)
-        );
     }
 
     // Consultar messages.properties con un texto de respaldo.

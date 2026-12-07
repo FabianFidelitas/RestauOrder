@@ -2,6 +2,7 @@ package com.restauorder.controller;
 
 import com.restauorder.domain.Empleado;
 import com.restauorder.service.EmpleadoService;
+import com.restauorder.service.EmpresaService;
 import com.restauorder.service.SucursalService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ public class EmpleadoController {
 
     private final EmpleadoService empleadoService;
     private final SucursalService sucursalService;
+    private final EmpresaService empresaService;
     private final MessageSource messageSource;
 
     // Permitir solamente los campos del formulario.
@@ -67,7 +69,11 @@ public class EmpleadoController {
 
         cargarDatos(model);
 
-        model.addAttribute("empleado", new Empleado());
+        Empleado nuevo = new Empleado();
+        if (empresaService.esGerente()) {
+            nuevo.setSucursal(sucursalService.getSucursal(empresaService.getSucursalGerenteActualId()).orElse(null));
+        }
+        model.addAttribute("empleado", nuevo);
 
         return "empleado/listado";
     }
@@ -214,26 +220,23 @@ public class EmpleadoController {
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
 
+        model.addAttribute("seccionAdmin", "empleados");
         var empleados = empleadoService.getEmpleados(false);
 
         model.addAttribute("empleados", empleados);
         model.addAttribute("totalEmpleados", empleados.size());
 
-        model.addAttribute(
-                "sucursales",
-                sucursalService.getSucursales(false)
-        );
+        var sucursales = sucursalService.getSucursales(false);
+        model.addAttribute("sucursales", sucursales);
+        if (empresaServiceEsGerente()) {
+            model.addAttribute("roles", List.of("MANTENIMIENTO", "COCINA", "MESERO", "CAJERO"));
+        } else {
+            model.addAttribute("roles", List.of("ADMIN", "GERENTE", "MANTENIMIENTO", "COCINA", "MESERO", "CAJERO"));
+        }
+    }
 
-        model.addAttribute(
-                "roles",
-                List.of(
-                        "ADMIN",
-                        "MANTENIMIENTO",
-                        "COCINA",
-                        "MESERO",
-                        "CAJERO"
-                )
-        );
+    private boolean empresaServiceEsGerente() {
+        return empresaService.esGerente();
     }
 
     // Consultar messages.properties con un texto de respaldo.

@@ -1,14 +1,18 @@
 package com.restauorder.controller;
 
 import com.restauorder.domain.Pedido;
+import com.restauorder.domain.DetallePedido;
+import com.restauorder.domain.Producto;
 import com.restauorder.service.ClienteService;
 import com.restauorder.service.EmpleadoService;
+import com.restauorder.service.EmpresaService;
 import com.restauorder.service.MesaService;
 import com.restauorder.service.PedidoService;
 import com.restauorder.service.ProductoService;
 import com.restauorder.service.SucursalService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +32,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PedidoController {
 
     private final PedidoService pedidoService;
+    private final EmpresaService empresaService;
     private final SucursalService sucursalService;
     private final EmpleadoService empleadoService;
     private final ClienteService clienteService;
@@ -59,6 +64,14 @@ public class PedidoController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
+        // ADMIN dispone de una vista administrativa propia, con alcance de empresa.
+        if (empresaService.esAdministrador()) {
+            return "redirect:/administrador/pedidos";
+        }
+        if (empresaService.esGerente()) {
+            return "redirect:/gerente/pedidos";
+        }
+
         try {
             String estadoFiltro = estado == null ? null : estado.trim();
 
@@ -66,12 +79,14 @@ public class PedidoController {
                     ? pedidoService.getPedidos()
                     : pedidoService.getPedidosPorEstado(estadoFiltro);
 
+            model.addAttribute("seccionAdmin", "pedidos");
             model.addAttribute("pedidos", pedidos);
             model.addAttribute("totalPedidos", pedidos.size());
             model.addAttribute("estadoSeleccionado", estadoFiltro);
 
+            // Estados disponibles para filtrar, incluido PAGADO.
             model.addAttribute(
-                    "estados",
+                    "estadosFiltro",
                     List.of(
                             "PENDIENTE",
                             "EN_PREPARACION",
@@ -81,6 +96,7 @@ public class PedidoController {
                             "CANCELADO"
                     )
             );
+
 
             return "pedido/listado";
 
@@ -98,7 +114,11 @@ public class PedidoController {
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
 
-        model.addAttribute("pedido", new Pedido());
+        Pedido pedido = new Pedido();
+        DetallePedido detalleInicial = new DetallePedido();
+        detalleInicial.setProducto(new Producto());
+        pedido.setDetalles(new ArrayList<>(List.of(detalleInicial)));
+        model.addAttribute("pedido", pedido);
         cargarDatosFormulario(model);
 
         return "pedido/nuevo";

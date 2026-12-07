@@ -1,13 +1,5 @@
 /* Interacciones de interfaz del módulo de Mantenimiento. Las escrituras se hacen en el backend. */
 document.addEventListener('DOMContentLoaded', () => {
-    const sidebar = document.getElementById('mtSidebar');
-    const menu = document.getElementById('mtAbrirMenu');
-    if (sidebar && menu) {
-        menu.addEventListener('click', () => {
-            const open = sidebar.classList.toggle('mt-sidebar-abierta');
-            menu.setAttribute('aria-expanded', String(open));
-        });
-    }
     const abrir = (id) => {
         const panel = document.getElementById(id);
         if (!panel) return;

@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Categoria;
 import com.restauorder.domain.Empresa;
 import com.restauorder.domain.Producto;
@@ -25,29 +28,28 @@ public class ProductoService {
     private final EmpresaRepository empresaRepository;
     private final CategoriaRepository categoriaRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todos los productos o solamente los activos.
     @Transactional(readOnly = true)
     public List<Producto> getProductos(boolean activo) {
-        if (activo) {
-            return productoRepository.findByActivoTrue();
-        }
-
-        return productoRepository.findAll();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        return activo ? productoRepository.findByEmpresa_IdAndActivoTrue(empresaId)
+                : productoRepository.findByEmpresa_Id(empresaId);
     }
 
     // Obtener un producto por ID.
     @Transactional(readOnly = true)
     public Optional<Producto> getProducto(Integer id) {
         validarId(id);
-        return productoRepository.findById(id);
+        return productoRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener productos de una empresa.
     @Transactional(readOnly = true)
     public List<Producto> getProductosPorEmpresa(Integer empresaId) {
         validarId(empresaId);
-
+        empresaContext.validarEmpresa(empresaId);
         return productoRepository.findByEmpresa_Id(empresaId);
     }
 
@@ -57,10 +59,8 @@ public class ProductoService {
             Integer empresaId) {
 
         validarId(empresaId);
-
-        return productoRepository.findByEmpresa_IdAndActivoTrue(
-                empresaId
-        );
+        empresaContext.validarEmpresa(empresaId);
+        return productoRepository.findByEmpresa_IdAndActivoTrue(empresaId);
     }
 
     // Obtener productos de una categoría.
@@ -68,7 +68,8 @@ public class ProductoService {
     public List<Producto> getProductosPorCategoria(Integer categoriaId) {
         validarId(categoriaId);
 
-        return productoRepository.findByCategoria_Id(categoriaId);
+        return productoRepository.findByEmpresa_Id(empresaContext.getEmpresaIdActual()).stream()
+                .filter(p -> p.getCategoria() != null && categoriaId.equals(p.getCategoria().getId())).toList();
     }
 
     // Obtener productos activos de una categoría.
@@ -78,9 +79,8 @@ public class ProductoService {
 
         validarId(categoriaId);
 
-        return productoRepository.findByCategoria_IdAndActivoTrue(
-                categoriaId
-        );
+        return productoRepository.findByEmpresa_IdAndActivoTrue(empresaContext.getEmpresaIdActual()).stream()
+                .filter(p -> p.getCategoria() != null && categoriaId.equals(p.getCategoria().getId())).toList();
     }
 
     // Registrar o modificar un producto.
@@ -101,20 +101,13 @@ public class ProductoService {
             validarId(producto.getId());
 
             productoGuardar = productoRepository
-                    .findById(producto.getId())
+                    .findByIdAndEmpresa_Id(producto.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El producto que desea modificar no existe."
                     ));
         }
 
         // Validar los identificadores de las relaciones.
-        if (producto.getEmpresa() == null
-                || producto.getEmpresa().getId() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una empresa para el producto."
-            );
-        }
-
         if (producto.getCategoria() == null
                 || producto.getCategoria().getId() == null) {
             throw new IllegalArgumentException(
@@ -122,19 +115,19 @@ public class ProductoService {
             );
         }
 
-        Integer empresaId = producto.getEmpresa().getId();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
         Integer categoriaId = producto.getCategoria().getId();
 
         validarId(empresaId);
         validarId(categoriaId);
 
         // Recuperar las relaciones desde la base de datos.
-        Empresa empresa = empresaRepository.findById(empresaId)
+        Empresa empresa = empresaRepository.findByIdAndActivaTrue(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
 
-        Categoria categoria = categoriaRepository.findById(categoriaId)
+        Categoria categoria = categoriaRepository.findByIdAndEmpresa_Id(categoriaId, empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La categoría seleccionada no existe."
                 ));
@@ -211,7 +204,7 @@ public class ProductoService {
 
         validarId(id);
 
-        Producto producto = productoRepository.findById(id)
+        Producto producto = productoRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El producto con ID " + id + " no existe."
                 ));
@@ -228,23 +221,5 @@ public class ProductoService {
                     e
             );
         }
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

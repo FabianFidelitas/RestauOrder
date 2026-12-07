@@ -22,6 +22,7 @@ public class MovimientoInventarioController {
     @GetMapping("/listado")
     public String listado(Model model) {
 
+        model.addAttribute("seccionAdmin", "inventario");
         cargarListado(
                 model,
                 movimientoInventarioService.getMovimientos()
@@ -43,6 +44,7 @@ public class MovimientoInventarioController {
             MovimientoInventario movimiento =
                     movimientoInventarioService.getMovimiento(id);
 
+            model.addAttribute("seccionAdmin", "inventario");
             model.addAttribute("movimiento", movimiento);
 
             return "movimientoInventario/ver";
@@ -67,6 +69,7 @@ public class MovimientoInventarioController {
         try {
             validarId(idSucursal);
 
+            model.addAttribute("seccionAdmin", "inventario");
             cargarListado(
                     model,
                     movimientoInventarioService
@@ -100,6 +103,7 @@ public class MovimientoInventarioController {
         try {
             validarId(idProducto);
 
+            model.addAttribute("seccionAdmin", "inventario");
             cargarListado(
                     model,
                     movimientoInventarioService
@@ -133,6 +137,7 @@ public class MovimientoInventarioController {
         try {
             validarTipo(tipo);
 
+            model.addAttribute("seccionAdmin", "inventario");
             cargarListado(
                     model,
                     movimientoInventarioService.getMovimientosPorTipo(tipo)
@@ -166,6 +171,7 @@ public class MovimientoInventarioController {
             RedirectAttributes redirectAttributes) {
 
         try {
+            model.addAttribute("seccionAdmin", "inventario");
             cargarListado(
                     model,
                     movimientoInventarioService.getMovimientosPorFecha(

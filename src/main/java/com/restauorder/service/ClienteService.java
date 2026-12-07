@@ -1,4 +1,5 @@
 package com.restauorder.service;
+import static com.restauorder.service.Validaciones.limpiarTexto;
 
 import com.restauorder.domain.Cliente;
 import com.restauorder.domain.Empresa;
@@ -21,11 +22,12 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final EmpresaRepository empresaRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todos los clientes.
     @Transactional(readOnly = true)
     public List<Cliente> getClientes() {
-        return clienteRepository.findAll();
+        return clienteRepository.findByEmpresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener un cliente por ID.
@@ -36,7 +38,7 @@ public class ClienteService {
                     "Debe indicar el ID del cliente."
             );
         }
-        return clienteRepository.findById(id);
+        return clienteRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener los clientes de una empresa.
@@ -47,6 +49,7 @@ public class ClienteService {
                     "Debe indicar el ID de la empresa."
             );
         }
+        empresaContext.validarEmpresa(empresaId);
         return clienteRepository.findByEmpresa_Id(empresaId);
     }
 
@@ -64,21 +67,14 @@ public class ClienteService {
         if (cliente.getId() == null) {
             clienteGuardar = new Cliente();
         } else {
-            clienteGuardar = clienteRepository.findById(cliente.getId())
+            clienteGuardar = clienteRepository.findByIdAndEmpresa_Id(cliente.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El cliente que desea modificar no existe."
                     ));
         }
 
         // Validar que se haya seleccionado una empresa.
-        if (cliente.getEmpresa() == null
-                || cliente.getEmpresa().getId() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar una empresa para el cliente."
-            );
-        }
-
-        Integer empresaId = cliente.getEmpresa().getId();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
         // Recuperar la empresa completa.
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -165,7 +161,7 @@ public class ClienteService {
             );
         }
 
-        Cliente cliente = clienteRepository.findById(id)
+        Cliente cliente = clienteRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El cliente con ID " + id + " no existe."
                 ));
@@ -180,13 +176,5 @@ public class ClienteService {
                     e
             );
         }
-    }
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

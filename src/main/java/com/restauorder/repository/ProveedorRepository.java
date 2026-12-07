@@ -13,4 +13,6 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Integer> {
     public List<Proveedor> findByEmpresa_Id(Integer empresaId);
 
     public List<Proveedor> findByEmpresa_IdAndActivoTrue(Integer empresaId);
+
+    public java.util.Optional<Proveedor> findByIdAndEmpresa_Id(Integer id, Integer empresaId);
 }

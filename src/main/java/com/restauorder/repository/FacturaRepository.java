@@ -13,9 +13,14 @@ public interface FacturaRepository extends JpaRepository<Factura, Integer> {
 
     public Optional<Factura> findByNumeroFactura(String numeroFactura);
 
+    public Optional<Factura> findByNumeroFacturaAndPedido_Sucursal_Empresa_Id(
+            String numeroFactura, Integer empresaId);
+
     public List<Factura> findByEstado(String estado);
 
-    boolean existsByPedido_Id(Integer idPedido);
+    public List<Factura> findByPedido_Sucursal_Empresa_Id(Integer empresaId);
 
-    boolean existsByNumeroFactura(String numeroFactura);
+    public java.util.Optional<Factura> findByIdAndPedido_Sucursal_Empresa_Id(Integer id, Integer empresaId);
+
+    boolean existsByPedido_Id(Integer idPedido);
 }

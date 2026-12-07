@@ -1,5 +1,7 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+
 import com.restauorder.domain.Mesa;
 import com.restauorder.domain.Pedido;
 import com.restauorder.domain.Sucursal;
@@ -22,6 +24,7 @@ public class MesaService {
     private final MesaRepository mesaRepository;
     private final SucursalRepository sucursalRepository;
     private final PedidoRepository pedidoRepository;
+    private final EmpresaService empresaContext;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -29,7 +32,10 @@ public class MesaService {
     // Obtener todas las mesas.
     @Transactional(readOnly = true)
     public List<Mesa> getMesas() {
-        return mesaRepository.findAll();
+        if (empresaContext.esGerente()) {
+            return mesaRepository.findBySucursal_Id(empresaContext.getSucursalGerenteActualId());
+        }
+        return mesaRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener una mesa por ID.
@@ -37,7 +43,8 @@ public class MesaService {
     public Mesa getMesa(Integer id) {
         validarId(id);
 
-        return mesaRepository.findById(id)
+        return mesaRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(m -> empresaContext.esSucursalGerenteActual(m.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la mesa con ID: " + id
                 ));
@@ -48,6 +55,7 @@ public class MesaService {
     public List<Mesa> getMesasPorSucursal(Integer idSucursal) {
         validarId(idSucursal);
 
+        validarSucursalEmpresa(idSucursal);
         return mesaRepository.findBySucursal_Id(idSucursal);
     }
 
@@ -60,10 +68,8 @@ public class MesaService {
         validarId(idSucursal);
         validarEstado(estado);
 
-        return mesaRepository.findBySucursal_IdAndEstado(
-                idSucursal,
-                estado
-        );
+        validarSucursalEmpresa(idSucursal);
+        return mesaRepository.findBySucursal_IdAndEstado(idSucursal, estado);
     }
 
     // Registrar o modificar una mesa.
@@ -85,6 +91,7 @@ public class MesaService {
 
         Integer idSucursal = mesa.getSucursal().getId();
         validarId(idSucursal);
+        empresaContext.validarSucursalGerente(idSucursal);
 
         if (mesa.getNumero() == null || mesa.getNumero() <= 0) {
             throw new IllegalArgumentException(
@@ -105,7 +112,7 @@ public class MesaService {
         if (mesa.getId() == null) {
 
             Sucursal sucursal = sucursalRepository
-                    .buscarParaActualizar(idSucursal)
+                    .findByIdAndEmpresa_Id(idSucursal, empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "La sucursal seleccionada no existe."
                     ));
@@ -203,7 +210,8 @@ public class MesaService {
     // Bloquear primero la sucursal y después la mesa.
     private Mesa obtenerParaActualizar(Integer id) {
 
-        Mesa mesa = mesaRepository.findById(id)
+        Mesa mesa = mesaRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(m -> empresaContext.esSucursalGerenteActual(m.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la mesa con ID: " + id
                 ));
@@ -257,6 +265,13 @@ public class MesaService {
     }
 
     // Validar los estados permitidos.
+    private void validarSucursalEmpresa(Integer idSucursal) {
+        empresaContext.validarSucursalGerente(idSucursal);
+        Sucursal sucursal = sucursalRepository.findByIdAndEmpresa_Id(
+                idSucursal, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+    }
+
     private void validarEstado(String estado) {
 
         if (!"DISPONIBLE".equals(estado)
@@ -269,13 +284,4 @@ public class MesaService {
         }
     }
 
-    // Validar identificadores.
-    private void validarId(Integer id) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
 }

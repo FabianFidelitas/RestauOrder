@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading"><div><span class="ad-eyebrow">ABASTECIMIENTO</span><h1>Modificar proveedor</h1><p>Actualiza la información del proveedor.</p></div><a class="ad-btn ad-btn-light" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-panel ad-form-panel">
+<div class="ad-panel-head"><div><h2>Editar proveedor</h2><p>Revisa los datos antes de guardar.</p></div></div>
+<form th:action="@{/proveedor/guardar}" th:object="${proveedor}" method="post" class="ad-form-grid">
+<input type="hidden" th:if="*{id != null}" th:field="*{id}">
+<div class="ad-field"><label>Empresa</label><select class="form-select" th:field="*{empresa.id}"><option value="">Seleccione</option><option th:each="op : ${empresas}" th:value="${op.id}" th:text="${op.nombreEmpresa}"></option></select></div><div class="ad-field"><label for="f_nombre">Nombre del proveedor</label><input id="f_nombre" class="form-control" type="text" th:field="*{nombre}" maxlength="120" required></div><div class="ad-field"><label for="f_identificacion">Identificación</label><input id="f_identificacion" class="form-control" type="text" th:field="*{identificacion}" maxlength="30"></div><div class="ad-field"><label for="f_telefono">Teléfono</label><input id="f_telefono" class="form-control" type="tel" th:field="*{telefono}" maxlength="20"></div><div class="ad-field"><label for="f_correo">Correo</label><input id="f_correo" class="form-control" type="email" th:field="*{correo}" maxlength="100"></div><div class="ad-field"><label for="f_direccion">Dirección</label><input id="f_direccion" class="form-control" type="text" th:field="*{direccion}" maxlength="255"></div><div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Proveedor activo</label></div>
+<div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cambios</button><a class="ad-btn ad-btn-light" th:href="@{/proveedor/listado}">Cancelar</a></div>
+</form></section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

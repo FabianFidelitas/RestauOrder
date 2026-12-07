@@ -27,9 +27,27 @@ public class MantenimientoController {
         model.addAttribute("seccionMantenimiento", seccion);
     }
 
-    @GetMapping({"", "/", "/estado"})
+    @GetMapping({"", "/"})
+    public String inicio(org.springframework.security.core.Authentication usuario) {
+        boolean direccion = usuario.getAuthorities().stream().anyMatch(a ->
+                "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_GERENTE".equals(a.getAuthority()));
+        return direccion ? "redirect:/mantenimiento/estado" : "redirect:/mantenimiento/personal";
+    }
+
+    @GetMapping("/personal")
+    public String personal(@RequestParam(defaultValue = "false") boolean historico, Model model) {
+        preparar(model, "personal");
+        model.addAttribute("sucursalTrabajo", mantenimientoService.sucursalDeTrabajo());
+        model.addAttribute("historico", historico);
+        model.addAttribute("avance", mantenimientoService.avanceTareas(historico));
+        model.addAttribute("resumen", mantenimientoService.obtenerResumenPersonal());
+        return "mantenimiento/personal";
+    }
+
+    @GetMapping("/estado")
     public String estado(Model model) {
         preparar(model, "estado");
+        model.addAttribute("sucursalTrabajo", mantenimientoService.sucursalDeTrabajo());
         model.addAttribute("empresa", mantenimientoService.obtenerIndicadoresEmpresa());
         return "mantenimiento/estado";
     }
@@ -58,6 +76,7 @@ public class MantenimientoController {
     @GetMapping("/tareas")
     public String tareas(Model model) {
         preparar(model, "tareas");
+        model.addAttribute("responsables", mantenimientoService.responsablesDisponibles());
         model.addAttribute("tareas", mantenimientoService.listarTareas());
         return "mantenimiento/tareas";
     }
@@ -91,14 +110,15 @@ public class MantenimientoController {
     @PostMapping("/tareas/nueva")
     public String nuevaTarea(@RequestParam String titulo,
             @RequestParam(required = false) String descripcion, @RequestParam String prioridad,
-            @RequestParam(required = false) String responsable, RedirectAttributes attrs) {
-        return ejecutar(() -> mantenimientoService.crearTarea(titulo, descripcion, prioridad, responsable), attrs, "tareas");
+            @RequestParam Integer responsableId, @RequestParam String frecuencia, RedirectAttributes attrs) {
+        return ejecutar(() -> mantenimientoService.crearTarea(titulo, descripcion, prioridad, responsableId, frecuencia), attrs, "tareas");
     }
 
     @PostMapping("/tareas/{id}/estado")
     public String completarTarea(@PathVariable Integer id, @RequestParam boolean completada,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate periodo,
             RedirectAttributes attrs) {
-        return ejecutar(() -> mantenimientoService.completarTarea(id, completada), attrs, "tareas");
+        return ejecutar(() -> mantenimientoService.completarTarea(id, completada, periodo), attrs, "tareas");
     }
 
     @PostMapping("/actualizaciones/nueva")

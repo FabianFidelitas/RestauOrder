@@ -19,6 +19,15 @@ public interface SucursalRepository extends JpaRepository<Sucursal, Integer> {
 
     public List<Sucursal> findByEmpresa_IdAndActivaTrue(Integer empresaId);
 
+    public Optional<Sucursal> findByIdAndEmpresa_Id(Integer id, Integer empresaId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Sucursal s WHERE s.id = :id AND s.empresa.id = :empresaId")
+    public Optional<Sucursal> buscarParaActualizarPorEmpresa(
+            @Param("id") Integer id,
+            @Param("empresaId") Integer empresaId
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM Sucursal s WHERE s.id = :id")
     public Optional<Sucursal> buscarParaActualizar(

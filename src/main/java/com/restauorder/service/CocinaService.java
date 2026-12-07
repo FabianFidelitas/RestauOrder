@@ -7,6 +7,7 @@ import com.restauorder.repository.DetallePedidoRepository;
 import com.restauorder.repository.EmpleadoRepository;
 import com.restauorder.repository.InventarioRepository;
 import com.restauorder.repository.PedidoRepository;
+import com.restauorder.repository.SucursalRepository;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,7 +16,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +40,8 @@ public class CocinaService {
     private final PedidoService pedidoService;
     private final InventarioRepository inventarioRepository;
     private final EmpleadoRepository empleadoRepository;
+    private final SucursalRepository sucursalRepository;
+    private final EmpresaService empresaContext;
 
     @Getter
     @AllArgsConstructor
@@ -82,6 +84,7 @@ public class CocinaService {
                     Collections.emptyList(), 0, 0, LocalDateTime.now(ZONA).format(HORA));
         }
 
+        validarSucursalEmpresa(sucursalId);
         List<Pedido> pedidos = pedidoRepository
                 .findBySucursal_IdAndEstadoInOrderByFechaHoraAsc(sucursalId, ESTADOS);
 
@@ -144,8 +147,10 @@ public class CocinaService {
                 && !"ENTREGADO".equals(estado)) {
             throw new IllegalArgumentException("Estado de cocina no permitido.");
         }
-        Pedido pedido = pedidoRepository.findById(idPedido)
-                .orElseThrow(() -> new IllegalArgumentException("El pedido no existe."));
+        validarSucursalEmpresa(sucursalId);
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(
+                        idPedido, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("El pedido no existe en la empresa activa."));
         if (sucursalId == null || pedido.getSucursal() == null
                 || !sucursalId.equals(pedido.getSucursal().getId())) {
             throw new IllegalArgumentException("El pedido no pertenece a la sucursal seleccionada.");
@@ -235,6 +240,17 @@ public class CocinaService {
                 tablero.getDemorados(), hoyPedidos.size(), entregadosDeHoy,
                 empleadoRepository.findBySucursal_IdAndActivoTrue(sucursalId).size(),
                 totalAlertas, proximo, actividades, alertas);
+    }
+
+    private void validarSucursalEmpresa(Integer sucursalId) {
+        if (sucursalId == null) {
+            throw new IllegalArgumentException("Debe seleccionar una sucursal.");
+        }
+        empresaContext.validarSucursalCocina(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(
+                sucursalId, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "La sucursal no pertenece a la empresa activa."));
     }
 
     private String nombreEstado(String estado) {

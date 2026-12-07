@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+
+            <section class="ad-heading">
+                <div>
+                    <span class="ad-eyebrow">OPERACIÓN DE LA SUCURSAL</span>
+                    <h1>Gestión de pedidos</h1>
+                    <p>Consulta y gestiona los pedidos de la sucursal que tienes seleccionada.</p>
+                </div>
+                <a class="ad-btn ad-btn-light" th:href="@{/gerente/inicio}">Volver al resumen</a>
+            </section>
+
+            <section class="ad-stats" aria-label="Resumen de pedidos">
+                <article class="ad-stat ad-stat-dark">
+                    <div class="ad-stat-top"><span>Pedidos encontrados</span><svg class="ad-ico"><use href="#ad-receipt"/></svg></div>
+                    <strong th:text="${totalPedidos}">0</strong>
+                    <small>Según los filtros seleccionados</small>
+                </article>
+                <article class="ad-stat">
+                    <div class="ad-stat-top"><span>Pendientes</span><svg class="ad-ico"><use href="#ad-bell"/></svg></div>
+                    <strong th:text="${pedidosPendientes}">0</strong>
+                    <small>Esperando preparación</small>
+                </article>
+                <article class="ad-stat">
+                    <div class="ad-stat-top"><span>En preparación</span><svg class="ad-ico"><use href="#ad-cart"/></svg></div>
+                    <strong th:text="${pedidosPreparacion}">0</strong>
+                    <small>En proceso de cocina</small>
+                </article>
+                <article class="ad-stat">
+                    <div class="ad-stat-top"><span>Listos para entregar</span><svg class="ad-ico"><use href="#ad-check"/></svg></div>
+                    <strong th:text="${pedidosListos + pedidosEntregados}">0</strong>
+                    <small>Listos o entregados</small>
+                </article>
+            </section>
+
+            <section class="ad-panel ad-list-panel">
+                <div class="ad-panel-head ad-pedidos-head">
+                    <div>
+                        <h2>Pedidos de la sucursal</h2>
+                        <p th:text="${sucursalGerentePedidos != null ? sucursalGerentePedidos.nombre : 'Sucursal activa'}">Sucursal activa</p>
+                    </div>
+                    <form class="ad-order-filters" th:action="@{/gerente/pedidos}" method="get">
+                        <div class="ad-order-filter ad-order-branch-fixed">
+                            <label>Sucursal activa</label>
+                            <span th:text="${sucursalGerentePedidos != null ? sucursalGerentePedidos.nombre : 'Sucursal activa'}">Sucursal activa</span>
+                        </div>
+                        <div class="ad-order-filter">
+                            <label for="filtroEstadoPedido">Estado</label>
+                            <select id="filtroEstadoPedido" name="estado" class="form-select form-select-sm">
+                                <option value="">Todos los estados</option>
+                                <option th:each="estado : ${estadosFiltro}"
+                                        th:value="${estado}"
+                                        th:selected="${estado == estadoSeleccionado}"
+                                        th:text="${estado}">Estado</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="ad-btn ad-btn-primary">Aplicar filtros</button>
+                        <a class="ad-btn ad-btn-light" th:href="@{/gerente/pedidos}">Limpiar</a>
+                    </form>
+                </div>
+
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Mesa</th>
+                            <th>Tipo</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pedido : ${pedidos}">
+                            <td><strong th:text="|#${pedido.id}|">#1</strong></td>
+                            <td th:text="${#temporals.format(pedido.fechaHora,'dd/MM/yyyy HH:mm')}">Fecha</td>
+                            <td th:text="${pedido.cliente != null ? pedido.cliente.nombre + ' ' + pedido.cliente.primerApellido : 'Cliente de salón'}">Cliente</td>
+                            <td th:text="${pedido.mesa != null ? pedido.mesa.numero : '—'}">Mesa</td>
+                            <td><span class="ad-role" th:text="${pedido.tipo}">SALON</span></td>
+                            <td th:text="|₡${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}|">₡0,00</td>
+                            <td>
+                                <span class="ad-pill"
+                                      th:classappend="${pedido.estado == 'PAGADO' ? ' ad-pill-ok' : (pedido.estado == 'CANCELADO' ? ' ad-pill-off' : '')}"
+                                      th:text="${pedido.estado}">PENDIENTE</span>
+                            </td>
+                            <td>
+                                <form th:if="${pedido.estado == 'PENDIENTE'}"
+                                      th:action="@{/gerente/pedidos/cambiar-estado}" method="post"
+                                      class="ad-order-action">
+                                    <input type="hidden" name="idPedido" th:value="${pedido.id}">
+                                    <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
+                                    <select name="nuevoEstado" class="form-select form-select-sm" aria-label="Siguiente estado">
+                                        <option value="EN_PREPARACION">Preparar</option>
+                                        <option value="CANCELADO">Cancelar</option>
+                                    </select>
+                                    <button class="ad-action-link" type="submit">Guardar</button>
+                                </form>
+                                <form th:if="${pedido.estado == 'EN_PREPARACION'}"
+                                      th:action="@{/gerente/pedidos/cambiar-estado}" method="post"
+                                      class="ad-order-action">
+                                    <input type="hidden" name="idPedido" th:value="${pedido.id}">
+                                    <input type="hidden" name="nuevoEstado" value="LISTO">
+                                    <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
+                                    <button class="ad-action-link" type="submit">Marcar listo</button>
+                                </form>
+                                <form th:if="${pedido.estado == 'LISTO'}"
+                                      th:action="@{/gerente/pedidos/cambiar-estado}" method="post"
+                                      class="ad-order-action">
+                                    <input type="hidden" name="idPedido" th:value="${pedido.id}">
+                                    <input type="hidden" name="nuevoEstado" value="ENTREGADO">
+                                    <input th:if="${estadoSeleccionado != null}" type="hidden" name="estadoFiltro" th:value="${estadoSeleccionado}">
+                                    <button class="ad-action-link" type="submit">Marcar entregado</button>
+                                </form>
+                                <a th:if="${pedido.estado == 'ENTREGADO'}" class="ad-text-link" th:href="@{/pago/nuevo/{id}(id=${pedido.id})}">Registrar pago</a>
+                                <a th:if="${pedido.estado == 'PAGADO'}" class="ad-text-link" th:href="@{/factura/listado}">Ver facturación</a>
+                                <span th:if="${pedido.estado == 'CANCELADO'}" class="ad-muted-cell">Sin acciones</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(pedidos)}">
+                            <td colspan="8" class="ad-empty">No hay pedidos que coincidan con los filtros seleccionados.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

@@ -1,9 +1,17 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RestauOrder | Mantenimiento empresarial</title><link rel="stylesheet" th:href="@{/css/mantenimiento.css}">
-</head><body>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RestauOrder | Mantenimiento</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/mantenimiento.css}">
+    <link rel="stylesheet" th:href="@{/css/administrador.css}">
+    <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
+    <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
+    <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
+</head>
+<body>
 <svg th:fragment="iconos" class="mt-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="mt-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 <symbol id="mt-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.2"/></symbol>
@@ -21,16 +29,68 @@
 <symbol id="mt-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18"/></symbol>
 <symbol id="mt-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 </defs></svg>
-<aside th:fragment="lateral" class="mt-sidebar" id="mtSidebar">
-<a class="mt-brand" th:href="@{/mantenimiento/estado}" title="Inicio de mantenimiento"><span class="mt-brand-logo">H</span><span class="mt-brand-copy"><strong>Maintenance</strong><small>GESTIÓN EMPRESARIAL</small></span></a>
-<nav class="mt-nav" aria-label="Secciones internas de mantenimiento">
-<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'estado' ? ' activo' : ''}" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-globe"/></svg><span>Resumen empresa</span></a>
-<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'incidencias' ? ' activo' : ''}" th:href="@{/mantenimiento/incidencias}"><svg class="mt-ico"><use href="#mt-alert"/></svg><span>Incidencias</span></a>
-<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'actualizaciones' ? ' activo' : ''}" th:href="@{/mantenimiento/actualizaciones}"><svg class="mt-ico"><use href="#mt-refresh"/></svg><span>Actualizaciones</span></a>
-<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'rendimiento' ? ' activo' : ''}" th:href="@{/mantenimiento/rendimiento}"><svg class="mt-ico"><use href="#mt-gauge"/></svg><span>Indicadores</span></a>
-<a class="mt-nav-item" th:classappend="${seccionMantenimiento == 'tareas' ? ' activo' : ''}" th:href="@{/mantenimiento/tareas}"><svg class="mt-ico"><use href="#mt-list"/></svg><span>Tareas operativas</span></a>
-</nav><div class="mt-sidebar-footer"><a class="mt-ayuda" th:href="@{/mantenimiento/estado}"><svg class="mt-ico"><use href="#mt-help"/></svg><strong>¿Necesitas ayuda?</strong><small>Consulta los indicadores del negocio y registra incidencias.</small></a><div class="mt-perfil"><span class="mt-avatar">M</span><div><strong>RestauOrder</strong><small>Mantenimiento</small></div></div></div></aside>
-<header th:fragment="cabecera" class="mt-topbar"><button class="mt-mobile-menu" type="button" id="mtAbrirMenu" aria-controls="mtSidebar" aria-label="Abrir navegación"><svg class="mt-ico"><use href="#mt-menu"/></svg></button><div class="mt-ruta"><span>RestauOrder</span><span>/</span><strong>Mantenimiento empresarial</strong></div><div class="mt-top-actions"><a class="mt-btn mt-btn-claro" th:href="@{/menu/menu}" title="Abrir el catálogo del cliente"><svg class="mt-ico"><use href="#mt-extern"/></svg><span>Ver catálogo</span></a><a class="mt-btn mt-btn-oscuro" th:href="@{/mantenimiento/actualizaciones(nuevo=1)}"><svg class="mt-ico"><use href="#mt-refresh"/></svg><span>Nueva actualización</span></a><a class="mt-btn mt-btn-oscuro" th:href="@{/}">Sign Out</a></div></header>
+
+<aside th:fragment="lateral(seccion)" class="ad-sidebar" id="adSidebar">
+    <a class="ad-brand" th:href="@{/mantenimiento/}">
+        <span class="ad-brand-mark">R!</span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small>MANTENIMIENTO</small></span>
+    </a>
+
+    <div class="ad-nav-caption">MANTENIMIENTO</div>
+    <nav class="ad-nav" aria-label="Secciones de mantenimiento">
+        <a class="ad-nav-link" th:if="${esAdministrador or esGerente}" th:href="@{/mantenimiento/estado}"
+           th:classappend="${seccion == 'estado' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'estado' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>Resumen empresarial</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/mantenimiento/personal}"
+           th:classappend="${seccion == 'personal' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'personal' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-grid"/></svg><span>Resumen de mantenimiento</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/mantenimiento/incidencias}"
+           th:classappend="${seccion == 'incidencias' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'incidencias' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-bell"/></svg><span>Incidencias</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/mantenimiento/actualizaciones}"
+           th:classappend="${seccion == 'actualizaciones' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'actualizaciones' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-box"/></svg><span>Actualizaciones</span>
+        </a>
+        <a class="ad-nav-link" th:if="${esAdministrador or esGerente}" th:href="@{/mantenimiento/rendimiento}"
+           th:classappend="${seccion == 'rendimiento' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'rendimiento' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-search"/></svg><span>Indicadores</span>
+        </a>
+        <a class="ad-nav-link" th:href="@{/mantenimiento/tareas}"
+           th:classappend="${seccion == 'tareas' ? 'activo' : ''}"
+           th:attr="aria-current=${seccion == 'tareas' ? 'page' : null}">
+            <svg class="ad-ico" aria-hidden="true"><use href="#ad-check"/></svg><span>Tareas operativas</span>
+        </a>
+    </nav>
+    <div class="ad-sidebar-bottom ro-sidebar-footer">
+        <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
+    </div>
+</aside>
+
+<div th:fragment="cabecera" class="ad-header-shell">
+    <header class="ad-topbar">
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong >Mantenimiento</strong></div>
+        <div class="ad-top-actions">
+            <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
+            <span class="ad-role" th:text="${esAdministrador ? 'Administración' : (esGerente ? 'Gerencia' : 'Mantenimiento')}">Mantenimiento</span>
+        </div>
+    </header>
+    <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+</div>
+
 <div th:fragment="mensajes" class="mt-mensajes"><div th:if="${mensajeMantenimiento != null}" class="mt-alerta mt-alerta-ok" role="status" th:text="${mensajeMantenimiento}"></div><div th:if="${errorMantenimiento != null}" class="mt-alerta mt-alerta-error" role="alert" th:text="${errorMantenimiento}"></div></div>
-<th:block th:fragment="scripts"><script defer th:src="@{/js/modulos/mantenimiento.js}"></script></th:block>
-</body></html>
+<th:block th:fragment="contexto">
+    <span th:text="${empresaActual.nombreEmpresa}">Empresa</span> ·
+    <span th:text="${sucursalTrabajo != null ? sucursalTrabajo.nombre : 'Sin sucursal asignada'}">Sucursal</span>
+</th:block>
+</body>
+</html>

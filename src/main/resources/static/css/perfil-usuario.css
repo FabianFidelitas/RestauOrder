@@ -1,0 +1,304 @@
+/* Perfil reutilizable del usuario autenticado. Se mantiene igual al cambiar de módulo. */
+.ro-perfil-usuario {
+    width: 100%;
+    min-width: 0;
+}
+
+.ro-perfil-trigger {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 7px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.ro-perfil-trigger:hover,
+.ro-perfil-trigger:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, .075);
+    border-color: rgba(255, 255, 255, .11);
+}
+
+.ro-perfil-trigger:active { transform: translateY(1px); }
+
+.ro-perfil-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ro-orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .2px;
+}
+
+.ro-perfil-copy {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ro-perfil-copy strong {
+    display: block;
+    color: #fff;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.ro-perfil-copy small {
+    display: block;
+    color: #aaa19b;
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: .15px;
+}
+
+.ro-perfil-chevron {
+    flex: none;
+    color: var(--ro-muted);
+    font-size: 19px;
+    line-height: 1;
+}
+
+/* Variante vertical para la barra estrecha de Cocina. */
+.ck-nav-abajo { width: 100%; }
+.ro-perfil-compacto { width: 100%; }
+
+.ro-perfil-compacto .ro-perfil-trigger {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 2px;
+    text-align: center;
+}
+
+.ro-perfil-compacto .ro-perfil-copy {
+    width: 100%;
+    flex: none;
+    text-align: center;
+}
+
+.ro-perfil-compacto .ro-perfil-copy strong {
+    font-size: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ro-perfil-compacto .ro-perfil-copy small {
+    font-size: 7px;
+    white-space: normal;
+}
+
+.ro-perfil-compacto .ro-perfil-chevron { display: none; }
+
+/* Modal de datos del usuario. */
+.ro-perfil-modal { color: var(--ro-ink); }
+.ro-perfil-modal .modal-content {
+    overflow: hidden;
+    border: 1px solid var(--ro-border);
+    border-radius: 17px;
+    box-shadow: 0 22px 65px rgba(31, 25, 19, .2);
+}
+
+.ro-perfil-modal .modal-header {
+    align-items: center;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--ro-border);
+    background: #faf8f4;
+}
+
+.ro-perfil-modal-titulo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.ro-perfil-modal-titulo h2 {
+    margin: 0;
+    color: var(--ro-ink);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.ro-perfil-modal-titulo p {
+    margin: 3px 0 0;
+    color: var(--ro-muted);
+    font-size: 11px;
+}
+
+.ro-perfil-modal .modal-body { padding: 20px 22px 13px; }
+
+.ro-perfil-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin: 0;
+}
+
+.ro-perfil-datos > div {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--ro-border);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.ro-perfil-datos dt {
+    margin: 0 0 5px;
+    color: #928980;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+.ro-perfil-datos dd {
+    margin: 0;
+    color: #39332e;
+    font-size: 12px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.ro-perfil-estado {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: var(--ro-green-bg);
+    color: var(--ro-green);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.ro-perfil-nota {
+    margin: 15px 0 0;
+    color: #918980;
+    font-size: 10px;
+}
+
+.ro-perfil-modal .modal-footer {
+    padding: 12px 22px 18px;
+    border-top: 0;
+}
+
+.ro-perfil-cerrar {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 17px;
+    background: var(--ro-dark);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ro-perfil-cerrar:hover { background: var(--ro-dark-hover); color: #fff; }
+
+@media (max-width: 650px) {
+    .ro-perfil-compacto .ro-perfil-copy,
+    .ro-perfil-compacto .ro-perfil-chevron { display: none; }
+    .ro-perfil-compacto .ro-perfil-trigger { padding: 5px 0; }
+    .ro-perfil-datos { grid-template-columns: 1fr; gap: 9px; }
+    .ro-perfil-modal .modal-header,
+    .ro-perfil-modal .modal-body,
+    .ro-perfil-modal .modal-footer { padding-left: 16px; padding-right: 16px; }
+}
+
+
+/* Cierre de sesión común para todos los dashboards oscuros. */
+.ro-sidebar-logout-form {
+    width: 100%;
+    margin: 0;
+    padding: 9px 0;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+.ro-sidebar-logout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #e4ddd7;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease;
+}
+.ro-sidebar-logout:hover,
+.ro-sidebar-logout:focus-visible {
+    color: var(--ro-orange, #f44925);
+    background: rgba(255, 255, 255, .075);
+}
+.ro-sidebar-logout:focus-visible {
+    outline: 2px solid rgba(244, 73, 37, .45);
+    outline-offset: 2px;
+}
+
+
+/* Pie compartido: el perfil y el botón de salida ocupan el mismo espacio en cada dashboard. */
+.ro-sidebar-footer {
+    display: grid;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 15px;
+}
+.ro-sidebar-footer .ro-sidebar-logout-form {
+    width: 100%;
+    margin: 0;
+    padding: 9px 0;
+    border-top: 1px solid rgba(255,255,255,.12);
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.ro-sidebar-footer .ro-sidebar-logout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #e4ddd7;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease;
+}
+.ro-sidebar-footer .ro-sidebar-logout:hover,
+.ro-sidebar-footer .ro-sidebar-logout:focus-visible {
+    color: var(--ro-orange, #f44925);
+    background: rgba(255,255,255,.075);
+}
+.ro-sidebar-footer .ro-sidebar-logout:focus-visible {
+    outline: 2px solid rgba(244,73,37,.45);
+    outline-offset: 2px;
+}

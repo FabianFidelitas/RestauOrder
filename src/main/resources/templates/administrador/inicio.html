@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading">
+                <div><span class="ad-eyebrow">CENTRO DE CONTROL</span><h1 th:text="${esGerente ? 'Panel de gerencia' : 'Panel de administración'}">Panel de administración</h1><p th:text="${esGerente ? 'Supervisa la sucursal activa y gestiona sus operaciones y recursos.' : 'Administra los usuarios, el equipo y la operación de RestauOrder desde un solo lugar.'}">Administra RestauOrder.</p></div>
+                <span class="ad-date" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, d MMMM yyyy')}">Hoy</span>
+            </section>
+            <section class="ad-stats" aria-label="Indicadores generales">
+                <article class="ad-stat ad-stat-dark"><div class="ad-stat-top"><span>Usuarios registrados</span><svg class="ad-ico"><use href="#ad-users"/></svg></div><strong th:text="${totalUsuarios}">0</strong><small th:text="|${usuariosActivos} cuentas activas|">0 activas</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span>Equipo de trabajo</span><svg class="ad-ico"><use href="#ad-users"/></svg></div><strong th:text="${totalEmpleados}">0</strong><small th:text="|${empleadosActivos} empleados activos|">0 activos</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span th:text="${esGerente ? 'Sucursal activa' : 'Sucursales'}">Sucursales</span><svg class="ad-ico"><use href="#ad-store"/></svg></div><strong th:text="${totalSucursales}">0</strong><small th:text="|${sucursalesActivas} ${esGerente ? 'sucursal seleccionada' : 'sucursales activas'}|">0 activas</small></article>
+                <article class="ad-stat"><div class="ad-stat-top"><span>Productos</span><svg class="ad-ico"><use href="#ad-box"/></svg></div><strong th:text="${totalProductos}">0</strong><small>Catálogo registrado</small></article>
+            </section>
+            <section class="ad-main-grid">
+                <div class="ad-column-main">
+                    <article class="ad-panel">
+                        <div class="ad-panel-head"><div><h2>Gestión del personal</h2><p>Administra quién puede acceder al sistema y qué función desempeña.</p></div><a class="ad-btn ad-btn-primary" th:href="@{/empleado/listado}">Administrar equipo <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></div>
+                        <div class="ad-quick-grid">
+                            <a class="ad-quick-card" th:href="@{/empleado/listado}"><span class="ad-quick-icon"><svg class="ad-ico"><use href="#ad-users"/></svg></span><strong>Registrar empleado</strong><small>Datos personales, sucursal y rol.</small></a>
+                            <a class="ad-quick-card" th:href="@{/usuario/listado}"><span class="ad-quick-icon"><svg class="ad-ico"><use href="#ad-check"/></svg></span><strong>Crear cuenta de acceso</strong><small>Correo, contraseña y empleado o cliente.</small></a>
+                            <a class="ad-quick-card" th:href="@{/sucursal/listado}"><span class="ad-quick-icon"><svg class="ad-ico"><use href="#ad-store"/></svg></span><strong>Gestionar sucursales</strong><small>Ubicaciones y operación por sede.</small></a>
+                        </div>
+                    </article>
+                    <article class="ad-panel">
+                        <div class="ad-panel-head"><div><h2>Empleados registrados</h2><p>Vista rápida de los últimos registros disponibles.</p></div><a class="ad-text-link" th:href="@{/empleado/listado}">Ver todos <svg class="ad-ico"><use href="#ad-arrow"/></svg></a></div>
+                        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Empleado</th><th>Rol</th><th>Sucursal</th><th>Estado</th></tr></thead><tbody>
+                            <tr th:each="empleado : ${empleadosRecientes}"><td><strong th:text="|${empleado.nombre} ${empleado.primerApellido} ${empleado.segundoApellido}|">Nombre</strong><small th:text="${empleado.correo}">correo</small></td><td><span class="ad-role" th:text="${empleado.rol}">ROL</span></td><td th:text="${empleado.sucursal != null ? empleado.sucursal.nombre : 'Sin sucursal'}">Sucursal</td><td><span class="ad-pill" th:classappend="${empleado.activo ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${empleado.activo ? 'Activo' : 'Inactivo'}">Activo</span></td></tr>
+                            <tr th:if="${#lists.isEmpty(empleadosRecientes)}"><td colspan="4" class="ad-empty">Todavía no hay empleados registrados.</td></tr>
+                        </tbody></table></div>
+                    </article>
+                </div>
+                <div class="ad-column-side">
+                    <article class="ad-panel ad-panel-overview"><div class="ad-panel-head"><div><h2>Resumen del negocio</h2><p>Datos actuales registrados.</p></div></div>
+                        <div class="ad-overview-row"><a class="ad-text-link" th:href="@{/cliente/listado}">Registrar cliente</a><strong th:text="${totalClientes}">0</strong></div>
+                        <div class="ad-overview-row"><span>Pedidos</span><strong th:text="${totalPedidos}">0</strong></div>
+                        <div class="ad-overview-row"><span>Mesas</span><strong th:text="${totalMesas}">0</strong></div>
+                        <div class="ad-overview-note"><span class="ad-status-dot"></span> Indicadores conectados a la base de datos</div>
+                    </article>
+                    <article class="ad-panel"><div class="ad-panel-head"><div><h2>Accesos a módulos</h2><p>Consulta las áreas operativas y financieras.</p></div></div>
+                        <a class="ad-access-row" th:if="${esAdministrador or esGerente}" th:href="@{/cocina/tablero}"><span>Área de cocina</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${esAdministrador or esGerente}" th:href="@{/mesero/tablero}"><span>Área de meseros</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${esAdministrador or esGerente}" th:href="@{/cajero/tablero}"><span>Área de caja</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${esAdministrador}" th:href="@{/administrador/pedidos}"><span>Administrar pedidos</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${esGerente}" th:href="@{/gerente/pedidos}"><span>Pedidos de mi sucursal</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:href="@{/pago/listado}"><span>Administrar pagos</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:href="@{/factura/listado}"><span>Administrar facturación</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${esAdministrador or esGerente}" th:href="@{/mantenimiento/estado}"><span>Mantenimiento</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                        <a class="ad-access-row" th:if="${!esGerente}" th:href="@{/menu/menu}"><span>Portal del cliente</span><svg class="ad-ico"><use href="#ad-arrow"/></svg></a>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

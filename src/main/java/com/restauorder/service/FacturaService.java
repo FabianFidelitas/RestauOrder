@@ -1,5 +1,7 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+
 import com.restauorder.domain.Factura;
 import com.restauorder.domain.Pedido;
 import com.restauorder.repository.FacturaRepository;
@@ -22,11 +24,13 @@ public class FacturaService {
     private final FacturaRepository facturaRepository;
     private final PedidoRepository pedidoRepository;
     private final Validator validator;
+    private final EmpresaService empresaContext;
 
     // Obtener todas las facturas.
     @Transactional(readOnly = true)
     public List<Factura> getFacturas() {
-        return facturaRepository.findAll();
+        return facturaRepository.findByPedido_Sucursal_Empresa_Id(empresaContext.getEmpresaIdActual()).stream()
+                .filter(f -> empresaContext.esSucursalGerenteActual(f.getPedido().getSucursal().getId())).toList();
     }
 
     // Obtener una factura por ID.
@@ -34,7 +38,8 @@ public class FacturaService {
     public Factura getFactura(Integer id) {
         validarId(id);
 
-        return facturaRepository.findById(id)
+        return facturaRepository.findByIdAndPedido_Sucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(f -> empresaContext.esSucursalGerenteActual(f.getPedido().getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la factura con ID: " + id
                 ));
@@ -45,6 +50,9 @@ public class FacturaService {
     public Factura getFacturaPorPedido(Integer idPedido) {
         validarId(idPedido);
 
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(idPedido, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("El pedido no pertenece a la empresa activa."));
+        empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
         return facturaRepository.findByPedido_Id(idPedido)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Este pedido todavía no tiene una factura."
@@ -62,7 +70,9 @@ public class FacturaService {
         }
 
         return facturaRepository
-                .findByNumeroFactura(numeroFactura.trim())
+                .findByNumeroFacturaAndPedido_Sucursal_Empresa_Id(
+                        numeroFactura.trim(), empresaContext.getEmpresaIdActual())
+                .filter(f -> empresaContext.esSucursalGerenteActual(f.getPedido().getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la factura indicada."
                 ));
@@ -79,7 +89,7 @@ public class FacturaService {
             );
         }
 
-        return facturaRepository.findByEstado(estado);
+        return getFacturas().stream().filter(f -> estado.equals(f.getEstado())).toList();
     }
 
     // Generar una factura para un pedido pagado.
@@ -88,10 +98,11 @@ public class FacturaService {
 
         validarId(idPedido);
 
-        Pedido pedido = pedidoRepository.findById(idPedido)
+        Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(idPedido, empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró el pedido."
                 ));
+        empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
 
         if (!"PAGADO".equals(pedido.getEstado())) {
             throw new IllegalStateException(
@@ -156,7 +167,8 @@ public class FacturaService {
 
         validarId(id);
 
-        Factura factura = facturaRepository.findById(id)
+        Factura factura = facturaRepository.findByIdAndPedido_Sucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(f -> empresaContext.esSucursalGerenteActual(f.getPedido().getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la factura con ID: " + id
                 ));
@@ -177,12 +189,4 @@ public class FacturaService {
         return "FAC-" + UUID.randomUUID().toString();
     }
 
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
 }

@@ -58,7 +58,7 @@ public class Empleado implements Serializable {
 
     @Column(nullable = false, length = 20)
     @NotBlank(message = "Debe seleccionar un rol.")
-    @Pattern(regexp = "ADMIN|MANTENIMIENTO|COCINA|MESERO|CAJERO",message = "El rol del empleado no es válido.")
+    @Pattern(regexp = "ADMIN|GERENTE|MANTENIMIENTO|COCINA|MESERO|CAJERO",message = "El rol del empleado no es válido.")
     private String rol = "MESERO";
 
     @Column(name = "fecha_ingreso", nullable = false)

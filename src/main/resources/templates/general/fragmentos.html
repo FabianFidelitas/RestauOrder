@@ -6,6 +6,7 @@
     <title>RestauOrder | Portal operativo</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/login.css}">
+    <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" th:fragment="iconos" class="iconos-definiciones" aria-hidden="true">
@@ -43,17 +44,74 @@
             <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>
         </div></div>
     </div>
-    <div class="modal fade" id="avisoAcceso" tabindex="-1" aria-labelledby="tituloAcceso" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-            <div class="modal-header"><h2 class="modal-title fs-5" id="tituloAcceso">Acceso pendiente de habilitación</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-            <div class="modal-body">El inicio de sesión todavía no está disponible. Por ahora puedes explorar las opciones de esta pantalla.</div>
-            <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>
-        </div></div>
-    </div>
 </section>
 <th:block th:fragment="scripts">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" defer></script>
     <script th:src="@{/js/modulos/login.js}" defer></script>
 </th:block>
+
+
+
+
+<!-- Perfil persistente del usuario autenticado. Se reutiliza en las barras laterales de todos los módulos. -->
+<div th:fragment="perfilUsuario(compacto)" class="ro-perfil-usuario"
+     th:classappend="${compacto} ? ' ro-perfil-compacto' : ''">
+    <button type="button" class="ro-perfil-trigger" data-bs-toggle="modal" data-bs-target="#modalPerfilUsuario"
+            th:attr="aria-label=|Ver datos de ${perfilUsuario.nombreCompleto}|,title=|${perfilUsuario.nombreCompleto} · ${perfilUsuario.rol}|">
+        <span class="ro-perfil-avatar" th:text="${perfilUsuario.iniciales}">AD</span>
+        <span class="ro-perfil-copy">
+            <strong th:text="${perfilUsuario.etiqueta}">Administrador</strong>
+            <small th:text="${perfilUsuario.subtitulo}">Panel de control</small>
+        </span>
+        <span class="ro-perfil-chevron" aria-hidden="true">›</span>
+    </button>
+</div>
+
+<!-- Modal renderizado fuera de la barra lateral para evitar recortes por overflow o menús móviles. -->
+<section th:fragment="modalPerfilUsuario">
+    <div class="modal fade ro-perfil-modal" id="modalPerfilUsuario" tabindex="-1"
+         aria-labelledby="tituloModalPerfilUsuario" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="ro-perfil-modal-titulo">
+                        <span class="ro-perfil-avatar" th:text="${perfilUsuario.iniciales}">AD</span>
+                        <div>
+                            <h2 class="modal-title fs-5" id="tituloModalPerfilUsuario">Datos del usuario</h2>
+                            <p th:text="${perfilUsuario.rol}">Administrador</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="ro-perfil-datos">
+                        <div><dt>Nombre completo</dt><dd th:text="${perfilUsuario.nombreCompleto}">Nombre del usuario</dd></div>
+                        <div><dt>Correo electrónico</dt><dd th:text="${perfilUsuario.correo}">correo@restauorder.local</dd></div>
+                        <div><dt>Rol</dt><dd th:text="${perfilUsuario.rol}">Administrador</dd></div>
+                        <div><dt>Identificación</dt><dd th:text="${perfilUsuario.identificacion}">No registrada</dd></div>
+                        <div><dt>Teléfono</dt><dd th:text="${perfilUsuario.telefono}">No registrado</dd></div>
+                        <div><dt>Empresa activa</dt><dd th:text="${perfilUsuario.empresa}">Empresa</dd></div>
+                        <div th:if="${perfilUsuario.rol != 'Administrador'}"><dt>Sucursal</dt><dd th:text="${perfilUsuario.sucursal}">Sucursal</dd></div>
+                        <div th:if="${perfilUsuario.rol != 'Administrador' and perfilUsuario.rol != 'Cliente'}"><dt>Fecha de ingreso</dt><dd th:text="${perfilUsuario.fechaIngreso}">No aplica</dd></div>
+                        <div><dt>Estado de la cuenta</dt><dd><span class="ro-perfil-estado" th:text="${perfilUsuario.estado}">Activa</span></dd></div>
+                    </dl>
+                    <p class="ro-perfil-nota">Estos datos corresponden a la cuenta con la que iniciaste sesión.</p>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn ro-perfil-cerrar" data-bs-dismiss="modal">Cerrar</button></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Navegación transversal para ADMIN y GERENTE. El gerente mantiene su empresa y sucursal activas. -->
+<nav th:fragment="navegacionAdministrador(seccion)" th:if="${esAdministrador or esGerente}" class="ro-admin-nav-wrap" aria-label="Áreas de RestauOrder">
+    <a th:href="@{${rutaInicioPanel}}" th:classappend="${seccion == 'administracion'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'administracion' ? 'page' : null}" th:text="${esGerente ? 'Gerencia' : 'Administración'}">Administración</a>
+    <a th:href="@{/cocina/inicio}" th:classappend="${seccion == 'cocina'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'cocina' ? 'page' : null}">Cocina</a>
+    <a th:href="@{/mesero/tablero}" th:classappend="${seccion == 'meseros'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'meseros' ? 'page' : null}">Meseros</a>
+    <a th:href="@{/cajero/tablero}" th:classappend="${seccion == 'caja'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'caja' ? 'page' : null}">Caja</a>
+    <a th:href="@{/mantenimiento/estado}" th:classappend="${seccion == 'mantenimiento'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'mantenimiento' ? 'page' : null}">Mantenimiento</a>
+    <a th:if="${esAdministrador}" th:href="@{/menu/menu}" th:classappend="${seccion == 'menu'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'menu' ? 'page' : null}">Portal cliente</a>
+</nav>
+
 </body>
 </html>

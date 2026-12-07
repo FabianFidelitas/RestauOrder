@@ -1,10 +1,15 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Cliente;
+import com.restauorder.domain.Rol;
 import com.restauorder.domain.Empleado;
 import com.restauorder.domain.Usuario;
 import com.restauorder.repository.ClienteRepository;
 import com.restauorder.repository.EmpleadoRepository;
+import com.restauorder.repository.RolRepository;
 import com.restauorder.repository.UsuarioRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -26,26 +31,37 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final EmpleadoRepository empleadoRepository;
     private final ClienteRepository clienteRepository;
+    private final RolRepository rolRepository;
     private final Validator validator;
 
-    private final BCryptPasswordEncoder passwordEncoder =
-            new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final EmpresaService empresaContext;
 
     // Obtener todos los usuarios o solamente los activos.
     @Transactional(readOnly = true)
     public List<Usuario> getUsuarios(boolean activo) {
-        if (activo) {
-            return usuarioRepository.findByActivoTrue();
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        List<Usuario> usuarios = activo ? usuarioRepository.findActivosByEmpresaId(empresaId)
+                : usuarioRepository.findByEmpresaId(empresaId);
+        if (empresaContext.esGerente()) {
+            Integer sucursalId = empresaContext.getSucursalGerenteActualId();
+            return usuarios.stream().filter(u ->
+                    (u.getEmpleado() != null && u.getEmpleado().getSucursal() != null
+                            && sucursalId.equals(u.getEmpleado().getSucursal().getId()))
+                    || (u.getCliente() != null && u.getCliente().getEmpresa() != null
+                            && empresaId.equals(u.getCliente().getEmpresa().getId()))).toList();
         }
-
-        return usuarioRepository.findAll();
+        return usuarios;
     }
 
     // Obtener un usuario por ID.
     @Transactional(readOnly = true)
     public Optional<Usuario> getUsuario(Integer id) {
         validarId(id);
-        return usuarioRepository.findById(id);
+        return usuarioRepository.findByIdAndEmpresaId(id, empresaContext.getEmpresaIdActual())
+                .filter(u -> !empresaContext.esGerente()
+                        || (u.getEmpleado() == null || (u.getEmpleado().getSucursal() != null
+                                && empresaContext.esSucursalGerenteActual(u.getEmpleado().getSucursal().getId()))));
     }
 
     // Obtener un usuario por correo.
@@ -60,7 +76,15 @@ public class UsuarioService {
             );
         }
 
-        return usuarioRepository.findByCorreo(correoLimpio);
+        return usuarioRepository.findByCorreo(correoLimpio).filter(u -> {
+            Integer empresaId = empresaContext.getEmpresaIdActual();
+            return (u.getEmpleado() != null && u.getEmpleado().getSucursal() != null
+                    && u.getEmpleado().getSucursal().getEmpresa() != null
+                    && empresaId.equals(u.getEmpleado().getSucursal().getEmpresa().getId())
+                    && empresaContext.esSucursalGerenteActual(u.getEmpleado().getSucursal().getId()))
+                    || (u.getCliente() != null && u.getCliente().getEmpresa() != null
+                    && empresaId.equals(u.getCliente().getEmpresa().getId()));
+        });
     }
 
     // Registrar o modificar una cuenta desde la administración.
@@ -81,7 +105,7 @@ public class UsuarioService {
             validarId(usuario.getId());
 
             usuarioGuardar = usuarioRepository
-                    .findById(usuario.getId())
+                    .findByIdAndEmpresaId(usuario.getId(), empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El usuario que desea modificar no existe."
                     ));
@@ -136,10 +160,16 @@ public class UsuarioService {
 
             validarId(empleadoId);
 
-            empleado = empleadoRepository.findById(empleadoId)
+            empleado = empleadoRepository.findByIdAndSucursal_Empresa_Id(empleadoId, empresaContext.getEmpresaIdActual())
+                    .filter(e -> empresaContext.esSucursalGerenteActual(e.getSucursal().getId()))
                     .orElseThrow(() -> new IllegalArgumentException(
-                            "El empleado seleccionado no existe."
+                            "El empleado seleccionado no existe en la sucursal activa."
                     ));
+            if (empresaContext.esGerente()
+                    && ("ADMIN".equals(empleado.getRol()) || "GERENTE".equals(empleado.getRol()))) {
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "Un gerente no puede administrar cuentas ADMIN o GERENTE.");
+            }
 
             if (usuario.isActivo() && !empleado.isActivo()) {
                 throw new IllegalArgumentException(
@@ -162,7 +192,7 @@ public class UsuarioService {
             // Utilizar el rol real del empleado.
             rol = empleado.getRol();
 
-            if (!esRolEmpleadoValido(rol)) {
+            if (!Rol.esDeEmpleado(rol)) {
                 throw new IllegalArgumentException(
                         "El empleado tiene un rol inválido."
                 );
@@ -172,7 +202,7 @@ public class UsuarioService {
 
             validarId(clienteId);
 
-            cliente = clienteRepository.findById(clienteId)
+            cliente = clienteRepository.findByIdAndEmpresa_Id(clienteId, empresaContext.getEmpresaIdActual())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El cliente seleccionado no existe."
                     ));
@@ -258,7 +288,8 @@ public class UsuarioService {
         datos.setCliente(cliente);
         datos.setCorreo(correo);
         datos.setContrasena(contrasenaGuardar);
-        datos.setRol(rol);
+        var rolCuenta = rolRepository.getReferenceById(rol);
+        datos.setRol(rolCuenta);
         datos.setActivo(usuario.isActivo());
 
         Set<ConstraintViolation<Usuario>> errores =
@@ -274,7 +305,7 @@ public class UsuarioService {
         usuarioGuardar.setCliente(cliente);
         usuarioGuardar.setCorreo(correo);
         usuarioGuardar.setContrasena(contrasenaGuardar);
-        usuarioGuardar.setRol(rol);
+        usuarioGuardar.setRol(rolCuenta);
         usuarioGuardar.setActivo(usuario.isActivo());
 
         try {
@@ -296,9 +327,9 @@ public class UsuarioService {
 
         validarId(id);
 
-        Usuario usuario = usuarioRepository.findById(id)
+        Usuario usuario = getUsuario(id)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "El usuario con ID " + id + " no existe."
+                        "El usuario con ID " + id + " no existe en el ámbito que puede administrar."
                 ));
 
         try {
@@ -314,30 +345,4 @@ public class UsuarioService {
         }
     }
 
-    // Validar roles de empleados.
-    private boolean esRolEmpleadoValido(String rol) {
-        return "ADMIN".equals(rol)
-                || "MANTENIMIENTO".equals(rol)
-                || "COCINA".equals(rol)
-                || "MESERO".equals(rol)
-                || "CAJERO".equals(rol);
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Limpiar textos, excepto contraseñas.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
-    }
 }

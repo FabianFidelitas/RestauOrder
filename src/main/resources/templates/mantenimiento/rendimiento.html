@@ -1,45 +1,46 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{mantenimiento/fragmentos :: head}"></head>
-<body class="mt-pagina">
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
 <svg th:replace="~{mantenimiento/fragmentos :: iconos}"></svg>
-<div class="mt-app">
-  <aside th:replace="~{mantenimiento/fragmentos :: lateral}"></aside>
-  <main class="mt-main">
+<div class="ad-layout">
+  <aside th:replace="~{mantenimiento/fragmentos :: lateral('rendimiento')}"></aside>
+  <main class="ad-main">
     <header th:replace="~{mantenimiento/fragmentos :: cabecera}"></header>
-    <div class="mt-container">
+    <div class="ad-content">
       <div th:replace="~{mantenimiento/fragmentos :: mensajes}"></div>
 
-<section class="mt-page-heading"><div><h1>Rendimiento de la empresa</h1><p>Operaciones, cobros, compras y actividad comercial del mes actual.</p></div>
-<a class="mt-btn mt-btn-claro" th:href="@{/mantenimiento/rendimiento}"><svg class="mt-ico"><use href="#mt-refresh"></use></svg> Actualizar</a></section>
+<section class="ad-heading"><div><h1>Rendimiento de la empresa</h1><p>Operaciones, cobros, compras y actividad comercial del mes actual.</p></div>
+<a class="ad-btn ad-btn-light" th:href="@{/mantenimiento/rendimiento}"><svg class="mt-ico"><use href="#mt-refresh"></use></svg> Actualizar</a></section>
 
-<section class="mt-stats">
-  <article class="mt-stat"><span class="mt-stat-icon mt-blue"><svg class="mt-ico"><use href="#mt-list"></use></svg></span><div><strong class="mt-num" th:text="${empresa.pedidosMes}">0</strong><small>Pedidos del mes</small></div></article>
-  <article class="mt-stat"><span class="mt-stat-icon mt-green"><svg class="mt-ico"><use href="#mt-gauge"></use></svg></span><div><strong class="mt-num" th:text="${#numbers.formatDecimal(empresa.cobrosMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small>Pagos registrados · mes</small></div></article>
-  <article class="mt-stat"><span class="mt-stat-icon mt-amber"><svg class="mt-ico"><use href="#mt-clock"></use></svg></span><div><strong class="mt-num" th:text="${empresa.pedidosActivos}">0</strong><small>Pedidos activos actualmente</small></div></article>
-  <article class="mt-stat"><span class="mt-stat-icon mt-coral"><svg class="mt-ico"><use href="#mt-alert"></use></svg></span><div><strong class="mt-num" th:text="${empresa.stockBajo}">0</strong><small>Inventarios bajo mínimo</small></div></article>
+<section class="ad-stats">
+  <article class="ad-stat"><span class="mt-stat-icon mt-blue"><svg class="mt-ico"><use href="#mt-list"></use></svg></span><div><strong class="mt-num" th:text="${empresa.pedidosMes}">0</strong><small>Pedidos del mes</small></div></article>
+  <article class="ad-stat"><span class="mt-stat-icon mt-green"><svg class="mt-ico"><use href="#mt-gauge"></use></svg></span><div><strong class="mt-num" th:text="${#numbers.formatDecimal(empresa.cobrosMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small>Pagos registrados · mes</small></div></article>
+  <article class="ad-stat"><span class="mt-stat-icon mt-amber"><svg class="mt-ico"><use href="#mt-clock"></use></svg></span><div><strong class="mt-num" th:text="${empresa.pedidosActivos}">0</strong><small>Pedidos activos actualmente</small></div></article>
+  <article class="ad-stat"><span class="mt-stat-icon mt-coral"><svg class="mt-ico"><use href="#mt-alert"></use></svg></span><div><strong class="mt-num" th:text="${empresa.stockBajo}">0</strong><small>Inventarios bajo mínimo</small></div></article>
 </section>
 
-<div class="mt-dashboard-grid">
-<div class="mt-dashboard-left">
-  <section class="mt-panel"><div class="mt-panel-head"><div><h2>Estado de las comandas</h2><p>Cantidades actuales por etapa</p></div></div>
+<div class="ad-main-grid">
+<div class="ad-column-main">
+  <section class="ad-panel"><div class="ad-panel-head"><div><h2>Estado de las comandas</h2><p>Cantidades actuales por etapa</p></div></div>
     <div class="mt-service"><span class="mt-service-dot mt-dot-neutral"></span><div><strong>Pendientes</strong><small>Sin comenzar su preparación</small></div><b th:text="${empresa.pedidosPendientes}">0</b></div>
     <div class="mt-service"><span class="mt-service-dot mt-dot-amber"></span><div><strong>En preparación</strong><small>Pedidos que está atendiendo cocina</small></div><b th:text="${empresa.pedidosPreparacion}">0</b></div>
     <div class="mt-service"><span class="mt-service-dot mt-dot-green"></span><div><strong>Listos</strong><small>Pendientes de entrega</small></div><b th:text="${empresa.pedidosListos}">0</b></div>
     <div class="mt-service"><span class="mt-service-dot mt-dot-green"></span><div><strong>Entregados hoy</strong><small>Pedidos creados hoy que figuran como entregados</small></div><b th:text="${empresa.pedidosEntregadosHoy}">0</b></div>
   </section>
-  <section class="mt-panel"><div class="mt-panel-head"><div><h2>Pedidos por modalidad</h2><p>Distribución de los pedidos registrados este mes</p></div></div>
+  <section class="ad-panel"><div class="ad-panel-head"><div><h2>Pedidos por modalidad</h2><p>Distribución de los pedidos registrados este mes</p></div></div>
     <div class="mt-perf-row"><span>En el restaurante</span><strong th:text="${empresa.pedidosSalonMes}">0</strong></div>
     <div class="mt-perf-row"><span>Para llevar</span><strong th:text="${empresa.pedidosLlevarMes}">0</strong></div>
     <div class="mt-perf-row"><span>A domicilio</span><strong th:text="${empresa.pedidosDomicilioMes}">0</strong></div>
     <div class="mt-perf-row"><span>Cancelados en el mes</span><strong th:text="${empresa.pedidosCanceladosMes}">0</strong></div>
   </section>
-  <section class="mt-panel"><div class="mt-panel-head"><div><h2>Productos más pedidos</h2><p>Unidades en pedidos no cancelados, durante este mes</p></div></div>
+  <section class="ad-panel"><div class="ad-panel-head"><div><h2>Productos más pedidos</h2><p>Unidades en pedidos no cancelados, durante este mes</p></div></div>
   <div class="mt-empty" th:if="${#lists.isEmpty(empresa.productosVendidos)}">Aún no hay productos vendidos registrados este mes.</div>
   <div class="mt-service" th:each="producto : ${empresa.productosVendidos}"><span class="mt-service-dot mt-dot-green"></span><div><strong th:text="${producto.nombre}">Producto</strong><small>Unidades pedidas</small></div><b th:text="${producto.unidades}">0</b></div></section>
 </div>
-<div class="mt-dashboard-right">
-  <section class="mt-panel mt-performance"><div class="mt-panel-head"><h2>Ingresos y compras registrados</h2></div>
+<div class="ad-column-side">
+  <section class="ad-panel mt-performance"><div class="ad-panel-head"><h2>Ingresos y compras registrados</h2></div>
     <div class="mt-perf-row"><span>Cobros hoy</span><strong th:text="${#numbers.formatDecimal(empresa.cobrosHoy, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
     <div class="mt-perf-row"><span>Cobros del mes</span><strong th:text="${#numbers.formatDecimal(empresa.cobrosMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
     <div class="mt-perf-row"><span>Pagos del mes</span><strong th:text="${empresa.pagosMes}">0</strong></div>
@@ -47,7 +48,7 @@
     <div class="mt-perf-row"><span>Ticket promedio en pedidos pagados</span><strong th:text="${#numbers.formatDecimal(empresa.ticketPromedioMes, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
     <div class="mt-perf-notice">El promedio se basa en los pedidos marcados como PAGADOS.</div>
   </section>
-  <section class="mt-panel"><div class="mt-panel-head"><h2>Personal y sucursales</h2></div>
+  <section class="ad-panel"><div class="ad-panel-head"><h2>Personal y sucursales</h2></div>
     <div class="mt-perf-row"><span>Sucursales activas</span><strong th:text="${empresa.sucursalesActivas}">0</strong></div>
     <div class="mt-perf-row"><span>Empleados activos</span><strong th:text="${empresa.empleadosActivos}">0</strong></div>
     <div class="mt-perf-row"><span>Clientes registrados</span><strong th:text="${empresa.clientes}">0</strong></div>
@@ -60,6 +61,7 @@
     </div>
   </main>
 </div>
-<th:block th:replace="~{mantenimiento/fragmentos :: scripts}"></th:block>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+<script defer th:src="@{/js/modulos/mantenimiento.js}"></script>
 </body>
 </html>

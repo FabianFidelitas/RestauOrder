@@ -1,5 +1,8 @@
 package com.restauorder.service;
 
+import static com.restauorder.service.Validaciones.validarId;
+import static com.restauorder.service.Validaciones.limpiarTexto;
+
 import com.restauorder.domain.Empleado;
 import com.restauorder.domain.Inventario;
 import com.restauorder.domain.MovimientoInventario;
@@ -26,6 +29,7 @@ public class InventarioService {
     private final MovimientoInventarioRepository movimientoInventarioRepository;
     private final EmpleadoRepository empleadoRepository;
     private final SucursalRepository sucursalRepository;
+    private final EmpresaService empresaContext;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -33,34 +37,47 @@ public class InventarioService {
     // Obtener todos los inventarios.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarios() {
-        return inventarioRepository.findAll();
+        if (empresaContext.esGerente()) {
+            return inventarioRepository.findBySucursal_Id(empresaContext.getSucursalGerenteActualId());
+        }
+        return inventarioRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener un inventario por ID.
     @Transactional(readOnly = true)
     public Optional<Inventario> getInventario(Integer id) {
         validarId(id);
-        return inventarioRepository.findById(id);
+        return inventarioRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(i -> empresaContext.esSucursalGerenteActual(i.getSucursal().getId()));
     }
 
     // Obtener inventarios de una sucursal.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
-        return inventarioRepository.findBySucursal_Id(sucursalId);
+        empresaContext.validarSucursalGerente(sucursalId);
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return inventarioRepository.findBySucursal_IdAndSucursal_Empresa_Id(
+                sucursalId, empresaContext.getEmpresaIdActual());
     }
 
     // Obtener inventarios de un producto.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioPorProducto(Integer productoId) {
         validarId(productoId);
-        return inventarioRepository.findByProducto_Id(productoId);
+        return getInventarios().stream()
+                .filter(i -> i.getProducto() != null && productoId.equals(i.getProducto().getId())).toList();
     }
 
     // Obtener inventarios en el mínimo o por debajo de él.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioBajoMinimo() {
-        return inventarioRepository.findInventarioBajoMinimo();
+        if (empresaContext.esGerente()) {
+            return inventarioRepository.findInventarioBajoMinimoPorSucursal(empresaContext.getSucursalGerenteActualId());
+        }
+        return inventarioRepository.findInventarioBajoMinimoPorEmpresa(empresaContext.getEmpresaIdActual());
     }
 
     // Obtener inventarios bajos de una sucursal.
@@ -70,8 +87,11 @@ public class InventarioService {
 
         validarId(sucursalId);
 
-        return inventarioRepository
-                .findInventarioBajoMinimoPorSucursal(sucursalId);
+        empresaContext.validarSucursalGerente(sucursalId);
+        sucursalRepository.findByIdAndEmpresa_Id(sucursalId, empresaContext.getEmpresaIdActual())
+                .orElseThrow(() -> new IllegalArgumentException("La sucursal no pertenece a la empresa activa."));
+        return inventarioRepository.findInventarioBajoMinimoPorSucursalYEmpresa(
+                sucursalId, empresaContext.getEmpresaIdActual());
     }
 
     // Registrar una entrada o salida manual de inventario.
@@ -106,11 +126,11 @@ public class InventarioService {
 
         // Recuperar el empleado desde la base de datos.
         Empleado empleadoRegistrado = empleadoRepository
-                .findById(empleado.getId())
+                .findByIdAndSucursal_Empresa_Id(empleado.getId(), empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "El empleado seleccionado no existe."
+                        "El empleado seleccionado no existe en la empresa activa."
                 ));
-
+        empresaContext.validarSucursalGerente(empleadoRegistrado.getSucursal().getId());
         if (!empleadoRegistrado.isActivo()) {
             throw new IllegalArgumentException(
                     "El empleado seleccionado está inactivo."
@@ -204,7 +224,8 @@ public class InventarioService {
     // Este método se utiliza dentro de las transacciones anteriores.
     private Inventario obtenerParaActualizar(Integer id) {
 
-        Inventario inventario = inventarioRepository.findById(id)
+        Inventario inventario = inventarioRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(i -> empresaContext.esSucursalGerenteActual(i.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El inventario con ID " + id + " no existe."
                 ));
@@ -240,23 +261,5 @@ public class InventarioService {
         }
 
         return inventario;
-    }
-
-    // Validar identificadores.
-    private void validarId(Integer id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Debe indicar un ID válido."
-            );
-        }
-    }
-
-    // Quitar espacios externos y convertir textos vacíos en null.
-    private String limpiarTexto(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return null;
-        }
-
-        return texto.trim();
     }
 }

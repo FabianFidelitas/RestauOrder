@@ -25,7 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SucursalController {
 
     private final SucursalService sucursalService;
-    private final EmpresaService empresaService;
+    private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
     // Permitir solamente los campos del formulario.
@@ -65,7 +65,13 @@ public class SucursalController {
 
         cargarDatos(model);
 
-        model.addAttribute("sucursal", new Sucursal());
+        if (empresaContext.esGerente()) {
+            Sucursal actual = sucursalService.getSucursal(empresaContext.getSucursalGerenteActualId())
+                    .orElseThrow(() -> new IllegalStateException("No se encontró la sucursal seleccionada."));
+            model.addAttribute("sucursal", actual);
+        } else {
+            model.addAttribute("sucursal", new Sucursal());
+        }
 
         return "sucursal/listado";
     }
@@ -210,6 +216,7 @@ public class SucursalController {
 
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
+        model.addAttribute("seccionAdmin", "sucursales");
 
         var sucursales = sucursalService.getSucursales(false);
 
@@ -218,7 +225,7 @@ public class SucursalController {
 
         model.addAttribute(
                 "empresas",
-                empresaService.getEmpresas(false)
+                java.util.List.of(empresaContext.getEmpresaActualOptional().orElseThrow())
         );
     }
 

@@ -1,13 +1,18 @@
 package com.restauorder.controller;
 
 import com.restauorder.domain.Compra;
+import com.restauorder.domain.DetalleCompra;
+import com.restauorder.domain.Producto;
 import com.restauorder.service.CompraService;
+import com.restauorder.service.EmpresaService;
 import com.restauorder.service.EmpleadoService;
 import com.restauorder.service.ProductoService;
 import com.restauorder.service.ProveedorService;
 import com.restauorder.service.SucursalService;
 import jakarta.validation.Valid;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -26,6 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CompraController {
 
     private final CompraService compraService;
+    private final EmpresaService empresaService;
     private final SucursalService sucursalService;
     private final ProveedorService proveedorService;
     private final EmpleadoService empleadoService;
@@ -50,6 +56,7 @@ public class CompraController {
     @GetMapping("/listado")
     public String listado(Model model) {
 
+        model.addAttribute("seccionAdmin", "compras");
         var compras = compraService.getCompras();
 
         model.addAttribute("compras", compras);
@@ -62,7 +69,15 @@ public class CompraController {
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
 
-        model.addAttribute("compra", new Compra());
+        model.addAttribute("seccionAdmin", "compras");
+        Compra compra = new Compra();
+        if (empresaService.esGerente()) {
+            compra.setSucursal(sucursalService.getSucursal(empresaService.getSucursalGerenteActualId()).orElse(null));
+        }
+        DetalleCompra detalleInicial = new DetalleCompra();
+        detalleInicial.setProducto(new Producto());
+        compra.setDetalles(new ArrayList<>(List.of(detalleInicial)));
+        model.addAttribute("compra", compra);
         cargarDatosFormulario(model);
 
         return "compra/nueva";
@@ -88,6 +103,44 @@ public class CompraController {
         }
 
         try {
+            // El formulario envía únicamente los identificadores. Recuperar
+            // las entidades completas antes de validar empresa y sucursal.
+            if (compra.getSucursal() == null || compra.getSucursal().getId() == null
+                    || compra.getProveedor() == null || compra.getProveedor().getId() == null
+                    || compra.getEmpleado() == null || compra.getEmpleado().getId() == null) {
+                throw new IllegalArgumentException(
+                        "Debe seleccionar la sucursal, el proveedor y el empleado responsable."
+                );
+            }
+
+            compra.setSucursal(sucursalService.getSucursal(compra.getSucursal().getId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "La sucursal seleccionada no existe."
+                    )));
+            compra.setProveedor(proveedorService.getProveedor(compra.getProveedor().getId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "El proveedor seleccionado no existe."
+                    )));
+            compra.setEmpleado(empleadoService.getEmpleado(compra.getEmpleado().getId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "El empleado seleccionado no existe."
+                    )));
+
+            if (compra.getDetalles() != null) {
+                for (DetalleCompra detalle : compra.getDetalles()) {
+                    if (detalle == null || detalle.getProducto() == null
+                            || detalle.getProducto().getId() == null) {
+                        throw new IllegalArgumentException(
+                                "Todos los detalles deben tener un producto seleccionado."
+                        );
+                    }
+                    detalle.setProducto(productoService.getProducto(detalle.getProducto().getId())
+                            .orElseThrow(() -> new IllegalArgumentException(
+                                    "Uno de los productos seleccionados no existe."
+                            )));
+                }
+            }
+
             compraService.registrarCompra(compra);
 
             redirectAttributes.addFlashAttribute(

@@ -1,0 +1,63 @@
+/* Barra de navegación global de RestauOrder para ROLE_ADMIN y ROLE_GERENTE. */
+.ro-admin-nav-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 48px;
+    width: 100%;
+    padding: 6px 27px 9px;
+    border-bottom: 1px solid var(--ro-border);
+    background: rgba(255, 255, 255, .72);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.ro-admin-nav-wrap::-webkit-scrollbar { display: none; }
+.ro-admin-nav-wrap a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--ro-muted);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.ro-admin-nav-wrap a:hover {
+    color: var(--ro-ink);
+    background: #f7f3ee;
+}
+.ro-admin-nav-wrap a.activo {
+    color: var(--ro-orange);
+    background: var(--ro-orange-soft);
+    border-color: var(--ro-orange-border);
+}
+/* La fila se alinea con el área de contenido de cada módulo. */
+.ad-header-shell > .ro-admin-nav-wrap { padding-left: 27px; padding-right: 27px; }
+.ck-main > .ro-admin-nav-wrap,
+.ck-header-shell > .ro-admin-nav-wrap {
+    padding-left: 27px;
+    padding-right: 27px;
+    margin: 0;
+    background: #fff;
+}
+.ck-header-shell > .ro-admin-nav-wrap { border-bottom: 0; }
+.op-header-shell > .ro-admin-nav-wrap { padding-left: 32px; padding-right: 32px; }
+.mt-header-shell > .ro-admin-nav-wrap { padding-left: 27px; padding-right: 27px; }
+.pc-header-shell > .ro-admin-nav-wrap { padding-left: 0; padding-right: 0; }
+.pc-principal > .ro-admin-nav-wrap { padding-left: 0; padding-right: 0; }
+@media (max-width: 700px) {
+    .ro-admin-nav-wrap { min-height: 44px; gap: 3px; padding-top: 5px; padding-bottom: 7px; }
+    .ro-admin-nav-wrap a { min-height: 30px; padding: 7px 10px; font-size: 9px; }
+    .ad-header-shell > .ro-admin-nav-wrap,
+    .op-header-shell > .ro-admin-nav-wrap,
+    .mt-header-shell > .ro-admin-nav-wrap,
+    .ck-main > .ro-admin-nav-wrap,
+    .ck-header-shell > .ro-admin-nav-wrap { padding-left: 14px; padding-right: 14px; }
+}

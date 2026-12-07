@@ -6,6 +6,10 @@
     <title>RestauOrder | Menú del cliente</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/portal-cliente.css}">
+    <link rel="stylesheet" th:href="@{/css/administrador.css}">
+    <link rel="stylesheet" th:href="@{/css/tema-restauorder.css}">
+    <link rel="stylesheet" th:href="@{/css/navegacion-modulos.css}">
+    <link rel="stylesheet" th:href="@{/css/perfil-usuario.css}">
 </head>
 <body>
 <!-- El sprite es compartido por los fragmentos del menú. -->
@@ -29,47 +33,51 @@
     <symbol id="pc-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M15 16l4-4-4-4m4 4H9"/></symbol>
 </svg>
 
-<aside th:fragment="lateral" class="pc-lateral" id="menuLateral" aria-label="Navegación del cliente">
-    <div class="pc-perfil-cabecera">
-        <span class="pc-avatar" aria-hidden="true">RO</span>
-        <div class="pc-perfil-info"><strong>RestauOrder</strong><small>PORTAL CLIENTE</small></div>
-        <button type="button" class="pc-cerrar-lateral" id="cerrarMenu" aria-label="Cerrar menú"><svg class="pc-icono"><use href="#pc-close"></use></svg></button>
-    </div>
-    <nav class="pc-navegacion" aria-label="Secciones">
-        <button type="button" class="pc-nav activo" id="navMenu" aria-current="page"><svg class="pc-icono"><use href="#pc-grid"></use></svg><span>Menú</span></button>
-        <button type="button" class="pc-nav" data-ver-pedido><svg class="pc-icono"><use href="#pc-bag"></use></svg><span>Mi pedido</span><span class="pc-contador" data-cantidad-total hidden>0</span></button>
-        <button type="button" class="pc-nav" id="navFavoritos"><svg class="pc-icono"><use href="#pc-heart"></use></svg><span>Favoritos</span></button>
-        <button type="button" class="pc-nav" data-bs-toggle="modal" data-bs-target="#modalDatos"><svg class="pc-icono"><use href="#pc-user"></use></svg><span>Mis datos</span></button>
+<aside th:fragment="lateral(seccion)" class="ad-sidebar" id="adSidebar">
+    <a class="ad-brand" th:href="@{/menu/menu}">
+        <span class="ad-brand-mark">R!</span>
+        <span class="ad-brand-copy"><strong>RestauOrder</strong><small>MENÚ</small></span>
+    </a>
+
+    <div class="ad-nav-caption">MENÚ</div>
+    <nav class="ad-nav" aria-label="Navegación del cliente">
+        <a class="ad-nav-link" th:href="@{/menu/menu}" id="navMenu" th:classappend="${seccion == 'menu' ? 'activo' : ''}"><svg class="ad-ico"><use href="#ad-grid"/></svg> Menú</a>
+        <a class="ad-nav-link" th:href="@{/menu/menu(vista='favoritos')}" id="navFavoritos"><svg class="pc-icono"><use href="#pc-heart"/></svg> Favoritos</a>
+        <a class="ad-nav-link" th:if="${clienteActual != null}" th:href="@{/menu/menu(vista='carrito')}" data-ver-pedido><svg class="ad-ico"><use href="#ad-cart"/></svg> Mi pedido</a>
+        <a class="ad-nav-link" th:if="${clienteActual != null}" th:href="@{/menu/mis-pedidos}" th:classappend="${seccion == 'historial' ? 'activo' : ''}"><svg class="ad-ico"><use href="#ad-receipt"/></svg> Mis pedidos</a>
+        <button class="ad-nav-link border-0 bg-transparent" type="button" data-bs-toggle="modal" data-bs-target="#modalAyuda"><svg class="ad-ico" aria-hidden="true"><use href="#pc-help"/></svg><span>Ayuda</span></button>
     </nav>
-    <div class="pc-lateral-inferior">
-        <button type="button" class="pc-ayuda" data-bs-toggle="modal" data-bs-target="#modalAyuda">
-            <strong><svg class="pc-icono"><use href="#pc-help"></use></svg>¿Necesitas ayuda?</strong>
-            <span>Consulta la guía rápida o contacta a soporte.</span>
-        </button>
-        <div class="pc-perfil-pie"><span class="pc-avatar pc-avatar-oscuro" aria-hidden="true">RO</span><span><strong>RestauOrder</strong><small>Explora nuestro menú</small></span></div>
+    <div class="ad-sidebar-bottom ro-sidebar-footer">
+        <div th:replace="~{general/fragmentos :: perfilUsuario(false)}"></div>
+        <form class="ro-sidebar-logout-form" th:action="@{/logout}" method="post"><button class="ro-sidebar-logout" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button></form>
     </div>
 </aside>
 
-<header th:fragment="cabecera" class="pc-cabecera">
-    <div class="pc-cabecera-titulo">
-        <button type="button" id="abrirMenu" class="pc-btn-icono pc-abrir-menu" aria-label="Abrir menú" aria-controls="menuLateral" aria-expanded="false"><svg class="pc-icono"><use href="#pc-menu"></use></svg></button>
-        <div>
+<div th:fragment="cabecera" class="ad-header-shell">
+    <header class="ad-topbar">
+        <button class="ad-mobile-menu" type="button" id="adAbrirMenu" aria-label="Abrir menú"><svg class="ad-ico"><use href="#ad-menu"/></svg></button>
+        <div class="ad-breadcrumb"><span>RestauOrder</span><span>/</span><strong>Menú del cliente</strong></div>
+        <div class="ad-top-actions">
+            <span class="ad-current-company" th:if="${empresaActual != null}" th:text="${empresaActual.nombreEmpresa}">Empresa activa</span>
+            <span class="ad-role" th:text="${esAdministrador ? 'Administración' : (esGerente ? 'Gerencia' : 'Cliente')}">Cliente</span>
+        </div>
+    </header>
+    <div th:replace="~{general/fragmentos :: navegacionAdministrador(${navAdminActual})}"></div>
+</div>
+
+<section th:fragment="catalogo" class="pc-catalogo" aria-label="Catálogo de productos">
+    <div th:if="${pedidoCreado}" class="pc-feedback pc-feedback-ok" role="status" th:text="${pedidoCreado}"></div>
+    <div th:if="${errorMenu}" class="pc-feedback pc-feedback-error" role="alert" th:text="${errorMenu}"></div>
+    <div th:if="${clienteActual == null}" class="pc-feedback pc-feedback-info">Para confirmar pedidos necesitas una cuenta de cliente vinculada a tu perfil.</div>
+    <div th:if="${sucursal != null and !abierta}" class="pc-feedback pc-feedback-info">La sucursal está cerrada en este momento. No es posible agregar productos ni confirmar pedidos hasta que vuelva a abrir.</div>
+    <section class="ad-heading"><div>
             <div class="pc-titulo-linea"><h1>Menú</h1>
                 <span th:if="${sucursal != null and abierta}" class="pc-etiqueta-verde"><span></span>ABIERTO</span>
                 <span th:if="${sucursal != null and !abierta}" class="pc-etiqueta-cerrado"><span></span>CERRADO</span>
             </div>
             <p th:if="${sucursal != null}"><span th:text="${fechaActual}">Fecha</span> · <span th:text="${sucursal.nombre}">Sucursal</span> · <span th:if="${abierta}">Abierto hasta las </span><span th:unless="${abierta}">Horario: </span><span th:unless="${abierta}" th:text="${#temporals.format(sucursal.horaApertura, 'HH:mm') + '–'}"></span><span th:text="${#temporals.format(sucursal.horaCierre, 'HH:mm')}"></span></p>
             <p th:unless="${sucursal != null}">No hay sucursales activas por el momento.</p>
-        </div>
-    </div>
-    <div class="pc-cabecera-acciones">
-        <button type="button" class="btn pc-btn-claro" id="enfocarBusqueda"><svg class="pc-icono"><use href="#pc-search"></use></svg><span>Buscar</span></button>
-        <button type="button" class="btn pc-btn-oscuro" data-ver-pedido><svg class="pc-icono"><use href="#pc-bag"></use></svg><span>Mi pedido · <span data-cantidad-total>0</span></span></button>
-        <a class="btn pc-btn-oscuro pc-salir" th:href="@{/}" title="Volver al inicio">Salir</a>
-    </div>
-</header>
-
-<section th:fragment="catalogo" class="pc-catalogo" aria-label="Catálogo de productos">
+        </div></section>
     <div class="pc-herramientas">
         <div class="pc-buscador"><svg class="pc-icono"><use href="#pc-search"></use></svg><label class="visually-hidden" for="buscarProducto">Buscar productos</label><input class="form-control" id="buscarProducto" type="search" placeholder="¿Qué se te antoja hoy?" autocomplete="off"><button type="button" id="limpiarBusqueda" aria-label="Limpiar búsqueda" hidden><svg class="pc-icono"><use href="#pc-close"></use></svg></button></div>
         <div class="pc-filtros"><button type="button" class="btn pc-btn-claro pc-filtro-activo" id="filtroTodo" aria-pressed="true"><svg class="pc-icono"><use href="#pc-filter"></use></svg>Todo</button><button type="button" class="btn pc-btn-claro" id="filtroFavoritos" aria-pressed="false"><svg class="pc-icono"><use href="#pc-heart"></use></svg>Favoritos</button></div>
@@ -86,14 +94,14 @@
 
     <div class="pc-seccion-titulo"><div><h2 id="tituloCatalogo">Productos del menú</h2><p id="subtituloCatalogo">Explora los productos de la sucursal seleccionada</p></div><button type="button" id="verTodo" class="pc-enlace">Ver todo</button></div>
     <div class="pc-productos" id="listaProductos">
-        <article class="pc-producto" th:each="p, it : ${productos}" th:attr="data-id=${p.id},data-nombre=${p.nombre},data-descripcion=${p.descripcion},data-precio=${p.precio},data-categoria=${p.categoria.id},data-categoria-nombre=${p.categoria.nombre},data-stock=${existencias.get(p.id) ?: 0}">
+        <article class="pc-producto" th:each="p, it : ${productos}" th:attr="data-id=${p.id},data-nombre=${p.nombre},data-descripcion=${p.descripcion},data-precio=${p.precio},data-impuesto=${p.impuestoPct},data-categoria=${p.categoria.id},data-categoria-nombre=${p.categoria.nombre},data-stock=${existencias.get(p.id) ?: 0}">
             <div class="pc-producto-foto" th:classappend="|pc-foto-${(it.index % 4) + 1}|"></div>
             <div class="pc-producto-info">
                 <span class="pc-promo" th:text="${p.categoria.nombre}">Categoría</span>
                 <h3 th:text="${p.nombre}">Nombre</h3>
                 <p th:text="${p.descripcion != null and !#strings.isEmpty(p.descripcion) ? p.descripcion : 'Preparado para ti.'}">Descripción</p>
                 <div class="pc-producto-precio"><strong th:text="|₡${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}|">₡0.00</strong>
-                    <button type="button" class="pc-agregar" data-agregar th:disabled="${(existencias.get(p.id) ?: 0) <= 0}" th:attr="aria-label=|Agregar ${p.nombre} al pedido|" th:title="${(existencias.get(p.id) ?: 0) > 0 ? 'Agregar al pedido' : 'Producto agotado'}"><svg th:if="${(existencias.get(p.id) ?: 0) > 0}" class="pc-icono"><use href="#pc-plus"></use></svg><span th:unless="${(existencias.get(p.id) ?: 0) > 0}">Agotado</span></button>
+                    <button type="button" class="pc-agregar" data-agregar th:disabled="${(existencias.get(p.id) ?: 0) <= 0 or !abierta or clienteActual == null}" th:attr="aria-label=|Agregar ${p.nombre} al pedido|" th:title="${(existencias.get(p.id) ?: 0) > 0 ? 'Agregar al pedido' : 'Producto agotado'}"><svg th:if="${(existencias.get(p.id) ?: 0) > 0}" class="pc-icono"><use href="#pc-plus"></use></svg><span th:unless="${(existencias.get(p.id) ?: 0) > 0}">Agotado</span></button>
                 </div>
             </div>
         </article>
@@ -108,18 +116,19 @@
     <div class="pc-lineas-pedido" id="lineasPedido" aria-live="polite"></div>
     <div class="pc-carrito-vacio" id="carritoVacio"><svg class="pc-icono"><use href="#pc-bag"></use></svg><strong>Tu pedido está vacío</strong><p>Agrega algo del menú para comenzar.</p></div>
     <div class="pc-indicaciones"><svg class="pc-icono"><use href="#pc-note"></use></svg><label class="visually-hidden" for="indicacionesPedido">Indicaciones para tu pedido</label><textarea id="indicacionesPedido" class="form-control" rows="1" maxlength="255" placeholder="Agregar indicaciones"></textarea></div>
-    <div class="pc-resumen"><dl><div><dt>Subtotal</dt><dd id="subtotalPedido">₡0.00</dd></div><div><dt>Cargos e impuestos</dt><dd>Por definir</dd></div><div class="pc-total"><dt>Total provisional</dt><dd id="totalPedido">₡0.00</dd></div></dl><button type="button" id="continuarPedido" class="btn pc-btn-naranja" disabled><svg class="pc-icono"><use href="#pc-arrow"></use></svg>Continuar pedido</button><p>Puedes editar el carrito antes de confirmar.<br>Esta versión aún no registra pedidos.</p></div>
+    <div class="pc-resumen"><dl><div><dt>Subtotal</dt><dd id="subtotalPedido">₡0.00</dd></div><div><dt>Impuestos</dt><dd id="impuestoPedido">₡0.00</dd></div><div class="pc-total"><dt>Total provisional</dt><dd id="totalPedido">₡0.00</dd></div></dl><button type="button" id="continuarPedido" class="btn pc-btn-naranja" disabled><svg class="pc-icono"><use href="#pc-arrow"></use></svg>Continuar pedido</button><p>Al enviar el pedido se reservan las unidades durante 5 minutos, hasta que cocina inicie la preparación.</p></div>
 </aside>
 
-<section th:fragment="modales">
-    <div class="modal fade" id="modalAyuda" tabindex="-1" aria-labelledby="tituloAyudaCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloAyudaCliente">¿Cómo hago mi pedido?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><ol><li>Elige una categoría o busca un producto.</li><li>Presiona + para añadir productos disponibles al carrito.</li><li>Ajusta las cantidades con los botones del pedido.</li><li>Revisa el resumen e incluye indicaciones si lo deseas.</li></ol><p class="pc-nota-demo">Por ahora puedes preparar y revisar el carrito, pero no se envía al restaurante.</p></div><div class="modal-footer"><button type="button" class="btn pc-btn-naranja pc-btn-modal" data-bs-dismiss="modal">Entendido</button></div></div></div></div>
-    <div class="modal fade" id="modalDatos" tabindex="-1" aria-labelledby="tituloDatosCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloDatosCliente">Mis datos</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p>Todavia no esta conectado con permisos para usuarios.</p></div><div class="modal-footer"><button type="button" class="btn pc-btn-claro" data-bs-dismiss="modal">Cerrar</button></div></div></div></div>
-    <div class="modal fade" id="modalSucursal" tabindex="-1" aria-labelledby="tituloSucursalCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form th:action="@{/menu/menu}" method="get"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloSucursalCliente">Selecciona tu sucursal</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><label class="form-label" for="sucursalPedido">Sucursal</label><select class="form-select" id="sucursalPedido" name="sucursalId" required><option th:each="s : ${sucursales}" th:value="${s.id}" th:text="${s.nombre}" th:selected="${sucursal != null and s.id == sucursal.id}"></option></select><p class="pc-nota-demo mt-3 mb-0">Al cambiar de sucursal se vaciará el carrito y se actualizarán los productos y existencias disponibles.</p></div><div class="modal-footer"><button type="submit" class="btn pc-btn-naranja pc-btn-modal" th:disabled="${#lists.isEmpty(sucursales)}">Aplicar</button></div></form></div></div></div>
-    <div class="modal fade" id="modalResumen" tabindex="-1" aria-labelledby="tituloResumenCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloResumenCliente">Revisa tu pedido</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p class="pc-texto-secundario" th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal'}">Sucursal</p><div id="resumenLineas"></div><p id="resumenNotas" class="pc-notas-resumen" hidden></p><div class="pc-resumen-modal-total"><span>Subtotal provisional</span><strong id="resumenTotal">₡0.00</strong></div><p class="pc-nota-demo">El carrito está solamente en el navegador. No se ha creado ni guardado ningún pedido. Los impuestos y otros cargos se calcularán al implementar el envío real.</p></div><div class="modal-footer"><button type="button" class="btn pc-btn-naranja pc-btn-modal" data-bs-dismiss="modal">Seguir editando</button></div></div></div></div>
+<section th:fragment="modales(historial)">
+    <div class="modal fade" id="modalAyuda" tabindex="-1" aria-labelledby="tituloAyudaCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloAyudaCliente">¿Cómo hago mi pedido?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><ol><li>Elige una categoría o busca un producto.</li><li>Presiona + para añadir productos disponibles al carrito.</li><li>Ajusta las cantidades con los botones del pedido.</li><li>Revisa el resumen e incluye indicaciones si lo deseas.</li></ol><p class="pc-nota-demo">Al confirmar, el pedido se registra y aparece en la pantalla de Cocina. Luego puedes consultar su avance en “Mis pedidos”.</p></div><div class="modal-footer"><button type="button" class="btn pc-btn-naranja pc-btn-modal" data-bs-dismiss="modal">Entendido</button></div></div></div></div>
+    <div th:unless="${historial}" class="modal fade" id="modalSucursal" tabindex="-1" aria-labelledby="tituloSucursalCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form th:action="@{/menu/menu}" method="get"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloSucursalCliente">Selecciona tu sucursal</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><label class="form-label" for="sucursalPedido">Sucursal</label><select class="form-select" id="sucursalPedido" name="sucursalId" required><option th:each="s : ${sucursales}" th:value="${s.id}" th:text="${s.nombre}" th:selected="${sucursal != null and s.id == sucursal.id}"></option></select><p class="pc-nota-demo mt-3 mb-0">Cada sucursal tiene su propio carrito y sus existencias disponibles.</p></div><div class="modal-footer"><button type="submit" class="btn pc-btn-naranja pc-btn-modal" th:disabled="${#lists.isEmpty(sucursales)}">Aplicar</button></div></form></div></div></div>
+    <div th:unless="${historial}" class="modal fade" id="modalResumen" tabindex="-1" aria-labelledby="tituloResumenCliente" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="tituloResumenCliente">Revisa tu pedido</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p class="pc-texto-secundario" th:text="${sucursal != null ? sucursal.nombre : 'Sin sucursal'}">Sucursal</p><div id="resumenLineas"></div><div class="pc-resumen-modal-total"><span>Impuestos estimados</span><strong id="resumenImpuestos">₡0.00</strong></div><p id="resumenNotas" class="pc-notas-resumen" hidden></p><div class="pc-resumen-modal-total"><span>Total provisional (impuestos incluidos)</span><strong id="resumenTotal">₡0.00</strong></div><p class="pc-nota-demo">El pedido se registrará como “Para llevar”. El servidor calculará el total definitivo con los precios e impuestos vigentes en la base de datos.</p></div><div class="modal-footer"><button type="button" class="btn pc-btn-claro" data-bs-dismiss="modal">Seguir editando</button><form id="formConfirmarPedido" th:action="@{/menu/pedido/guardar}" method="post" class="pc-form-confirmar"><input type="hidden" name="sucursalId" th:value="${sucursal != null ? sucursal.id : ''}"><input type="hidden" name="indicaciones" id="formIndicaciones"><input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><div id="detallesPedidoForm"></div><button type="submit" id="confirmarPedido" class="btn pc-btn-naranja pc-btn-modal" th:disabled="${sucursal == null or clienteActual == null or !abierta}">Confirmar pedido</button></form></div></div></div></div>
     <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3"><div id="toastCliente" class="toast" role="status" aria-live="polite" aria-atomic="true"><div class="d-flex"><div class="toast-body" id="textoToast"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar aviso"></button></div></div></div>
 </section>
 <th:block th:fragment="scripts">
+    <th:block th:replace="~{general/fragmentos :: modalPerfilUsuario}"></th:block>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}" defer></script>
+    <script th:src="@{/js/modulos/administrador.js}" defer></script>
     <script th:src="@{/js/modulos/portal-cliente.js}" defer></script>
 </th:block>
 </body>

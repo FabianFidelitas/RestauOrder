@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{administrador/fragmentos :: head}"></head>
+<body class="ad-page">
+<svg th:replace="~{administrador/fragmentos :: iconos}"></svg>
+<div class="ad-layout">
+    <aside th:replace="~{administrador/fragmentos :: lateral}"></aside>
+    <main class="ad-main">
+        <header th:replace="~{administrador/fragmentos :: cabecera}"></header>
+        <div class="ad-content">
+            <div th:replace="~{administrador/fragmentos :: mensajes}"></div>
+            <section class="ad-heading"><div><span class="ad-eyebrow">SEGURIDAD Y ACCESO</span><h1>Usuarios del sistema</h1><p>Registra cuentas, asigna el acceso a una persona y administra su estado.</p></div><a class="ad-btn ad-btn-primary" th:href="@{${rutaInicioPanel}}">Volver al resumen</a></section>
+            <section class="ad-panel ad-form-panel">
+                <div class="ad-panel-head"><div><h2>Registrar una cuenta</h2><p>Selecciona solamente un empleado o un cliente. El rol se determina automáticamente según esa persona.</p></div></div>
+                <form th:action="@{/usuario/guardar}" th:object="${usuario}" method="post" class="ad-form-grid">
+                    <input type="hidden" th:if="*{id != null}" th:field="*{id}">
+                    <div class="ad-field ad-field-wide"><label for="personaEmpleado">Empleado asociado</label><select id="personaEmpleado" th:field="*{empleadoId}" class="form-select"><option value="">Sin empleado</option><option th:each="persona : ${empleados}" th:value="${persona.id}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Cuenta existente o persona inactiva' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Para cuentas de administrador, cocina, cajero, mesero o mantenimiento.</small></div>
+                    <div class="ad-field ad-field-wide"><label for="personaCliente">Cliente asociado</label><select id="personaCliente" th:field="*{clienteId}" class="form-select"><option value="">Sin cliente</option><option th:each="persona : ${clientes}" th:value="${persona.id}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Ya tiene cuenta' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Utiliza esta opción para crear el acceso de un cliente.</small></div>
+                    <div class="ad-field"><label for="correoUsuario">Correo electrónico</label><input id="correoUsuario" class="form-control" type="email" th:field="*{correo}" maxlength="100" placeholder="persona@correo.com" required></div>
+                    <div class="ad-field"><label for="contrasenaUsuario">Contraseña inicial</label><input id="contrasenaUsuario" class="form-control" type="password" th:field="*{contrasena}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required><small>Se almacena cifrada mediante BCrypt.</small></div>
+                    <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Cuenta activa</label></div>
+                    <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cuenta</button><button type="reset" class="ad-btn ad-btn-light">Limpiar</button></div>
+                </form>
+            </section>
+            <section class="ad-panel ad-list-panel">
+                <div class="ad-panel-head"><div><h2>Listado de cuentas</h2><p th:text="|${totalUsuarios} cuentas registradas|">Cuentas registradas</p></div></div>
+                <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Persona</th><th>Correo</th><th>Rol</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+                    <tr th:each="cuenta : ${usuarios}"><td><strong th:text="${cuenta.nombrePersona}">Nombre</strong></td><td th:text="${cuenta.correo}">correo</td><td><span class="ad-role" th:text="${cuenta.rol}">ROL</span></td><td th:text="${cuenta.tipo}">EMPLEADO</td><td><span class="ad-pill" th:classappend="${cuenta.activo ? ' ad-pill-ok' : ' ad-pill-off'}" th:text="${cuenta.activo ? 'Activa' : 'Inactiva'}">Activa</span></td><td><div class="ad-row-actions"><a th:href="@{/usuario/modificar/{id}(id=${cuenta.id})}" class="ad-action-link">Editar</a><form th:action="@{/usuario/eliminar}" method="post" onsubmit="return confirm('¿Deseas eliminar esta cuenta?')"><input type="hidden" name="idUsuario" th:value="${cuenta.id}"><button class="ad-action-link ad-danger-link" type="submit">Eliminar</button></form></div></td></tr>
+                    <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="6" class="ad-empty">No hay cuentas registradas todavía.</td></tr>
+                </tbody></table></div>
+            </section>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+</body>
+</html>

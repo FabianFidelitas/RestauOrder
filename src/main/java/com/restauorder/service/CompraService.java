@@ -2,12 +2,20 @@ package com.restauorder.service;
 
 import com.restauorder.domain.Compra;
 import com.restauorder.domain.DetalleCompra;
+import com.restauorder.domain.Empleado;
 import com.restauorder.domain.Inventario;
 import com.restauorder.domain.MovimientoInventario;
+import com.restauorder.domain.Producto;
+import com.restauorder.domain.Proveedor;
+import com.restauorder.domain.Sucursal;
 import com.restauorder.repository.CompraRepository;
 import com.restauorder.repository.DetalleCompraRepository;
+import com.restauorder.repository.EmpleadoRepository;
 import com.restauorder.repository.InventarioRepository;
 import com.restauorder.repository.MovimientoInventarioRepository;
+import com.restauorder.repository.ProductoRepository;
+import com.restauorder.repository.ProveedorRepository;
+import com.restauorder.repository.SucursalRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
@@ -27,30 +35,43 @@ public class CompraService {
     private final DetalleCompraRepository detalleCompraRepository;
     private final InventarioRepository inventarioRepository;
     private final MovimientoInventarioRepository movimientoInventarioRepository;
+    private final SucursalRepository sucursalRepository;
+    private final ProveedorRepository proveedorRepository;
+    private final EmpleadoRepository empleadoRepository;
+    private final ProductoRepository productoRepository;
+    private final EmpresaService empresaContext;
 
     @Transactional(readOnly = true)
     public List<Compra> getCompras() {
-        return compraRepository.findAll();
+        if (empresaContext.esGerente()) {
+            return compraRepository.findBySucursal_IdAndSucursal_Empresa_Id(
+                    empresaContext.getSucursalGerenteActualId(), empresaContext.getEmpresaIdActual());
+        }
+        return compraRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
     @Transactional(readOnly = true)
     public Optional<Compra> getCompra(Integer id) {
-        return compraRepository.findById(id);
+        return compraRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(c -> empresaContext.esSucursalGerenteActual(c.getSucursal().getId()));
     }
 
     @Transactional(readOnly = true)
     public List<Compra> getComprasPorSucursal(Integer sucursalId) {
-        return compraRepository.findBySucursal_Id(sucursalId);
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        empresaContext.validarSucursalGerente(sucursalId);
+        return compraRepository.findBySucursal_IdAndSucursal_Empresa_Id(sucursalId, empresaId);
     }
 
     @Transactional(readOnly = true)
     public List<Compra> getComprasPorProveedor(Integer proveedorId) {
-        return compraRepository.findByProveedor_Id(proveedorId);
+        return getCompras().stream()
+                .filter(c -> c.getProveedor() != null && proveedorId.equals(c.getProveedor().getId())).toList();
     }
 
     @Transactional(readOnly = true)
     public List<Compra> getComprasPorEstado(String estado) {
-        return compraRepository.findByEstado(estado);
+        return getCompras().stream().filter(c -> estado.equals(c.getEstado())).toList();
     }
 
     // Anular una compra que todavía no fue recibida.
@@ -63,7 +84,8 @@ public class CompraService {
             );
         }
 
-        Compra compra = compraRepository.buscarParaActualizar(id)
+        Compra compra = compraRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(c -> empresaContext.esSucursalGerenteActual(c.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La compra con ID " + id + " no existe."
                 ));
@@ -80,58 +102,70 @@ public class CompraService {
 
     @Transactional
     public void registrarCompra(Compra compra) {
-        if (compra.getSucursal() == null
-                || compra.getProveedor() == null
-                || compra.getEmpleado() == null) {
+        if (compra == null
+                || compra.getSucursal() == null || compra.getSucursal().getId() == null
+                || compra.getProveedor() == null || compra.getProveedor().getId() == null
+                || compra.getEmpleado() == null || compra.getEmpleado().getId() == null) {
             throw new IllegalArgumentException(
                     "Debe seleccionar la sucursal, proveedor y empleado."
             );
         }
 
-        if (compra.getDetalles() == null
-                || compra.getDetalles().isEmpty()) {
+        if (compra.getDetalles() == null || compra.getDetalles().isEmpty()) {
             throw new IllegalArgumentException(
                     "La compra debe tener al menos un producto."
             );
         }
 
-        // Validar que el proveedor pertenezca a la empresa
-        // de la sucursal seleccionada.
-        Integer empresaId = compra.getSucursal().getEmpresa().getId();
-        if (!Objects.equals(
-                empresaId,
-                compra.getProveedor().getEmpresa().getId())) {
+        // Recuperar todas las relaciones desde la empresa activa. No se confía
+        // en los objetos enviados por el formulario, solamente en sus IDs.
+        Integer empresaId = empresaContext.getEmpresaIdActual();
+        empresaContext.validarSucursalGerente(compra.getSucursal().getId());
+        Sucursal sucursal = sucursalRepository.findByIdAndEmpresa_Id(
+                compra.getSucursal().getId(), empresaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "La sucursal seleccionada no pertenece a la empresa activa."));
+        Proveedor proveedor = proveedorRepository.findByIdAndEmpresa_Id(
+                compra.getProveedor().getId(), empresaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El proveedor seleccionado no pertenece a la empresa activa."));
+        Empleado empleado = empleadoRepository.findByIdAndSucursal_Empresa_Id(
+                compra.getEmpleado().getId(), empresaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El empleado seleccionado no pertenece a la empresa activa."));
+
+        if (!sucursal.isActiva() || !empleado.isActivo() || !proveedor.isActivo()) {
             throw new IllegalArgumentException(
-                    "El proveedor no pertenece a la empresa de la sucursal."
+                    "La sucursal, el empleado y el proveedor deben estar activos."
             );
         }
-
-        // Validar que el empleado pertenezca a la sucursal.
-        if (!Objects.equals(
-                compra.getSucursal().getId(),
-                compra.getEmpleado().getSucursal().getId())) {
+        if (!Objects.equals(sucursal.getId(), empleado.getSucursal().getId())) {
             throw new IllegalArgumentException(
                     "El empleado no pertenece a la sucursal seleccionada."
             );
         }
+        compra.setSucursal(sucursal);
+        compra.setProveedor(proveedor);
+        compra.setEmpleado(empleado);
 
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal impuesto = BigDecimal.ZERO;
 
         // Calcular los importes de la compra.
         for (DetalleCompra detalle : compra.getDetalles()) {
-            if (detalle.getProducto() == null) {
+            if (detalle.getProducto() == null || detalle.getProducto().getId() == null) {
                 throw new IllegalArgumentException(
                         "Todos los detalles deben tener un producto."
                 );
             }
-            if (!Objects.equals(
-                    empresaId,
-                    detalle.getProducto().getEmpresa().getId())) {
-                throw new IllegalArgumentException(
-                        "Un producto no pertenece a la empresa seleccionada."
-                );
+            Producto producto = productoRepository.findByIdAndEmpresa_Id(
+                    detalle.getProducto().getId(), empresaId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Un producto no pertenece a la empresa activa."));
+            if (!producto.isActivo()) {
+                throw new IllegalArgumentException("No se pueden agregar productos inactivos a una compra.");
             }
+            detalle.setProducto(producto);
             if (detalle.getCantidad() == null
                     || detalle.getCantidad() <= 0) {
                 throw new IllegalArgumentException(
@@ -189,7 +223,8 @@ public class CompraService {
 
     @Transactional
     public void recibirCompra(Integer id) {
-        Compra compra = compraRepository.findById(id)
+        Compra compra = compraRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(c -> empresaContext.esSucursalGerenteActual(c.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La compra con ID " + id + " no existe."
                 ));
@@ -266,7 +301,8 @@ public class CompraService {
 
     @Transactional
     public void delete(Integer id) {
-        Compra compra = compraRepository.findById(id)
+        Compra compra = compraRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
+                .filter(c -> empresaContext.esSucursalGerenteActual(c.getSucursal().getId()))
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La compra con ID " + id + " no existe."
                 ));

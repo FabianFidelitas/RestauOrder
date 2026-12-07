@@ -45,7 +45,12 @@ public class MesaController {
 
         cargarDatos(model);
 
-        model.addAttribute("mesa", new Mesa());
+        Mesa nueva = new Mesa();
+        var sucursalesDisponibles = sucursalService.getSucursales(false);
+        if (!sucursalesDisponibles.isEmpty()) {
+            nueva.setSucursal(sucursalesDisponibles.get(0));
+        }
+        model.addAttribute("mesa", nueva);
 
         return "mesa/listado";
     }
@@ -218,6 +223,7 @@ public class MesaController {
 
     // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
+        model.addAttribute("seccionAdmin", "mesas");
 
         var mesas = mesaService.getMesas();
 
