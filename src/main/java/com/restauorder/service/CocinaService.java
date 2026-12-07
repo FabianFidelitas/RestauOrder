@@ -26,7 +26,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Datos REALES del tablero: no crea pedidos de ejemplo ni modifica el esquema. */
 @Service
 @RequiredArgsConstructor
 public class CocinaService {
@@ -88,7 +87,6 @@ public class CocinaService {
         List<Pedido> pedidos = pedidoRepository
                 .findBySucursal_IdAndEstadoInOrderByFechaHoraAsc(sucursalId, ESTADOS);
 
-        // Traer los detalles de TODOS los pedidos activos en una consulta.
         List<Integer> ids = pedidos.stream().map(Pedido::getId).collect(Collectors.toList());
         Map<Integer, List<DetallePedido>> porPedido = new HashMap<>();
         if (!ids.isEmpty()) {
@@ -133,7 +131,7 @@ public class CocinaService {
                 case "PENDIENTE" -> pendientes.add(tarjeta);
                 case "EN_PREPARACION" -> preparacion.add(tarjeta);
                 case "LISTO" -> listos.add(tarjeta);
-                default -> { /* Solo estados activos, ya filtrados por consulta. */ }
+                default -> {   }
             }
         }
 
@@ -141,7 +139,6 @@ public class CocinaService {
                 demorados, ahora.format(HORA));
     }
 
-    /** Se usa el flujo y validaciones transaccionales del PedidoService ya existente. */
     public void actualizarEstado(Integer idPedido, Integer sucursalId, String estado) {
         if (!"EN_PREPARACION".equals(estado) && !"LISTO".equals(estado)
                 && !"ENTREGADO".equals(estado)) {
@@ -158,7 +155,6 @@ public class CocinaService {
         pedidoService.cambiarEstado(idPedido, estado);
     }
 
-    // ===== Inicio de cocina: estadisticas, actividad y alertas =====
     @Getter
     @AllArgsConstructor
     public static class Actividad {
@@ -202,8 +198,6 @@ public class CocinaService {
         }
 
         LocalDate hoy = LocalDate.now(ZONA);
-        // Los estados ENTREGADO/PAGADO no guardan la hora de entrega.
-        // Por eso solo contamos los pedidos REGISTRADOS hoy que están entregados.
         List<Pedido> hoyPedidos = pedidoRepository
                 .findBySucursal_IdAndFechaHoraBetweenOrderByFechaHoraDesc(
                         sucursalId, hoy.atStartOfDay(), hoy.plusDays(1).atStartOfDay());
@@ -224,7 +218,6 @@ public class CocinaService {
         List<Alerta> alertas = new ArrayList<>();
         int totalAlertas = 0;
         for (Inventario i : inventarioRepository.findInventarioBajoMinimoPorSucursal(sucursalId)) {
-            // Evitar mostrar el mismo producto dos veces si existen datos heredados.
             if (i.getProducto() == null || !i.getProducto().isActivo()) continue;
             totalAlertas++;
             if (alertas.size() < 3) {

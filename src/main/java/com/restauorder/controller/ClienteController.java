@@ -26,7 +26,6 @@ public class ClienteController {
     private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("cliente")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -47,7 +46,6 @@ public class ClienteController {
         return cliente;
     }
 
-    // Mostrar los clientes y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -56,7 +54,6 @@ public class ClienteController {
         return "cliente/listado";
     }
 
-    // Mostrar el formulario para modificar un cliente.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -84,7 +81,6 @@ public class ClienteController {
         }
     }
 
-    // Registrar o modificar un cliente.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("cliente") Cliente cliente,
@@ -148,7 +144,6 @@ public class ClienteController {
         return "redirect:/cliente/listado";
     }
 
-    // Eliminar un cliente.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idCliente") Integer idCliente,
@@ -195,7 +190,6 @@ public class ClienteController {
         return "redirect:/cliente/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "clientes");
 
@@ -206,7 +200,6 @@ public class ClienteController {
 
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

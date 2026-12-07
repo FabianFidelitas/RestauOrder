@@ -17,7 +17,6 @@ public class MovimientoInventarioService {
     private final SucursalRepository sucursalRepository;
     private final EmpresaService empresaContext;
 
-    // Obtener todos los movimientos
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientos() {
         if (empresaContext.esGerente()) {
@@ -26,7 +25,6 @@ public class MovimientoInventarioService {
         return movimientoInventarioRepository.findByInventario_Sucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener un movimiento por su ID
     @Transactional(readOnly = true)
     public MovimientoInventario getMovimiento(Integer id) {
         return movimientoInventarioRepository.findByIdAndInventario_Sucursal_Empresa_Id(
@@ -37,14 +35,12 @@ public class MovimientoInventarioService {
                 ));
     }
 
-    // Obtener movimientos de un producto
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientosPorProducto(Integer idProducto) {
         return getMovimientos().stream()
                 .filter(m -> m.getInventario().getProducto() != null && idProducto.equals(m.getInventario().getProducto().getId())).toList();
     }
 
-    // Obtener movimientos de una sucursal
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientosPorSucursal(Integer idSucursal) {
         empresaContext.validarSucursalGerente(idSucursal);
@@ -55,7 +51,6 @@ public class MovimientoInventarioService {
                 idSucursal, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener movimientos de una empresa
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientosPorEmpresa(Integer idEmpresa) {
         empresaContext.validarEmpresa(idEmpresa);
@@ -65,13 +60,11 @@ public class MovimientoInventarioService {
         return movimientoInventarioRepository.findByInventario_Sucursal_Empresa_Id(idEmpresa);
     }
 
-    // Obtener movimientos por tipo
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientosPorTipo(String tipo) {
         return getMovimientos().stream().filter(m -> tipo.equals(m.getTipo())).toList();
     }
 
-    // Obtener movimientos entre dos fechas
     @Transactional(readOnly = true)
     public List<MovimientoInventario> getMovimientosPorFecha(LocalDateTime fechaInicio,LocalDateTime fechaFin) {
         if (fechaInicio == null || fechaFin == null) {

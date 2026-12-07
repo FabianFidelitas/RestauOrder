@@ -4,6 +4,11 @@ import com.restauorder.domain.Producto;
 import com.restauorder.service.CategoriaService;
 import com.restauorder.service.EmpresaService;
 import com.restauorder.service.ProductoService;
+import com.restauorder.service.Validaciones;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +25,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/producto")
 public class ProductoController {
 
     private final ProductoService productoService;
@@ -28,7 +32,6 @@ public class ProductoController {
     private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("producto")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -43,8 +46,14 @@ public class ProductoController {
         );
     }
 
-    // Mostrar los productos y el formulario de registro.
-    @GetMapping("/listado")
+    @GetMapping("/catalogo/imagenes/producto/{id}")
+    public ResponseEntity<byte[]> imagen(@PathVariable("id") Integer id) {
+        byte[] datos = productoService.obtenerImagen(id);
+        return datos == null ? ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build()
+                : ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_JPEG).body(datos);
+    }
+
+    @GetMapping("/producto/listado")
     public String listado(Model model) {
 
         cargarDatos(model);
@@ -54,8 +63,7 @@ public class ProductoController {
         return "producto/listado";
     }
 
-    // Mostrar el formulario para modificar un producto.
-    @GetMapping("/modificar/{id}")
+    @GetMapping("/producto/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
             Model model,
@@ -82,11 +90,11 @@ public class ProductoController {
         }
     }
 
-    // Registrar o modificar un producto.
-    @PostMapping("/guardar")
+    @PostMapping("/producto/guardar")
     public String guardar(
             @Valid @ModelAttribute("producto") Producto producto,
             BindingResult bindingResult,
+            @RequestParam(name = "archivoImagen", required = false) MultipartFile archivoImagen,
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
@@ -102,7 +110,7 @@ public class ProductoController {
         }
 
         try {
-            productoService.save(producto);
+            productoService.save(producto, Validaciones.leerImagen(archivoImagen));
 
             redirectAttributes.addFlashAttribute(
                     "todoOk",
@@ -146,8 +154,7 @@ public class ProductoController {
         return "redirect:/producto/listado";
     }
 
-    // Eliminar un producto.
-    @PostMapping("/eliminar")
+    @PostMapping("/producto/eliminar")
     public String eliminar(
             @RequestParam("idProducto") Integer idProducto,
             RedirectAttributes redirectAttributes) {
@@ -193,7 +200,6 @@ public class ProductoController {
         return "redirect:/producto/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "productos");
 
@@ -213,7 +219,6 @@ public class ProductoController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

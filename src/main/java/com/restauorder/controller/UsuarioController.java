@@ -35,7 +35,6 @@ public class UsuarioController {
     private final ClienteService clienteService;
     private final MessageSource messageSource;
 
-    // Datos del formulario. No contiene la contraseña almacenada.
     @Getter
     @Setter
     public static class UsuarioFormulario {
@@ -48,8 +47,6 @@ public class UsuarioController {
         private boolean activo = true;
     }
 
-    // Permitir solamente los campos administrables.
-    // El rol lo determina el servicio.
     @InitBinder("usuario")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -62,7 +59,6 @@ public class UsuarioController {
         );
     }
 
-    // Mostrar las cuentas y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -73,7 +69,6 @@ public class UsuarioController {
         return "usuario/listado";
     }
 
-    // Mostrar el formulario de modificación.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -104,7 +99,6 @@ public class UsuarioController {
                 );
             }
 
-            // No copiar la contraseña almacenada al formulario.
             formulario.setContrasena("");
 
             model.addAttribute("usuario", formulario);
@@ -122,7 +116,6 @@ public class UsuarioController {
         }
     }
 
-    // Registrar o modificar una cuenta.
     @PostMapping("/guardar")
     public String guardar(
             @ModelAttribute("usuario") UsuarioFormulario formulario,
@@ -163,8 +156,6 @@ public class UsuarioController {
                 usuario.setCliente(cliente);
             }
 
-            // El servicio valida los datos, recupera las relaciones,
-            // asigna el rol y procesa la contraseña.
             usuarioService.save(usuario);
 
             redirectAttributes.addFlashAttribute(
@@ -212,7 +203,6 @@ public class UsuarioController {
         return "redirect:/usuario/listado";
     }
 
-    // Eliminar una cuenta.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idUsuario") Integer idUsuario,
@@ -262,7 +252,6 @@ public class UsuarioController {
         return "redirect:/usuario/listado";
     }
 
-    // Preparar los datos de las vistas sin incluir contraseñas.
     private void cargarDatos(Model model) {
 
         model.addAttribute("seccionAdmin", "usuarios");
@@ -318,6 +307,7 @@ public class UsuarioController {
             Map<String, Object> datos = new LinkedHashMap<>();
 
             datos.put("id", empleado.getId());
+            datos.put("correo", empleado.getCorreo());
             datos.put(
                     "nombreCompleto",
                     nombreCompleto(
@@ -339,6 +329,7 @@ public class UsuarioController {
             Map<String, Object> datos = new LinkedHashMap<>();
 
             datos.put("id", cliente.getId());
+            datos.put("correo", cliente.getCorreo());
             datos.put(
                     "nombreCompleto",
                     nombreCompleto(
@@ -358,7 +349,6 @@ public class UsuarioController {
         model.addAttribute("clientes", clientes);
     }
 
-    // Construir el nombre que se mostrará en las vistas.
     private String nombreCompleto(
             String nombre,
             String primerApellido,
@@ -372,7 +362,6 @@ public class UsuarioController {
         ).trim();
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

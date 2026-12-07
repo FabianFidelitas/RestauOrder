@@ -29,7 +29,6 @@ public class MesaService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // Obtener todas las mesas.
     @Transactional(readOnly = true)
     public List<Mesa> getMesas() {
         if (empresaContext.esGerente()) {
@@ -38,7 +37,6 @@ public class MesaService {
         return mesaRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener una mesa por ID.
     @Transactional(readOnly = true)
     public Mesa getMesa(Integer id) {
         validarId(id);
@@ -50,7 +48,6 @@ public class MesaService {
                 ));
     }
 
-    // Obtener las mesas de una sucursal.
     @Transactional(readOnly = true)
     public List<Mesa> getMesasPorSucursal(Integer idSucursal) {
         validarId(idSucursal);
@@ -59,7 +56,6 @@ public class MesaService {
         return mesaRepository.findBySucursal_Id(idSucursal);
     }
 
-    // Obtener mesas por sucursal y estado.
     @Transactional(readOnly = true)
     public List<Mesa> getMesasPorSucursalYEstado(
             Integer idSucursal,
@@ -72,7 +68,6 @@ public class MesaService {
         return mesaRepository.findBySucursal_IdAndEstado(idSucursal, estado);
     }
 
-    // Registrar o modificar una mesa.
     @Transactional
     public Mesa save(Mesa mesa) {
 
@@ -125,7 +120,6 @@ public class MesaService {
             validarId(mesa.getId());
             mesaGuardar = obtenerParaActualizar(mesa.getId());
 
-            // Conservar la sucursal para no afectar pedidos anteriores.
             if (!mesaGuardar.getSucursal().getId().equals(idSucursal)) {
                 throw new IllegalArgumentException(
                         "No se puede cambiar la sucursal "
@@ -136,7 +130,6 @@ public class MesaService {
             validarCambioEstado(mesaGuardar, mesa.getEstado());
         }
 
-        // Verificar que el número no esté repetido.
         boolean existe;
 
         if (mesa.getId() == null) {
@@ -158,7 +151,6 @@ public class MesaService {
             );
         }
 
-        // No reemplazar la lista de pedidos.
         mesaGuardar.setNumero(mesa.getNumero());
         mesaGuardar.setCapacidad(mesa.getCapacidad());
         mesaGuardar.setEstado(mesa.getEstado());
@@ -176,7 +168,6 @@ public class MesaService {
         }
     }
 
-    // Cambiar el estado de una mesa.
     @Transactional
     public Mesa cambiarEstado(Integer id, String nuevoEstado) {
 
@@ -192,7 +183,6 @@ public class MesaService {
         return mesaRepository.saveAndFlush(mesa);
     }
 
-    // Desactivar una mesa.
     @Transactional
     public Mesa desactivarMesa(Integer id) {
 
@@ -207,7 +197,6 @@ public class MesaService {
         return mesaRepository.saveAndFlush(mesa);
     }
 
-    // Bloquear primero la sucursal y después la mesa.
     private Mesa obtenerParaActualizar(Integer id) {
 
         Mesa mesa = mesaRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
@@ -222,7 +211,6 @@ public class MesaService {
                 "La sucursal de la mesa no existe."
         ));
 
-        // Recargar el estado actual después de obtener el bloqueo.
         entityManager.refresh(
                 mesa,
                 LockModeType.PESSIMISTIC_WRITE
@@ -231,7 +219,6 @@ public class MesaService {
         return mesa;
     }
 
-    // Una mesa con pedidos abiertos debe permanecer ocupada.
     private void validarCambioEstado(Mesa mesa, String nuevoEstado) {
 
         if (!"OCUPADA".equals(nuevoEstado)
@@ -244,7 +231,6 @@ public class MesaService {
         }
     }
 
-    // Consultar los pedidos de la sucursal y buscar los de esta mesa.
     private boolean tienePedidosAbiertos(Mesa mesa) {
 
         List<Pedido> pedidos = pedidoRepository.findBySucursal_Id(
@@ -264,7 +250,6 @@ public class MesaService {
         return false;
     }
 
-    // Validar los estados permitidos.
     private void validarSucursalEmpresa(Integer idSucursal) {
         empresaContext.validarSucursalGerente(idSucursal);
         Sucursal sucursal = sucursalRepository.findByIdAndEmpresa_Id(

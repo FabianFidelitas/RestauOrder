@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Panel de gerencia. El gerente permanece ligado a una empresa y cambia únicamente de sucursal. */
 @Controller
 @RequestMapping("/gerente")
 @RequiredArgsConstructor
@@ -57,7 +56,6 @@ public class GerenteController {
         }
     }
 
-    /** Vista propia del gerente: pedidos únicamente de la sucursal activa en su sesión. */
     @GetMapping("/pedidos")
     public String pedidos(@RequestParam(value = "estado", required = false) String estado,
                           Model model, RedirectAttributes redirectAttributes) {

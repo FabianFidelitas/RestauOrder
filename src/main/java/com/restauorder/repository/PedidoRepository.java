@@ -12,11 +12,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
     public List<Pedido> findByEstado(String estado);
 
-    // Pedidos que aparecen en el tablero de cocina, ordenados por hora de registro.
     List<Pedido> findBySucursal_IdAndEstadoInOrderByFechaHoraAsc(
             Integer sucursalId, Collection<String> estados);
 
-    // Pedidos creados en un día, filtrados por sucursal.
     List<Pedido> findBySucursal_IdAndFechaHoraBetweenOrderByFechaHoraDesc(
             Integer sucursalId, LocalDateTime inicio, LocalDateTime fin);
 

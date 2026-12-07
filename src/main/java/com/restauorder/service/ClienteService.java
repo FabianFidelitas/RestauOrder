@@ -24,13 +24,11 @@ public class ClienteService {
     private final Validator validator;
     private final EmpresaService empresaContext;
 
-    // Obtener todos los clientes.
     @Transactional(readOnly = true)
     public List<Cliente> getClientes() {
         return clienteRepository.findByEmpresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener un cliente por ID.
     @Transactional(readOnly = true)
     public Optional<Cliente> getCliente(Integer id) {
         if (id == null) {
@@ -41,7 +39,6 @@ public class ClienteService {
         return clienteRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener los clientes de una empresa.
     @Transactional(readOnly = true)
     public List<Cliente> getClientesPorEmpresa(Integer empresaId) {
         if (empresaId == null) {
@@ -53,7 +50,6 @@ public class ClienteService {
         return clienteRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Registrar o modificar un cliente.
     @Transactional
     public void save(Cliente cliente) {
         if (cliente == null) {
@@ -61,7 +57,6 @@ public class ClienteService {
                     "Debe proporcionar los datos del cliente."
             );
         }
-        // Recuperar el registro existente cuando sea una modificación.
         Cliente clienteGuardar;
 
         if (cliente.getId() == null) {
@@ -73,15 +68,12 @@ public class ClienteService {
                     ));
         }
 
-        // Validar que se haya seleccionado una empresa.
         Integer empresaId = empresaContext.getEmpresaIdActual();
-        // Recuperar la empresa completa.
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
 
-        // Conservar la empresa de los clientes existentes.
         if (clienteGuardar.getId() != null
                 && !clienteGuardar.getEmpresa().getId().equals(empresaId)) {
             throw new IllegalArgumentException(
@@ -89,7 +81,6 @@ public class ClienteService {
             );
         }
 
-        // Limpiar los textos antes de validarlos.
         String nombre = limpiarTexto(cliente.getNombre());
         String primerApellido = limpiarTexto(cliente.getPrimerApellido());
         String segundoApellido = limpiarTexto(cliente.getSegundoApellido());
@@ -97,8 +88,6 @@ public class ClienteService {
         String correo = limpiarTexto(cliente.getCorreo());
         String identificacion = limpiarTexto(cliente.getIdentificacion());
 
-        // Preparar únicamente los datos que se pueden modificar.
-        // No se reemplaza el usuario ni los pedidos del cliente.
         Cliente datos = new Cliente();
         datos.setEmpresa(empresa);
         datos.setNombre(nombre);
@@ -107,7 +96,6 @@ public class ClienteService {
         datos.setTelefono(telefono);
         datos.setCorreo(correo);
         datos.setIdentificacion(identificacion);
-        // Aplicar las validaciones declaradas en Cliente.java.
         Set<ConstraintViolation<Cliente>> errores =
                 validator.validate(datos);
 
@@ -117,8 +105,6 @@ public class ClienteService {
             );
         }
 
-        // Mantener la regla existente:
-        // una identificación no puede repetirse entre clientes.
         if (identificacion != null) {
             boolean identificacionExiste;
 
@@ -141,7 +127,6 @@ public class ClienteService {
                 );
             }
         }
-        // Actualizar solamente los campos permitidos.
         clienteGuardar.setEmpresa(empresa);
         clienteGuardar.setNombre(nombre);
         clienteGuardar.setPrimerApellido(primerApellido);
@@ -152,7 +137,6 @@ public class ClienteService {
         clienteRepository.save(clienteGuardar);
     }
 
-    // Eliminar un cliente.
     @Transactional
     public void delete(Integer id) {
         if (id == null) {

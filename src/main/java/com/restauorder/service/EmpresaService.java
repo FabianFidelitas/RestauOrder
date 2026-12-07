@@ -52,7 +52,6 @@ public class EmpresaService {
                 .anyMatch(a -> "ROLE_GERENTE".equals(a.getAuthority()));
     }
 
-    /** Empresa fija del gerente: se obtiene de la sucursal asignada a su empleado. */
     public Optional<Integer> getEmpresaIdAsignadaAlUsuarioOptional() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
@@ -68,7 +67,6 @@ public class EmpresaService {
         return empresaRepository.findByIdAndActivaTrue(empresaId).map(Empresa::getId);
     }
 
-    /** Sucursales activas dentro de la única empresa asignada al gerente. */
     @Transactional(readOnly = true)
     public List<Sucursal> getSucursalesDisponiblesGerente() {
         if (!esGerente()) {
@@ -79,7 +77,6 @@ public class EmpresaService {
         return sucursalRepository.findByEmpresa_IdAndActivaTrue(empresaId);
     }
 
-    /** Cambia la sucursal de trabajo del gerente sin cambiar su empresa asignada. */
     public void seleccionarSucursalGerente(Integer sucursalId) {
         if (!esGerente()) {
             throw new AccessDeniedException("Solo un gerente puede cambiar la sucursal activa.");
@@ -96,7 +93,6 @@ public class EmpresaService {
         request.getSession(true).setAttribute(SESSION_SUCURSAL_GERENTE_ID, sucursal.getId());
     }
 
-    /** Sucursal escogida por el gerente, validada contra su empresa fija. */
     public Optional<Integer> getSucursalGerenteActualIdOptional() {
         if (!esGerente()) return Optional.empty();
         HttpSession session = request.getSession(false);
@@ -128,7 +124,6 @@ public class EmpresaService {
         return getSucursalGerenteActualIdOptional().isPresent();
     }
 
-    /** En operaciones de gerente, el identificador debe coincidir con la sucursal seleccionada. */
     public void validarSucursalGerente(Integer sucursalId) {
         if (esGerente() && (sucursalId == null || !sucursalId.equals(getSucursalGerenteActualId()))) {
             throw new AccessDeniedException("No tiene permiso para consultar o modificar datos de otra sucursal.");
@@ -140,10 +135,6 @@ public class EmpresaService {
                 && getSucursalGerenteActualIdOptional().filter(sucursalId::equals).isPresent());
     }
 
-    /**
-     * Sucursal operativa asignada al usuario autenticado.
-     * Se utiliza en módulos que no permiten cambiar de sucursal desde la interfaz.
-     */
     @Transactional(readOnly = true)
     public Optional<Sucursal> getSucursalAsignadaAlUsuarioOptional() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -167,10 +158,6 @@ public class EmpresaService {
                 .filter(Sucursal::isActiva);
     }
 
-    /**
-     * Evita que un usuario operativo consulte o actualice pedidos de otra sucursal
-     * manipulando el parámetro sucursalId. El administrador conserva el selector.
-     */
     public void validarSucursalCocina(Integer sucursalId) {
         if (esAdministrador()) {
             return;
@@ -260,8 +247,6 @@ public class EmpresaService {
         }
     }
 
-    // Desde los módulos operativos solo se expone la empresa de la sesión.
-    // El selector global de ROLE_ADMIN usa getEmpresasActivas().
     @Transactional(readOnly = true)
     public List<Empresa> getEmpresas(boolean activa) {
         Empresa actual = this.getEmpresaActualOptional().orElseThrow(() ->
@@ -289,7 +274,6 @@ public class EmpresaService {
         return empresaRepository.findById(id);
     }
 
-    // Registrar o modificar una empresa.
     @Transactional
     public void save(Empresa empresa) {
 
@@ -305,7 +289,6 @@ public class EmpresaService {
                 : empresaRepository.findById(empresa.getId()).orElseThrow(() ->
                         new IllegalArgumentException("La empresa que desea editar ya no existe."));
 
-        // Limpiar los textos recibidos.
         String descripcion = limpiarTexto(empresa.getDescripcion());
         String nombreEmpresa = limpiarTexto(empresa.getNombreEmpresa());
         String cedulaJuridica = limpiarTexto(empresa.getCedulaJuridica());
@@ -317,7 +300,6 @@ public class EmpresaService {
             moneda = moneda.toUpperCase(Locale.ROOT);
         }
 
-        // Validar los datos antes de modificar el registro existente.
         Empresa datos = new Empresa();
 
         datos.setDescripcion(descripcion);
@@ -337,8 +319,6 @@ public class EmpresaService {
             );
         }
 
-        // Actualizar únicamente los campos permitidos.
-        // Se conservan las relaciones existentes.
         empresaGuardar.setDescripcion(descripcion);
         empresaGuardar.setNombreEmpresa(nombreEmpresa);
         empresaGuardar.setCedulaJuridica(cedulaJuridica);
@@ -360,7 +340,6 @@ public class EmpresaService {
         }
     }
 
-    // Eliminar una empresa.
     @Transactional
     public void delete(Integer id) {
 

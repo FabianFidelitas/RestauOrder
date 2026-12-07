@@ -1,5 +1,4 @@
 (() => {
-    // Validación de caja antes de enviar; el servicio vuelve a validar en el servidor.
     const formularioPago = document.getElementById('formPago');
     if (formularioPago) {
         const monto = document.getElementById('montoPago');

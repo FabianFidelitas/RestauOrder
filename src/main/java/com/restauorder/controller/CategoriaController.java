@@ -3,6 +3,11 @@ package com.restauorder.controller;
 import com.restauorder.domain.Categoria;
 import com.restauorder.service.CategoriaService;
 import com.restauorder.service.EmpresaService;
+import com.restauorder.service.Validaciones;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -19,14 +24,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/categoria")
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
     private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("categoria")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -37,16 +40,21 @@ public class CategoriaController {
         );
     }
 
-    // Mostrar las categorías y el formulario de registro.
-    @GetMapping("/listado")
+    @GetMapping("/catalogo/imagenes/categoria/{id}")
+    public ResponseEntity<byte[]> imagen(@PathVariable("id") Integer id) {
+        byte[] datos = categoriaService.obtenerImagen(id);
+        return datos == null ? ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build()
+                : ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_JPEG).body(datos);
+    }
+
+    @GetMapping("/categoria/listado")
     public String listado(Model model) {
         cargarDatos(model);
         model.addAttribute("categoria", new Categoria());
         return "categoria/listado";
     }
 
-    // Mostrar el formulario para modificar una categoría.
-    @GetMapping("/modificar/{id}")
+    @GetMapping("/categoria/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
             Model model,
@@ -69,11 +77,11 @@ public class CategoriaController {
         }
     }
 
-    // Registrar o modificar una categoría.
-    @PostMapping("/guardar")
+    @PostMapping("/categoria/guardar")
     public String guardar(
             @Valid @ModelAttribute("categoria") Categoria categoria,
             BindingResult bindingResult,
+            @RequestParam(name = "archivoImagen", required = false) MultipartFile archivoImagen,
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
@@ -88,7 +96,7 @@ public class CategoriaController {
         }
 
         try {
-            categoriaService.save(categoria);
+            categoriaService.save(categoria, Validaciones.leerImagen(archivoImagen));
             redirectAttributes.addFlashAttribute(
                     "todoOk",
                     mensaje(
@@ -130,8 +138,7 @@ public class CategoriaController {
         return "redirect:/categoria/listado";
     }
 
-    // Eliminar una categoría.
-    @PostMapping("/eliminar")
+    @PostMapping("/categoria/eliminar")
     public String eliminar(
             @RequestParam("idCategoria") Integer idCategoria,
             RedirectAttributes redirectAttributes) {
@@ -176,7 +183,6 @@ public class CategoriaController {
         return "redirect:/categoria/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "categorias");
         var categorias = categoriaService.getCategorias();
@@ -186,7 +192,6 @@ public class CategoriaController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
         return messageSource.getMessage(
                 codigo,

@@ -74,7 +74,6 @@ public class CompraService {
         return getCompras().stream().filter(c -> estado.equals(c.getEstado())).toList();
     }
 
-    // Anular una compra que todavía no fue recibida.
     @Transactional
     public void anularCompra(Integer id) {
 
@@ -117,8 +116,6 @@ public class CompraService {
             );
         }
 
-        // Recuperar todas las relaciones desde la empresa activa. No se confía
-        // en los objetos enviados por el formulario, solamente en sus IDs.
         Integer empresaId = empresaContext.getEmpresaIdActual();
         empresaContext.validarSucursalGerente(compra.getSucursal().getId());
         Sucursal sucursal = sucursalRepository.findByIdAndEmpresa_Id(
@@ -151,7 +148,6 @@ public class CompraService {
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal impuesto = BigDecimal.ZERO;
 
-        // Calcular los importes de la compra.
         for (DetalleCompra detalle : compra.getDetalles()) {
             if (detalle.getProducto() == null || detalle.getProducto().getId() == null) {
                 throw new IllegalArgumentException(
@@ -198,7 +194,6 @@ public class CompraService {
             impuesto = impuesto.add(impuestoDetalle);
         }
 
-        // Guardar los totales.
         compra.setSubtotal(
                 subtotal.setScale(2, RoundingMode.HALF_UP)
         );
@@ -211,10 +206,8 @@ public class CompraService {
         compra.setFechaHora(LocalDateTime.now());
         compra.setEstado("REGISTRADA");
 
-        // Guardar primero la compra.
         compraRepository.save(compra);
 
-        // Guardar los detalles relacionados.
         for (DetalleCompra detalle : compra.getDetalles()) {
             detalle.setCompra(compra);
             detalleCompraRepository.save(detalle);
@@ -247,12 +240,10 @@ public class CompraService {
             );
         }
 
-        // Recorrer los productos de la compra.
         for (DetalleCompra detalle : detalles) {
             Integer sucursalId = compra.getSucursal().getId();
             Integer productoId = detalle.getProducto().getId();
 
-            // Buscar el inventario de la sucursal y producto.
             Inventario inventario = inventarioRepository
                     .findBySucursal_IdAndProducto_Id(
                             sucursalId,
@@ -260,7 +251,6 @@ public class CompraService {
                     )
                     .orElse(null);
 
-            // Si no existe, crear un registro de inventario.
             if (inventario == null) {
 
                 inventario = new Inventario();
@@ -270,14 +260,11 @@ public class CompraService {
                 inventario.setStockMinimo(0);
             }
 
-            // Obtener las existencias anteriores.
             int stockAnterior = inventario.getExistencias();
 
-            // Aumentar las existencias.
             int stockNuevo = stockAnterior + detalle.getCantidad();
             inventario.setExistencias(stockNuevo);
             inventarioRepository.save(inventario);
-            // Registrar el movimiento de inventario.
             MovimientoInventario movimiento
                     = new MovimientoInventario();
 
@@ -294,7 +281,6 @@ public class CompraService {
             );
             movimientoInventarioRepository.save(movimiento);
         }
-        // Actualizar el estado de la compra.
         compra.setEstado("RECIBIDA");
         compraRepository.save(compra);
     }
@@ -313,14 +299,12 @@ public class CompraService {
         }
 
         try {
-            // Eliminar primero los detalles.
             List<DetalleCompra> detalles
                     = detalleCompraRepository.findByCompra_Id(id);
 
             detalleCompraRepository.deleteAll(detalles);
             detalleCompraRepository.flush();
 
-            // Eliminar la compra.
             compraRepository.delete(compra);
             compraRepository.flush();
 

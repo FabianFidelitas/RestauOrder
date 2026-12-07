@@ -26,7 +26,6 @@ public class InventarioController {
     private final SucursalService sucursalService;
     private final MessageSource messageSource;
 
-    // Mostrar el inventario y permitir filtros.
     @GetMapping("/listado")
     public String listado(
             @RequestParam(value = "sucursalId", required = false)
@@ -70,7 +69,6 @@ public class InventarioController {
         }
     }
 
-    // Mostrar el formulario para ajustar existencias.
     @GetMapping("/ajustar/{id}")
     public String mostrarAjuste(
             @PathVariable("id") Integer id,
@@ -105,7 +103,6 @@ public class InventarioController {
         }
     }
 
-    // Registrar una entrada o salida manual.
     @PostMapping("/ajustar")
     public String ajustar(
             @RequestParam("idInventario") Integer idInventario,
@@ -171,7 +168,6 @@ public class InventarioController {
         return "redirect:/inventario/listado";
     }
 
-    // Actualizar el stock mínimo.
     @PostMapping("/stockMinimo")
     public String actualizarStockMinimo(
             @RequestParam("idInventario") Integer idInventario,
@@ -213,7 +209,6 @@ public class InventarioController {
         return "redirect:/inventario/listado";
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

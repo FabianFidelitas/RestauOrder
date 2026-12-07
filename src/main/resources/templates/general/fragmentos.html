@@ -26,7 +26,6 @@
 </defs>
 </svg>
 
-<!-- Header Inicial -->
 <header th:fragment="header" class="marca-restaurante">
     <a class="marca-enlace" th:href="@{/}" href="/" aria-label="RestauOrder, inicio">
         <span class="marca-simbolo" aria-hidden="true">R!</span>
@@ -34,7 +33,6 @@
     </a>
 </header>
 
-<!-- Footer Inicial -->
 <footer th:fragment="footer" class="pie-acceso">RestauOrder <span aria-hidden="true">·</span> Una mejor experiencia, en cada pedido.</footer>
 <section th:fragment="avisos">
     <div class="modal fade" id="ayudaAcceso" tabindex="-1" aria-labelledby="tituloAyuda" aria-hidden="true">
@@ -53,7 +51,6 @@
 
 
 
-<!-- Perfil persistente del usuario autenticado. Se reutiliza en las barras laterales de todos los módulos. -->
 <div th:fragment="perfilUsuario(compacto)" class="ro-perfil-usuario"
      th:classappend="${compacto} ? ' ro-perfil-compacto' : ''">
     <button type="button" class="ro-perfil-trigger" data-bs-toggle="modal" data-bs-target="#modalPerfilUsuario"
@@ -67,7 +64,6 @@
     </button>
 </div>
 
-<!-- Modal renderizado fuera de la barra lateral para evitar recortes por overflow o menús móviles. -->
 <section th:fragment="modalPerfilUsuario">
     <div class="modal fade ro-perfil-modal" id="modalPerfilUsuario" tabindex="-1"
          aria-labelledby="tituloModalPerfilUsuario" aria-hidden="true">
@@ -103,7 +99,6 @@
     </div>
 </section>
 
-<!-- Navegación transversal para ADMIN y GERENTE. El gerente mantiene su empresa y sucursal activas. -->
 <nav th:fragment="navegacionAdministrador(seccion)" th:if="${esAdministrador or esGerente}" class="ro-admin-nav-wrap" aria-label="Áreas de RestauOrder">
     <a th:href="@{${rutaInicioPanel}}" th:classappend="${seccion == 'administracion'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'administracion' ? 'page' : null}" th:text="${esGerente ? 'Gerencia' : 'Administración'}">Administración</a>
     <a th:href="@{/cocina/inicio}" th:classappend="${seccion == 'cocina'} ? ' activo' : ''" th:attr="aria-current=${seccion == 'cocina' ? 'page' : null}">Cocina</a>

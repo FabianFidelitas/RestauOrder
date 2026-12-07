@@ -1,15 +1,20 @@
 package com.restauorder.controller;
 
+import com.restauorder.service.EmpresaService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ui.Model;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
+@RequiredArgsConstructor
 public class IndexController {
 
-    // Mostrar únicamente la vista inicial.
+    private final EmpresaService empresaService;
     @GetMapping({"/", "/login"})
-    public String inicio() {
+    public String inicio(Model model) {
+        model.addAttribute("empresasActivas", empresaService.getEmpresasActivas());
         return "index";
     }
 
@@ -34,7 +39,6 @@ public class IndexController {
         if (permisos.stream().anyMatch(p -> p.getAuthority().equals("ROLE_MESERO"))) {
             return "redirect:/mesero/tablero";
         }
-        // Las cuentas CLIENTE continúan entrando al menú público autenticado.
         return "redirect:/menu/menu";
     }
 }

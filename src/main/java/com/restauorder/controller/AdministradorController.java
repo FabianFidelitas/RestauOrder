@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Panel principal y selector de empresa para usuarios ADMIN. */
 @Controller
 @RequestMapping("/administrador")
 @RequiredArgsConstructor
@@ -59,11 +58,6 @@ public class AdministradorController {
     }
 
 
-    /**
-     * Vista propia del administrador para supervisar pedidos de todas las
-     * sucursales de la empresa seleccionada. Gerente y roles operativos
-     * continúan utilizando /pedido/listado.
-     */
     @GetMapping("/pedidos")
     public String pedidos(
             @RequestParam(value = "estado", required = false) String estado,
@@ -79,7 +73,6 @@ public class AdministradorController {
                             empresaContext.getEmpresaIdActual(), estadoFiltro);
 
             if (sucursalId != null) {
-                // Valida que la sucursal pertenezca a la empresa actualmente seleccionada.
                 sucursalService.getSucursal(sucursalId).orElseThrow(() ->
                         new IllegalArgumentException("La sucursal seleccionada no pertenece a la empresa activa."));
                 pedidos = pedidos.stream()
@@ -117,7 +110,6 @@ public class AdministradorController {
         }
     }
 
-    /** Actualiza el estado de un pedido desde la vista exclusiva del administrador. */
     @PostMapping("/pedidos/cambiar-estado")
     public String cambiarEstadoPedido(
             @RequestParam("idPedido") Integer idPedido,

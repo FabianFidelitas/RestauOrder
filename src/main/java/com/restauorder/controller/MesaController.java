@@ -27,7 +27,6 @@ public class MesaController {
     private final SucursalService sucursalService;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("mesa")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -39,7 +38,6 @@ public class MesaController {
         );
     }
 
-    // Mostrar las mesas y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -55,7 +53,6 @@ public class MesaController {
         return "mesa/listado";
     }
 
-    // Mostrar el formulario para modificar una mesa.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -80,7 +77,6 @@ public class MesaController {
         }
     }
 
-    // Registrar o modificar una mesa.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("mesa") Mesa mesa,
@@ -144,7 +140,6 @@ public class MesaController {
         return "redirect:/mesa/listado";
     }
 
-    // Cambiar el estado de una mesa.
     @PostMapping("/cambiarEstado")
     public String cambiarEstado(
             @RequestParam("idMesa") Integer idMesa,
@@ -183,7 +178,6 @@ public class MesaController {
         return "redirect:/mesa/listado";
     }
 
-    // Desactivar una mesa.
     @PostMapping("/desactivar")
     public String desactivar(
             @RequestParam("idMesa") Integer idMesa,
@@ -221,7 +215,6 @@ public class MesaController {
         return "redirect:/mesa/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "mesas");
 
@@ -246,7 +239,6 @@ public class MesaController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

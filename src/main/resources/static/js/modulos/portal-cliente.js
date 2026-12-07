@@ -1,5 +1,3 @@
-// RestauOrder - Carrito, filtros y envío de pedidos reales al servidor.
-// El servidor vuelve a validar precios, sucursal, productos y existencias antes de guardar.
 document.addEventListener("DOMContentLoaded", function () {
     "use strict";
 
@@ -75,14 +73,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const impuestoLinea = (precio, cantidad, porcentaje) =>
         Math.round((precio * cantidad * porcentaje / 100 + Number.EPSILON) * 100) / 100;
 
-    // Los favoritos son una preferencia de la interfaz, NO se escriben en MySQL.
     try {
         const guardados = JSON.parse(localStorage.getItem(claveFavoritos) || "[]");
         if (Array.isArray(guardados)) guardados.forEach(id => favoritos.add(String(id)));
-    } catch (_) { /* El catálogo funciona aunque no haya almacenamiento local. */ }
+    } catch (_) {   }
     function guardarFavoritos() {
         try { localStorage.setItem(claveFavoritos, JSON.stringify([...favoritos])); }
-        catch (_) { /* Ignorar entornos sin localStorage. */ }
+        catch (_) {   }
     }
 
     const sucursal = formConfirmar.elements.sucursalId.value;
@@ -175,7 +172,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 mostrarPedido();
             }
         });
-        // El ícono favorito se dibuja sobre la imagen, igual que en la referencia.
         const favorito = textoElemento("button", "pc-favorito", "♡");
         favorito.type = "button";
         favorito.title = "Guardar en favoritos";
@@ -195,7 +191,6 @@ document.addEventListener("DOMContentLoaded", function () {
         dibujarFavorito();
     });
 
-    // Los filtros se ejecutan solo sobre productos recibidos desde Thymeleaf.
     function filtrar() {
         let visibles = 0;
         const consulta = normalizar(buscar.value.trim());
@@ -238,7 +233,6 @@ document.addEventListener("DOMContentLoaded", function () {
         filtrar();
     }));
 
-    // Menú lateral responsive y acceso al panel de pedido.
     function cerrarLateral() {
         document.getElementById("adSidebar").classList.remove("ad-open");
     }
@@ -253,7 +247,6 @@ document.addEventListener("DOMContentLoaded", function () {
         verPedido();
     }));
 
-    // Continuar presenta el resumen y prepara la confirmación del pedido real.
     btnContinuar.addEventListener("click", () => {
         if (!carrito.size) return;
         const contenedor = document.getElementById("resumenLineas");

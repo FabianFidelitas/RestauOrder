@@ -38,14 +38,12 @@ public class PagoService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // Obtener todos los pagos.
     @Transactional(readOnly = true)
     public List<Pago> getPagos() {
         return pagoRepository.findByPedido_Sucursal_Empresa_Id(empresaContext.getEmpresaIdActual()).stream()
                 .filter(p -> empresaContext.esSucursalGerenteActual(p.getPedido().getSucursal().getId())).toList();
     }
 
-    // Obtener un pago por ID.
     @Transactional(readOnly = true)
     public Pago getPago(Integer id) {
         validarId(id);
@@ -57,7 +55,6 @@ public class PagoService {
                 ));
     }
 
-    // Obtener los pagos de un pedido.
     @Transactional(readOnly = true)
     public List<Pago> getPagosPorPedido(Integer idPedido) {
         validarId(idPedido);
@@ -68,7 +65,6 @@ public class PagoService {
         return pagoRepository.findByPedido_Id(idPedido);
     }
 
-    // Obtener pagos por método.
     @Transactional(readOnly = true)
     public List<Pago> getPagosPorMetodo(String metodoPago) {
         validarMetodo(metodoPago);
@@ -76,7 +72,6 @@ public class PagoService {
         return getPagos().stream().filter(p -> metodoPago.equals(p.getMetodoPago())).toList();
     }
 
-    // Registrar un pago total o parcial.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Pago registrarPago(
             Integer idPedido,
@@ -94,15 +89,12 @@ public class PagoService {
                 ));
         empresaContext.validarSucursalGerente(pedido.getSucursal().getId());
 
-        // Bloquear primero la sucursal para coordinar
-        // las operaciones relacionadas con sus mesas.
         sucursalRepository.buscarParaActualizar(
                 pedido.getSucursal().getId()
         ).orElseThrow(() -> new IllegalStateException(
                 "La sucursal del pedido no existe."
         ));
 
-        // Bloquear y recargar el pedido antes de calcular el saldo.
         entityManager.refresh(
                 pedido,
                 LockModeType.PESSIMISTIC_WRITE
@@ -120,8 +112,6 @@ public class PagoService {
             );
         }
 
-        // Mantener el flujo:
-        // PENDIENTE -> EN_PREPARACION -> LISTO -> ENTREGADO -> PAGADO.
         if (!"ENTREGADO".equals(pedido.getEstado())) {
             throw new IllegalStateException(
                     "El pedido debe estar entregado "
@@ -137,7 +127,6 @@ public class PagoService {
             );
         }
 
-        // Si no se indica propina, utilizar cero.
         BigDecimal propinaGuardar =
                 propina == null ? BigDecimal.ZERO : propina;
 
@@ -150,7 +139,6 @@ public class PagoService {
         pago.setFechaHora(LocalDateTime.now());
         pago.setReferencia(limpiarTexto(referencia));
 
-        // Aplicar las validaciones de Pago.java.
         Set<ConstraintViolation<Pago>> errores =
                 validator.validate(pago);
 
@@ -160,7 +148,6 @@ public class PagoService {
             );
         }
 
-        // Consultar pagos confirmados después de obtener el bloqueo.
         List<Pago> pagosAnteriores =
                 pagoRepository.findByPedido_Id(idPedido);
 
@@ -187,7 +174,6 @@ public class PagoService {
             );
         }
 
-        // Guardar importes con dos decimales.
         pago.setMonto(monto.setScale(2));
         pago.setPropina(propinaGuardar.setScale(2));
 
@@ -195,7 +181,6 @@ public class PagoService {
 
         BigDecimal nuevoTotalPagado = totalPagado.add(pago.getMonto());
 
-        // Un pago parcial mantiene el pedido en ENTREGADO.
         if (nuevoTotalPagado.compareTo(pedido.getTotal()) == 0) {
 
             pedido.setEstado("PAGADO");
@@ -207,7 +192,6 @@ public class PagoService {
         return pagoGuardado;
     }
 
-    // Liberar la mesa si no tiene otros pedidos abiertos.
     private void liberarMesaSiCorresponde(Pedido pedido) {
 
         if (pedido.getMesa() == null) {
@@ -240,14 +224,12 @@ public class PagoService {
             }
         }
 
-        // No sobrescribir otros estados, como INACTIVA o RESERVADA.
         if ("OCUPADA".equals(mesa.getEstado())) {
             mesa.setEstado("DISPONIBLE");
             mesaRepository.save(mesa);
         }
     }
 
-    // Validar los métodos permitidos.
     private void validarMetodo(String metodoPago) {
 
         if (!"EFECTIVO".equals(metodoPago)

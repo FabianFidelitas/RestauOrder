@@ -1,4 +1,3 @@
-/* Cocina: filtros, reloj y refresco del tablero. Los cambios de estado son POST reales. */
 (function () {
     "use strict";
     const tablero = document.getElementById("tableroCocina");
@@ -12,7 +11,7 @@
 
     try {
         filtro = sessionStorage.getItem("ckFiltro") || "TODOS";
-    } catch (e) { /* El tablero también funciona si el navegador bloquea el almacenamiento. */ }
+    } catch (e) {   }
 
     Object.keys(contadorPorTipo).forEach(function (tipo) {
         const el = document.getElementById(contadorPorTipo[tipo]);
@@ -55,7 +54,6 @@
         });
     }
 
-    // El botón POST se deshabilita al enviar para evitar clics repetidos.
     document.querySelectorAll(".ck-form-estado").forEach(function (form) {
         form.addEventListener("submit", function () {
             const button = form.querySelector("button[type='submit']");
@@ -63,7 +61,6 @@
         });
     });
 
-    // Actualiza el tiempo transcurrido de cada comanda sin añadir fecha/hora al encabezado.
     function actualizarTiemposPedidos() {
         const ahora = new Date();
         tarjetas.forEach(function (t) {

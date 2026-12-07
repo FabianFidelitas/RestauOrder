@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +30,15 @@ public class ProductoService {
     private final CategoriaRepository categoriaRepository;
     private final Validator validator;
     private final EmpresaService empresaContext;
+    private final JdbcTemplate jdbc;
 
-    // Obtener todos los productos o solamente los activos.
+    @Transactional(readOnly = true)
+    public byte[] obtenerImagen(Integer id) {
+        return jdbc.query("SELECT imagen FROM producto WHERE id=? AND empresa_id=? AND imagen IS NOT NULL",
+                rs -> rs.next() ? rs.getBytes(1) : null, id, empresaContext.getEmpresaIdActual());
+    }
+
+
     @Transactional(readOnly = true)
     public List<Producto> getProductos(boolean activo) {
         Integer empresaId = empresaContext.getEmpresaIdActual();
@@ -38,14 +46,12 @@ public class ProductoService {
                 : productoRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Obtener un producto por ID.
     @Transactional(readOnly = true)
     public Optional<Producto> getProducto(Integer id) {
         validarId(id);
         return productoRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener productos de una empresa.
     @Transactional(readOnly = true)
     public List<Producto> getProductosPorEmpresa(Integer empresaId) {
         validarId(empresaId);
@@ -53,7 +59,6 @@ public class ProductoService {
         return productoRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Obtener productos activos de una empresa.
     @Transactional(readOnly = true)
     public List<Producto> getProductosActivosPorEmpresa(
             Integer empresaId) {
@@ -63,7 +68,6 @@ public class ProductoService {
         return productoRepository.findByEmpresa_IdAndActivoTrue(empresaId);
     }
 
-    // Obtener productos de una categoría.
     @Transactional(readOnly = true)
     public List<Producto> getProductosPorCategoria(Integer categoriaId) {
         validarId(categoriaId);
@@ -72,7 +76,6 @@ public class ProductoService {
                 .filter(p -> p.getCategoria() != null && categoriaId.equals(p.getCategoria().getId())).toList();
     }
 
-    // Obtener productos activos de una categoría.
     @Transactional(readOnly = true)
     public List<Producto> getProductosActivosPorCategoria(
             Integer categoriaId) {
@@ -83,9 +86,13 @@ public class ProductoService {
                 .filter(p -> p.getCategoria() != null && categoriaId.equals(p.getCategoria().getId())).toList();
     }
 
-    // Registrar o modificar un producto.
     @Transactional
     public void save(Producto producto) {
+        save(producto, null);
+    }
+
+    @Transactional
+    public void save(Producto producto, byte[] imagen) {
 
         if (producto == null) {
             throw new IllegalArgumentException(
@@ -107,7 +114,6 @@ public class ProductoService {
                     ));
         }
 
-        // Validar los identificadores de las relaciones.
         if (producto.getCategoria() == null
                 || producto.getCategoria().getId() == null) {
             throw new IllegalArgumentException(
@@ -116,12 +122,14 @@ public class ProductoService {
         }
 
         Integer empresaId = empresaContext.getEmpresaIdActual();
+        if (producto.getEmpresa() != null && !empresaId.equals(producto.getEmpresa().getId())) {
+            throw new IllegalArgumentException("La empresa activa cambió. Vuelva a abrir el formulario.");
+        }
         Integer categoriaId = producto.getCategoria().getId();
 
         validarId(empresaId);
         validarId(categoriaId);
 
-        // Recuperar las relaciones desde la base de datos.
         Empresa empresa = empresaRepository.findByIdAndActivaTrue(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
@@ -132,7 +140,6 @@ public class ProductoService {
                         "La categoría seleccionada no existe."
                 ));
 
-        // Comprobar que la categoría pertenezca a la empresa.
         if (!Objects.equals(
                 empresa.getId(),
                 categoria.getEmpresa().getId())) {
@@ -142,7 +149,6 @@ public class ProductoService {
             );
         }
 
-        // Conservar la empresa de un producto existente.
         if (productoGuardar.getId() != null
                 && !Objects.equals(
                         productoGuardar.getEmpresa().getId(),
@@ -156,7 +162,6 @@ public class ProductoService {
         String nombre = limpiarTexto(producto.getNombre());
         String descripcion = limpiarTexto(producto.getDescripcion());
 
-        // Validar antes de modificar el registro existente.
         Producto datos = new Producto();
 
         datos.setEmpresa(empresa);
@@ -176,7 +181,6 @@ public class ProductoService {
             );
         }
 
-        // Actualizar únicamente los campos permitidos.
         productoGuardar.setEmpresa(empresa);
         productoGuardar.setCategoria(categoria);
         productoGuardar.setNombre(nombre);
@@ -187,6 +191,9 @@ public class ProductoService {
 
         try {
             productoRepository.saveAndFlush(productoGuardar);
+            if (imagen != null) {
+                productoRepository.guardarImagen(productoGuardar.getId(), empresaId, imagen);
+            }
 
         } catch (DataIntegrityViolationException e) {
             throw new IllegalStateException(
@@ -198,7 +205,6 @@ public class ProductoService {
         }
     }
 
-    // Eliminar un producto.
     @Transactional
     public void delete(Integer id) {
 

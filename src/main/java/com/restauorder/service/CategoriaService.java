@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,29 +19,38 @@ public class CategoriaService {
     private final CategoriaRepository categoriaRepository;
     private final EmpresaRepository empresaRepository;
     private final EmpresaService empresaContext;
+    private final JdbcTemplate jdbc;
 
-    // Obtener todas las categorías.
+    @Transactional(readOnly = true)
+    public byte[] obtenerImagen(Integer id) {
+        return jdbc.query("SELECT imagen FROM categoria WHERE id=? AND empresa_id=? AND imagen IS NOT NULL",
+                rs -> rs.next() ? rs.getBytes(1) : null, id, empresaContext.getEmpresaIdActual());
+    }
+
+
     @Transactional(readOnly = true)
     public List<Categoria> getCategorias() {
         return categoriaRepository.findByEmpresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener una categoría por ID.
     @Transactional(readOnly = true)
     public Optional<Categoria> getCategoria(Integer id) {
         return categoriaRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener las categorías de una empresa.
     @Transactional(readOnly = true)
     public List<Categoria> getCategoriasPorEmpresa(Integer empresaId) {
         empresaContext.validarEmpresa(empresaId);
         return categoriaRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Registrar o modificar una categoría.
     @Transactional
     public void save(Categoria categoria) {
+        save(categoria, null);
+    }
+
+    @Transactional
+    public void save(Categoria categoria, byte[] imagen) {
 
         if (categoria == null) {
             throw new IllegalArgumentException(
@@ -48,7 +58,6 @@ public class CategoriaService {
             );
         }
 
-        // Si se está modificando, recuperar el registro existente.
         Categoria categoriaGuardar;
 
         if (categoria.getId() == null) {
@@ -61,16 +70,16 @@ public class CategoriaService {
                     ));
         }
 
-        // Validar que se haya seleccionado una empresa.
-        // La empresa procede de la sesión, nunca del formulario.
         Integer empresaId = empresaContext.getEmpresaIdActual();
+        if (categoria.getEmpresa() != null && !empresaId.equals(categoria.getEmpresa().getId())) {
+            throw new IllegalArgumentException("La empresa activa cambió. Vuelva a abrir el formulario.");
+        }
 
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
 
-        // Evitar trasladar una categoría existente a otra empresa.
         if (categoriaGuardar.getId() != null
                 && !categoriaGuardar.getEmpresa().getId()
                         .equals(empresaId)) {
@@ -79,7 +88,6 @@ public class CategoriaService {
             );
         }
 
-        // Validar y limpiar el nombre.
         if (categoria.getNombre() == null
                 || categoria.getNombre().isBlank()) {
             throw new IllegalArgumentException(
@@ -92,7 +100,6 @@ public class CategoriaService {
                     "El nombre no puede superar los 50 caracteres."
             );
         }
-        // Validar la descripción, que es opcional.
         String descripcion = categoria.getDescripcion();
         if (descripcion != null) {
             descripcion = descripcion.trim();
@@ -103,7 +110,6 @@ public class CategoriaService {
                 );
             }
         }
-        // Comprobar que el nombre no esté repetido en la empresa.
         boolean categoriaExiste;
         if (categoria.getId() == null) {
             categoriaExiste =
@@ -122,14 +128,15 @@ public class CategoriaService {
             );
         }
 
-        // Copiar únicamente los datos que se pueden modificar.
         categoriaGuardar.setEmpresa(empresa);
         categoriaGuardar.setNombre(nombre);
         categoriaGuardar.setDescripcion(descripcion);
-        categoriaRepository.save(categoriaGuardar);
+        categoriaRepository.saveAndFlush(categoriaGuardar);
+        if (imagen != null) {
+            categoriaRepository.guardarImagen(categoriaGuardar.getId(), empresaId, imagen);
+        }
     }
 
-    // Eliminar una categoría.
     @Transactional
     public void delete(Integer id) {
         if (id == null) {

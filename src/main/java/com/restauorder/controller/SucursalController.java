@@ -28,7 +28,6 @@ public class SucursalController {
     private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("sucursal")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -42,7 +41,6 @@ public class SucursalController {
                 "activa"
         );
 
-        // Interpretar las horas enviadas por el formulario.
         binder.registerCustomEditor(
                 LocalTime.class,
                 new PropertyEditorSupport() {
@@ -59,7 +57,6 @@ public class SucursalController {
         );
     }
 
-    // Mostrar las sucursales y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -76,7 +73,6 @@ public class SucursalController {
         return "sucursal/listado";
     }
 
-    // Mostrar el formulario para modificar una sucursal.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -104,7 +100,6 @@ public class SucursalController {
         }
     }
 
-    // Registrar o modificar una sucursal.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("sucursal") Sucursal sucursal,
@@ -167,7 +162,6 @@ public class SucursalController {
         return "redirect:/sucursal/listado";
     }
 
-    // Eliminar una sucursal.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idSucursal") Integer idSucursal,
@@ -214,7 +208,6 @@ public class SucursalController {
         return "redirect:/sucursal/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "sucursales");
 
@@ -229,7 +222,6 @@ public class SucursalController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Todas las páginas bajo /cocina son vistas INTERNAS del módulo de cocina. */
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -71,7 +70,6 @@ public class CocinaController {
         return "cocina/recetas";
     }
 
-    /** Consulta de solo lectura del almacén de la sucursal asignada a Cocina. */
     @GetMapping("/inventario")
     public String mostrarInventario(@RequestParam(required = false) Integer sucursalId, Model model) {
         Sucursal sucursal = cargarContexto(sucursalId, "inventario", model);
@@ -92,16 +90,10 @@ public class CocinaController {
         if (sucursal == null) {
             return List.of();
         }
-        // La sucursal del personal de Cocina se valida en el servidor,
-        // aunque alguien intente modificar el parámetro de la URL.
         empresaService.validarSucursalCocina(sucursal.getId());
         return inventarioService.getInventarioPorSucursal(sucursal.getId());
     }
 
-    /**
-     * ADMIN puede escoger cualquier sucursal activa de la empresa seleccionada.
-     * Los demás usuarios autorizados a Cocina quedan fijos a la sucursal de su empleado.
-     */
     private Sucursal cargarContexto(Integer sucursalId, String seccion, Model model) {
         boolean puedeCambiarSucursal = empresaService.esAdministrador();
         List<Sucursal> sucursales;
@@ -111,7 +103,6 @@ public class CocinaController {
             sucursales = sucursalService.getSucursales(true);
             seleccionada = sucursalService.seleccionarActiva(sucursales, sucursalId);
         } else if (empresaService.esGerente()) {
-            // Gerencia navega Cocina sobre la sucursal elegida en su sesión.
             seleccionada = empresaService.getSucursalGerenteActualOptional().orElse(null);
             sucursales = seleccionada == null ? List.of() : List.of(seleccionada);
         } else {

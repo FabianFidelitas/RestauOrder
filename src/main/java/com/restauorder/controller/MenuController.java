@@ -40,11 +40,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/menu")
 public class MenuController {
 
-    /**
-     * Datos enviados por el carrito del menú del cliente.
-     * Se mantiene dentro de este controlador porque solo se utiliza en este módulo.
-     * Los precios y los importes siempre se calculan en el servidor.
-     */
     @Getter
     @Setter
     @NoArgsConstructor

@@ -26,7 +26,6 @@ public class ProveedorController {
     private final EmpresaService empresaContext;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("proveedor")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -41,7 +40,6 @@ public class ProveedorController {
         );
     }
 
-    // Mostrar los proveedores y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -52,7 +50,6 @@ public class ProveedorController {
         return "proveedor/listado";
     }
 
-    // Mostrar el formulario para modificar un proveedor.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -80,7 +77,6 @@ public class ProveedorController {
         }
     }
 
-    // Registrar o modificar un proveedor.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("proveedor") Proveedor proveedor,
@@ -143,7 +139,6 @@ public class ProveedorController {
         return "redirect:/proveedor/listado";
     }
 
-    // Eliminar un proveedor.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idProveedor") Integer idProveedor,
@@ -190,7 +185,6 @@ public class ProveedorController {
         return "redirect:/proveedor/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "proveedores");
 
@@ -205,7 +199,6 @@ public class ProveedorController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

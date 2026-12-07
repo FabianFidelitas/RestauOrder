@@ -38,8 +38,6 @@ public class CompraController {
     private final ProductoService productoService;
     private final MessageSource messageSource;
 
-    // Permitir solamente los datos necesarios para registrar.
-    // Los totales, la fecha y el estado se asignan en el servicio.
     @InitBinder("compra")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -52,7 +50,6 @@ public class CompraController {
         );
     }
 
-    // Mostrar el listado de compras.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -65,7 +62,6 @@ public class CompraController {
         return "compra/listado";
     }
 
-    // Mostrar el formulario para registrar una compra.
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
 
@@ -83,7 +79,6 @@ public class CompraController {
         return "compra/nueva";
     }
 
-    // Registrar una compra con sus productos.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("compra") Compra compra,
@@ -103,8 +98,6 @@ public class CompraController {
         }
 
         try {
-            // El formulario envía únicamente los identificadores. Recuperar
-            // las entidades completas antes de validar empresa y sucursal.
             if (compra.getSucursal() == null || compra.getSucursal().getId() == null
                     || compra.getProveedor() == null || compra.getProveedor().getId() == null
                     || compra.getEmpleado() == null || compra.getEmpleado().getId() == null) {
@@ -186,7 +179,6 @@ public class CompraController {
         return "redirect:/compra/nuevo";
     }
 
-    // Recibir una compra y aumentar el inventario.
     @PostMapping("/recibir")
     public String recibir(
             @RequestParam("idCompra") Integer idCompra,
@@ -234,7 +226,6 @@ public class CompraController {
         return "redirect:/compra/listado";
     }
 
-    // Anular una compra que no haya sido recibida.
     @PostMapping("/anular")
     public String anular(
             @RequestParam("idCompra") Integer idCompra,
@@ -272,7 +263,6 @@ public class CompraController {
         return "redirect:/compra/listado";
     }
 
-    // Eliminar una compra registrada que no haya sido recibida.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idCompra") Integer idCompra,
@@ -319,7 +309,6 @@ public class CompraController {
         return "redirect:/compra/listado";
     }
 
-    // Cargar las opciones del formulario.
     private void cargarDatosFormulario(Model model) {
 
         model.addAttribute(
@@ -343,7 +332,6 @@ public class CompraController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

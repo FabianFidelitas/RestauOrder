@@ -24,6 +24,9 @@ public class Producto implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @org.hibernate.annotations.Formula("(imagen IS NOT NULL)")
+    private boolean tieneImagen;
+
     @ManyToOne
     @JoinColumn(name = "empresa_id", nullable = false)
     @NotNull(message = "Debe seleccionar una empresa.")

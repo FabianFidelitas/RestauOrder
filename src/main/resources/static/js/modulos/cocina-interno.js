@@ -1,4 +1,3 @@
-/* Inicio y Menú & recetas: dos vistas internas del módulo de Cocina. */
 (function () {
     "use strict";
 

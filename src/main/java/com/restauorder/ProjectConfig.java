@@ -46,6 +46,7 @@ public class ProjectConfig implements WebMvcConfigurer {
         http.authorizeHttpRequests(reglas -> reglas
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/", "/login", "/css/**", "/img/**", "/js/**", "/webjars/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/catalogo/imagenes/**").hasAnyAuthority("MENU", "COCINA", "ADMINISTRAR", "ROLE_ADMIN", "ROLE_GERENTE")
                 .requestMatchers("/inicio").authenticated()
                 .requestMatchers("/administrador/**").hasRole("ADMIN")
                 .requestMatchers("/gerente/**").hasRole("GERENTE")

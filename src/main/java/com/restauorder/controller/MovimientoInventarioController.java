@@ -18,7 +18,6 @@ public class MovimientoInventarioController {
 
     private final MovimientoInventarioService movimientoInventarioService;
 
-    // Mostrar todos los movimientos.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -31,7 +30,6 @@ public class MovimientoInventarioController {
         return "movimientoInventario/listado";
     }
 
-    // Mostrar un movimiento.
     @GetMapping("/ver/{id}")
     public String ver(
             @PathVariable("id") Integer id,
@@ -59,7 +57,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Mostrar movimientos de una sucursal.
     @GetMapping("/sucursal/{idSucursal}")
     public String porSucursal(
             @PathVariable("idSucursal") Integer idSucursal,
@@ -93,7 +90,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Mostrar movimientos de un producto.
     @GetMapping("/producto/{idProducto}")
     public String porProducto(
             @PathVariable("idProducto") Integer idProducto,
@@ -127,7 +123,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Mostrar movimientos de un tipo.
     @GetMapping("/tipo")
     public String porTipo(
             @RequestParam("tipo") String tipo,
@@ -158,7 +153,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Mostrar movimientos entre dos fechas y horas.
     @GetMapping("/fechas")
     public String porFechas(
             @RequestParam(value = "fechaInicio", required = false)
@@ -199,7 +193,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Cargar los datos compartidos por los listados.
     private void cargarListado(
             Model model,
             List<MovimientoInventario> movimientos) {
@@ -219,7 +212,6 @@ public class MovimientoInventarioController {
         );
     }
 
-    // Validar los tipos permitidos.
     private void validarTipo(String tipo) {
 
         if (!"ENTRADA_COMPRA".equals(tipo)
@@ -233,7 +225,6 @@ public class MovimientoInventarioController {
         }
     }
 
-    // Validar identificadores.
     private void validarId(Integer id) {
 
         if (id == null || id <= 0) {

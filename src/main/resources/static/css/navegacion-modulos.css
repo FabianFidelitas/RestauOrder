@@ -1,4 +1,3 @@
-/* Barra de navegación global de RestauOrder para ROLE_ADMIN y ROLE_GERENTE. */
 .ro-admin-nav-wrap {
     display: flex;
     align-items: center;
@@ -38,7 +37,6 @@
     background: var(--ro-orange-soft);
     border-color: var(--ro-orange-border);
 }
-/* La fila se alinea con el área de contenido de cada módulo. */
 .ad-header-shell > .ro-admin-nav-wrap { padding-left: 27px; padding-right: 27px; }
 .ck-main > .ro-admin-nav-wrap,
 .ck-header-shell > .ro-admin-nav-wrap {

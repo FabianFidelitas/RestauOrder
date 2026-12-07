@@ -37,7 +37,6 @@ public class EmpresaController {
     private final EmpresaService empresaService;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("empresa")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -51,7 +50,6 @@ public class EmpresaController {
         );
     }
 
-    // Mostrar las empresas y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -62,7 +60,6 @@ public class EmpresaController {
         return "empresa/listado";
     }
 
-    // Mostrar el formulario para modificar una empresa.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -90,7 +87,6 @@ public class EmpresaController {
         }
     }
 
-    // Registrar o modificar una empresa.
     @PostMapping({"/guardar", "/modificar/{id}"})
     public String guardar(
             @PathVariable(name = "id", required = false) Integer id,
@@ -156,7 +152,6 @@ public class EmpresaController {
         return "redirect:/empresa/listado";
     }
 
-    // Eliminar una empresa.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idEmpresa") Integer idEmpresa,
@@ -203,7 +198,6 @@ public class EmpresaController {
         return "redirect:/empresa/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
         model.addAttribute("seccionAdmin", "empresas");
 
@@ -212,7 +206,6 @@ public class EmpresaController {
         model.addAttribute("totalEmpresas", empresas.size());
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(
@@ -224,11 +217,6 @@ public class EmpresaController {
     }
 
 
-    /**
-     * Interceptor del contexto multiempresa.
-     * Se mantiene dentro del controlador de empresa para concentrar aquí
-     * las clases propias del módulo, sin archivos auxiliares adicionales.
-     */
     public static class EmpresaContextInterceptor implements HandlerInterceptor {
 
         private final EmpresaService empresaService;
@@ -265,7 +253,6 @@ public class EmpresaController {
         }
     }
 
-    /** Agrega al modelo la empresa activa de la sesión cuando existe. */
     @ControllerAdvice
     public static class EmpresaModelAdvice {
 
@@ -316,7 +303,6 @@ public class EmpresaController {
             }
         }
 
-        /** Datos de presentación seguros para mostrar el perfil, sin exponer la entidad Usuario ni su contraseña. */
         private Map<String, String> construirPerfilUsuario(Usuario usuario, Authentication auth,
                 Empresa empresaActiva, Sucursal sucursalActivaGerente) {
             Map<String, String> perfil = new LinkedHashMap<>();
@@ -360,7 +346,6 @@ public class EmpresaController {
                 estado = usuario.isActivo() ? "Activa" : "Inactiva";
             }
 
-            // La etiqueta de la barra lateral identifica el rol, no cambia al navegar entre módulos.
             perfil.put("iniciales", iniciales);
             perfil.put("etiqueta", nombreRol);
             perfil.put("subtitulo", subtituloRol(codigoRol));
@@ -438,7 +423,6 @@ public class EmpresaController {
             return valor == null || valor.isBlank() ? defecto : valor;
         }
 
-        /** Determina qué área debe resaltarse en la navegación transversal de ADMIN y GERENTE. */
         private String detectarSeccionAdmin(HttpServletRequest request, boolean panelTransversal) {
             if (!panelTransversal || request == null) {
                 return "";

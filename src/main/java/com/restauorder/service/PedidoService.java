@@ -42,7 +42,6 @@ public class PedidoService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // Obtener todos los pedidos.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidos() {
         if (empresaContext.esGerente()) {
@@ -52,7 +51,6 @@ public class PedidoService {
         return pedidoRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener un pedido por ID.
     @Transactional(readOnly = true)
     public Optional<Pedido> getPedido(Integer id) {
         validarId(id);
@@ -60,14 +58,12 @@ public class PedidoService {
                 .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId()));
     }
 
-    // Obtener pedidos por estado.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorEstado(String estado) {
         validarEstado(estado);
         return getPedidos().stream().filter(p -> estado.equals(p.getEstado())).toList();
     }
 
-    // Obtener pedidos de un cliente.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorCliente(Integer clienteId) {
         validarId(clienteId);
@@ -78,7 +74,6 @@ public class PedidoService {
                 .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
-    // Obtener pedidos de una sucursal.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
@@ -89,7 +84,6 @@ public class PedidoService {
                 sucursalId, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener pedidos de una empresa.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorEmpresa(Integer empresaId) {
         validarId(empresaId);
@@ -98,7 +92,6 @@ public class PedidoService {
                 .filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
-    // Obtener pedidos por empresa y estado.
     @Transactional(readOnly = true)
     public List<Pedido> getPedidosPorEmpresaYEstado(
             Integer empresaId,
@@ -114,7 +107,6 @@ public class PedidoService {
         ).stream().filter(p -> empresaContext.esSucursalGerenteActual(p.getSucursal().getId())).toList();
     }
 
-    // Registrar un pedido nuevo.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Pedido registrarPedido(Pedido pedido) {
 
@@ -161,7 +153,6 @@ public class PedidoService {
             );
         }
 
-        // Bloquear la sucursal antes de trabajar con sus mesas.
         Sucursal sucursal = sucursalRepository
                 .buscarParaActualizarPorEmpresa(
                         pedido.getSucursal().getId(), empresaContext.getEmpresaIdActual())
@@ -199,7 +190,6 @@ public class PedidoService {
             );
         }
 
-        // Recuperar el cliente, si fue seleccionado.
         Cliente cliente = null;
 
         if (pedido.getCliente() != null
@@ -220,7 +210,6 @@ public class PedidoService {
             }
         }
 
-        // Los pedidos de salón requieren una mesa disponible.
         Mesa mesa = null;
 
         if ("SALON".equals(pedido.getTipo())) {
@@ -327,7 +316,6 @@ public class PedidoService {
                 );
             }
 
-            // Utilizar el precio y el impuesto de la base de datos.
             BigDecimal precio = validarImporte(
                     producto.getPrecio(),
                     "El precio del producto"
@@ -378,14 +366,12 @@ public class PedidoService {
                 "El total"
         );
 
-        // El flujo de pagos actual requiere un total positivo.
         if (total.signum() == 0) {
             throw new IllegalArgumentException(
                     "El total del pedido debe ser mayor que cero."
             );
         }
 
-        // Crear un registro nuevo con los datos validados.
         Pedido pedidoGuardar = new Pedido();
 
         pedidoGuardar.setSucursal(sucursal);
@@ -417,9 +403,6 @@ public class PedidoService {
         return pedidoGuardar;
     }
 
-    /** Registra un pedido desde el portal del cliente y asigna un mesero activo de la sucursal.
-     * El esquema exige empleado_id; la asignación se realiza en servidor, nunca desde el formulario.
-     */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Pedido registrarPedidoCliente(Pedido pedido, Cliente cliente) {
         if (pedido == null || pedido.getSucursal() == null || pedido.getSucursal().getId() == null) {
@@ -443,7 +426,6 @@ public class PedidoService {
         return registrarPedido(pedido);
     }
 
-    // Cambiar el estado respetando el flujo del pedido.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void cambiarEstado(Integer id, String nuevoEstado) {
 
@@ -508,7 +490,6 @@ public class PedidoService {
         }
     }
 
-    // La sucursal ya está bloqueada tanto al registrar como al iniciar la preparación.
     private void validarDisponibilidad(Integer sucursalId, Map<Integer, Integer> cantidades, int excluirPedidoId) {
         var disponibles = inventarioRepository.disponiblesParaPedido(sucursalId, excluirPedidoId);
         for (var entrada : cantidades.entrySet()) {
@@ -522,7 +503,6 @@ public class PedidoService {
     }
 
     private Map<Integer, Integer> cantidadesPorProducto(List<DetallePedido> detalles, Integer empresaId) {
-        // Agrupar productos repetidos y procesarlos por ID.
         Map<Integer, Integer> cantidades = new TreeMap<>();
 
         for (DetallePedido detalle : detalles) {
@@ -564,7 +544,6 @@ public class PedidoService {
         return cantidades;
     }
 
-    // Descontar inventario al comenzar la preparación.
     private void descontarInventario(Pedido pedido) {
 
         if (pedido.isInventarioDescontado()) {
@@ -637,12 +616,9 @@ public class PedidoService {
             movimientoInventarioRepository.save(movimiento);
         }
 
-        // Si falla cualquier producto, la transacción revierte
-        // todos los descuentos y movimientos anteriores.
         pedido.setInventarioDescontado(true);
     }
 
-    // Eliminar un pedido pendiente que no tenga pagos.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void delete(Integer id) {
 
@@ -681,8 +657,6 @@ public class PedidoService {
         }
     }
 
-    // Mantener el mismo orden de bloqueo que PagoService:
-    // primero sucursal y después pedido.
     private Pedido obtenerParaActualizar(Integer id) {
 
         Pedido pedido = pedidoRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
@@ -705,7 +679,6 @@ public class PedidoService {
         return pedido;
     }
 
-    // Comprobar que no existan pagos antes de cancelar o eliminar.
     private void verificarSinPagos(Integer idPedido) {
 
         if (!pagoRepository.findByPedido_Id(idPedido).isEmpty()) {
@@ -716,7 +689,6 @@ public class PedidoService {
         }
     }
 
-    // Liberar la mesa cuando no tenga otros pedidos abiertos.
     private void liberarMesaSiCorresponde(Pedido pedido) {
 
         if (pedido.getMesa() == null) {
@@ -740,7 +712,6 @@ public class PedidoService {
         }
     }
 
-    // Buscar pedidos sin pagar ni cancelar en una mesa.
     private boolean tieneOtrosPedidosAbiertos(
             Mesa mesa,
             Integer idExcluir) {
@@ -766,7 +737,6 @@ public class PedidoService {
         return false;
     }
 
-    // Validar estados para las consultas.
     private void validarEstado(String estado) {
 
         if (!"PENDIENTE".equals(estado)
@@ -781,7 +751,6 @@ public class PedidoService {
         }
     }
 
-    // Validar importes compatibles con DECIMAL(12,2).
     private BigDecimal validarImporte(
             BigDecimal importe,
             String campo) {

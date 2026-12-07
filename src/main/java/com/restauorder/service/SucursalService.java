@@ -27,7 +27,6 @@ public class SucursalService {
     private final Validator validator;
     private final EmpresaService empresaContext;
 
-    // Obtener todas las sucursales o solamente las activas.
     @Transactional(readOnly = true)
     public List<Sucursal> getSucursales(boolean activa) {
         Integer empresaId = empresaContext.getEmpresaIdActual();
@@ -49,7 +48,6 @@ public class SucursalService {
         return activas.isEmpty() ? null : activas.get(0);
     }
 
-    // Obtener una sucursal por ID.
     @Transactional(readOnly = true)
     public Optional<Sucursal> getSucursal(Integer id) {
         validarId(id);
@@ -57,7 +55,6 @@ public class SucursalService {
         return sucursalRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener sucursales de una empresa.
     @Transactional(readOnly = true)
     public List<Sucursal> getSucursalesPorEmpresa(Integer empresaId) {
         validarId(empresaId);
@@ -70,7 +67,6 @@ public class SucursalService {
         return sucursalRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Obtener sucursales activas de una empresa.
     @Transactional(readOnly = true)
     public List<Sucursal> getSucursalesActivasPorEmpresa(
             Integer empresaId) {
@@ -85,7 +81,6 @@ public class SucursalService {
         return sucursalRepository.findByEmpresa_IdAndActivaTrue(empresaId);
     }
 
-    // Registrar o modificar una sucursal.
     @Transactional
     public void save(Sucursal sucursal) {
 
@@ -118,14 +113,11 @@ public class SucursalService {
         Integer empresaId = empresaContext.getEmpresaIdActual();
         validarId(empresaId);
 
-        // Recuperar la empresa desde la base de datos.
         Empresa empresa = empresaRepository.findByIdAndActivaTrue(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
 
-        // Conservar la empresa para mantener la coherencia
-        // con inventarios, empleados, compras y pedidos.
         if (sucursalGuardar.getId() != null
                 && !Objects.equals(
                         sucursalGuardar.getEmpresa().getId(),
@@ -140,7 +132,6 @@ public class SucursalService {
         String direccion = limpiarTexto(sucursal.getDireccion());
         String telefono = limpiarTexto(sucursal.getTelefono());
 
-        // Validar antes de modificar el registro existente.
         Sucursal datos = new Sucursal();
 
         datos.setEmpresa(empresa);
@@ -149,8 +140,6 @@ public class SucursalService {
         datos.setTelefono(telefono);
         datos.setHoraApertura(sucursal.getHoraApertura());
         datos.setHoraCierre(sucursal.getHoraCierre());
-        // El gerente no puede activar ni desactivar sucursales. Como el formulario
-        // de gerente no envía ese campo, se conserva el valor persistido.
         boolean activaFinal = empresaContext.esGerente()
                 ? sucursalGuardar.isActiva()
                 : sucursal.isActiva();
@@ -165,8 +154,6 @@ public class SucursalService {
             );
         }
 
-        // Actualizar solamente los campos permitidos.
-        // Se conservan todas las relaciones existentes.
         sucursalGuardar.setEmpresa(empresa);
         sucursalGuardar.setNombre(nombre);
         sucursalGuardar.setDireccion(direccion);
@@ -187,7 +174,6 @@ public class SucursalService {
         }
     }
 
-    // Eliminar una sucursal.
     @Transactional
     public void delete(Integer id) {
 

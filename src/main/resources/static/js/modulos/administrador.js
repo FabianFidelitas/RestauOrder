@@ -12,7 +12,6 @@
         });
     }
 
-    // Mantiene una sola categoría desplegada para que el menú no crezca demasiado.
     const grupos = document.querySelectorAll('.ad-nav-group');
     grupos.forEach((grupo) => {
         grupo.addEventListener('toggle', () => {

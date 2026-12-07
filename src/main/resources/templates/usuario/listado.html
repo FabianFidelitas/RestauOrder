@@ -14,9 +14,9 @@
                 <div class="ad-panel-head"><div><h2>Registrar una cuenta</h2><p>Selecciona solamente un empleado o un cliente. El rol se determina automáticamente según esa persona.</p></div></div>
                 <form th:action="@{/usuario/guardar}" th:object="${usuario}" method="post" class="ad-form-grid">
                     <input type="hidden" th:if="*{id != null}" th:field="*{id}">
-                    <div class="ad-field ad-field-wide"><label for="personaEmpleado">Empleado asociado</label><select id="personaEmpleado" th:field="*{empleadoId}" class="form-select"><option value="">Sin empleado</option><option th:each="persona : ${empleados}" th:value="${persona.id}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Cuenta existente o persona inactiva' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Para cuentas de administrador, cocina, cajero, mesero o mantenimiento.</small></div>
-                    <div class="ad-field ad-field-wide"><label for="personaCliente">Cliente asociado</label><select id="personaCliente" th:field="*{clienteId}" class="form-select"><option value="">Sin cliente</option><option th:each="persona : ${clientes}" th:value="${persona.id}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Ya tiene cuenta' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Utiliza esta opción para crear el acceso de un cliente.</small></div>
-                    <div class="ad-field"><label for="correoUsuario">Correo electrónico</label><input id="correoUsuario" class="form-control" type="email" th:field="*{correo}" maxlength="100" placeholder="persona@correo.com" required></div>
+                    <div class="ad-field ad-field-wide"><label for="personaEmpleado">Empleado asociado</label><select id="personaEmpleado" th:field="*{empleadoId}" class="form-select"><option value="">Sin empleado</option><option th:each="persona : ${empleados}" th:value="${persona.id}" th:attr="data-correo=${persona.correo}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Cuenta existente o persona inactiva' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Para cuentas de administrador, cocina, cajero, mesero o mantenimiento.</small></div>
+                    <div class="ad-field ad-field-wide"><label for="personaCliente">Cliente asociado</label><select id="personaCliente" th:field="*{clienteId}" class="form-select"><option value="">Sin cliente</option><option th:each="persona : ${clientes}" th:value="${persona.id}" th:attr="data-correo=${persona.correo}" th:text="${persona.nombreCompleto + (!persona.disponible ? ' · Ya tiene cuenta' : '')}" th:disabled="${!persona.disponible}"></option></select><small>Utiliza esta opción para crear el acceso de un cliente.</small></div>
+                    <div class="ad-field"><label for="correoUsuario">Correo electrónico</label><input id="correoUsuario" class="form-control" type="email" readonly placeholder="Selecciona un empleado o cliente"></div>
                     <div class="ad-field"><label for="contrasenaUsuario">Contraseña inicial</label><input id="contrasenaUsuario" class="form-control" type="password" th:field="*{contrasena}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required><small>Se almacena cifrada mediante BCrypt.</small></div>
                     <div class="ad-field"><label class="ad-check-label"><input type="checkbox" th:field="*{activo}"> Cuenta activa</label></div>
                     <div class="ad-form-actions"><button type="submit" class="ad-btn ad-btn-primary">Guardar cuenta</button><button type="reset" class="ad-btn ad-btn-light">Limpiar</button></div>
@@ -33,5 +33,32 @@
     </main>
 </div>
 <th:block th:replace="~{administrador/fragmentos :: scripts}"></th:block>
+<script>
+(() => {
+    const empleado = document.getElementById('personaEmpleado');
+    const cliente = document.getElementById('personaCliente');
+    const correo = document.getElementById('correoUsuario');
+
+    function mostrarCorreo() {
+        const persona = empleado.value ? empleado : cliente;
+        const direccion = persona.selectedOptions[0]?.dataset.correo?.trim() || '';
+        correo.value = direccion;
+        correo.placeholder = persona.value && !direccion
+            ? 'Registra el correo en la ficha de esta persona'
+            : 'Selecciona un empleado o cliente';
+    }
+
+    for (const persona of [empleado, cliente]) {
+        persona.addEventListener('change', () => {
+            const otraPersona = persona === empleado ? cliente : empleado;
+            if (persona.value) otraPersona.value = '';
+            mostrarCorreo();
+        });
+    }
+    empleado.form.addEventListener('reset', () => setTimeout(mostrarCorreo, 0));
+    window.addEventListener('pageshow', mostrarCorreo);
+    mostrarCorreo();
+})();
+</script>
 </body>
 </html>

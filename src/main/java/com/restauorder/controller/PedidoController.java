@@ -40,8 +40,6 @@ public class PedidoController {
     private final ProductoService productoService;
     private final MessageSource messageSource;
 
-    // Permitir solamente los datos necesarios para registrar.
-    // El servicio asigna precios, totales, fecha y estado.
     @InitBinder("pedido")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -56,7 +54,6 @@ public class PedidoController {
         );
     }
 
-    // Mostrar todos los pedidos o filtrar por estado.
     @GetMapping("/listado")
     public String listado(
             @RequestParam(value = "estado", required = false)
@@ -64,7 +61,6 @@ public class PedidoController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // ADMIN dispone de una vista administrativa propia, con alcance de empresa.
         if (empresaService.esAdministrador()) {
             return "redirect:/administrador/pedidos";
         }
@@ -84,7 +80,6 @@ public class PedidoController {
             model.addAttribute("totalPedidos", pedidos.size());
             model.addAttribute("estadoSeleccionado", estadoFiltro);
 
-            // Estados disponibles para filtrar, incluido PAGADO.
             model.addAttribute(
                     "estadosFiltro",
                     List.of(
@@ -110,7 +105,6 @@ public class PedidoController {
         }
     }
 
-    // Mostrar el formulario para registrar un pedido.
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
 
@@ -124,7 +118,6 @@ public class PedidoController {
         return "pedido/nuevo";
     }
 
-    // Registrar un pedido con sus productos.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("pedido") Pedido pedido,
@@ -189,7 +182,6 @@ public class PedidoController {
         return "redirect:/pedido/nuevo";
     }
 
-    // Cambiar el estado del pedido.
     @PostMapping("/cambiarEstado")
     public String cambiarEstado(
             @RequestParam("idPedido") Integer idPedido,
@@ -237,7 +229,6 @@ public class PedidoController {
         return "redirect:/pedido/listado";
     }
 
-    // Cancelar un pedido pendiente.
     @PostMapping("/cancelar")
     public String cancelar(
             @RequestParam("idPedido") Integer idPedido,
@@ -275,7 +266,6 @@ public class PedidoController {
         return "redirect:/pedido/listado";
     }
 
-    // Eliminar un pedido pendiente.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idPedido") Integer idPedido,
@@ -322,7 +312,6 @@ public class PedidoController {
         return "redirect:/pedido/listado";
     }
 
-    // Cargar las opciones del formulario.
     private void cargarDatosFormulario(Model model) {
 
         model.addAttribute(
@@ -360,7 +349,6 @@ public class PedidoController {
         );
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

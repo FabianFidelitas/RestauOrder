@@ -34,7 +34,6 @@ public class InventarioService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // Obtener todos los inventarios.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarios() {
         if (empresaContext.esGerente()) {
@@ -43,7 +42,6 @@ public class InventarioService {
         return inventarioRepository.findBySucursal_Empresa_Id(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener un inventario por ID.
     @Transactional(readOnly = true)
     public Optional<Inventario> getInventario(Integer id) {
         validarId(id);
@@ -51,7 +49,6 @@ public class InventarioService {
                 .filter(i -> empresaContext.esSucursalGerenteActual(i.getSucursal().getId()));
     }
 
-    // Obtener inventarios de una sucursal.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
@@ -63,7 +60,6 @@ public class InventarioService {
                 sucursalId, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener inventarios de un producto.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioPorProducto(Integer productoId) {
         validarId(productoId);
@@ -71,7 +67,6 @@ public class InventarioService {
                 .filter(i -> i.getProducto() != null && productoId.equals(i.getProducto().getId())).toList();
     }
 
-    // Obtener inventarios en el mínimo o por debajo de él.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioBajoMinimo() {
         if (empresaContext.esGerente()) {
@@ -80,7 +75,6 @@ public class InventarioService {
         return inventarioRepository.findInventarioBajoMinimoPorEmpresa(empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener inventarios bajos de una sucursal.
     @Transactional(readOnly = true)
     public List<Inventario> getInventarioBajoMinimoPorSucursal(
             Integer sucursalId) {
@@ -94,7 +88,6 @@ public class InventarioService {
                 sucursalId, empresaContext.getEmpresaIdActual());
     }
 
-    // Registrar una entrada o salida manual de inventario.
     @Transactional
     public void ajustarExistencias(
             Integer idInventario,
@@ -124,7 +117,6 @@ public class InventarioService {
             );
         }
 
-        // Recuperar el empleado desde la base de datos.
         Empleado empleadoRegistrado = empleadoRepository
                 .findByIdAndSucursal_Empresa_Id(empleado.getId(), empresaContext.getEmpresaIdActual())
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -146,7 +138,6 @@ public class InventarioService {
             );
         }
 
-        // Obtener y bloquear las existencias actuales.
         Inventario inventario = obtenerParaActualizar(idInventario);
 
         if (!Objects.equals(
@@ -162,7 +153,6 @@ public class InventarioService {
 
         if ("AJUSTE_ENTRADA".equals(tipo)) {
 
-            // Evitar que la suma supere el máximo de un INT.
             long resultado = (long) stockAnterior + cantidad;
 
             if (resultado > Integer.MAX_VALUE) {
@@ -188,7 +178,6 @@ public class InventarioService {
         inventario.setExistencias(stockNuevo);
         inventarioRepository.save(inventario);
 
-        // Guardar el movimiento en la misma transacción.
         MovimientoInventario movimiento = new MovimientoInventario();
 
         movimiento.setInventario(inventario);
@@ -203,7 +192,6 @@ public class InventarioService {
         movimientoInventarioRepository.save(movimiento);
     }
 
-    // Modificar el stock mínimo sin cambiar las existencias.
     @Transactional
     public void actualizarStockMinimo(Integer id, Integer stockMinimo) {
 
@@ -221,7 +209,6 @@ public class InventarioService {
         inventarioRepository.save(inventario);
     }
 
-    // Este método se utiliza dentro de las transacciones anteriores.
     private Inventario obtenerParaActualizar(Integer id) {
 
         Inventario inventario = inventarioRepository.findByIdAndSucursal_Empresa_Id(id, empresaContext.getEmpresaIdActual())
@@ -230,16 +217,12 @@ public class InventarioService {
                         "El inventario con ID " + id + " no existe."
                 ));
 
-        // Mantener el mismo orden de bloqueo que CompraService:
-        // primero la sucursal y después el inventario.
         sucursalRepository.buscarParaActualizar(
                 inventario.getSucursal().getId()
         ).orElseThrow(() -> new IllegalStateException(
                 "La sucursal del inventario no existe."
         ));
 
-        // Recargar las existencias después de esperar el bloqueo.
-        // Así no se trabaja con una cantidad leída anteriormente.
         entityManager.refresh(
                 inventario,
                 LockModeType.PESSIMISTIC_WRITE

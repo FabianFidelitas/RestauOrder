@@ -27,7 +27,6 @@ public class PagoController {
     private final PedidoService pedidoService;
     private final MessageSource messageSource;
 
-    // Mostrar todos los pagos.
     @GetMapping("/listado")
     public String listado(Model model, Authentication cuenta) {
 
@@ -61,7 +60,6 @@ public class PagoController {
         return "pago/listado";
     }
 
-    // Mostrar el formulario de pago de un pedido.
     @GetMapping("/nuevo/{idPedido}")
     public String nuevo(
             @PathVariable("idPedido") Integer idPedido,
@@ -131,7 +129,6 @@ public class PagoController {
         }
     }
 
-    // Registrar un pago total o parcial.
     @PostMapping("/guardar")
     public String guardar(
             @RequestParam("idPedido") Integer idPedido,
@@ -195,7 +192,6 @@ public class PagoController {
         return "redirect:/pago/listado";
     }
 
-    // Consultar los pagos y el saldo de un pedido.
     @GetMapping("/pedido/{idPedido}")
     public String porPedido(
             @PathVariable("idPedido") Integer idPedido,
@@ -258,7 +254,6 @@ public class PagoController {
         model.addAttribute("correoAdministrador", cuenta == null ? "Administrador" : cuenta.getName());
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

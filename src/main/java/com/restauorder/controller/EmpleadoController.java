@@ -30,7 +30,6 @@ public class EmpleadoController {
     private final EmpresaService empresaService;
     private final MessageSource messageSource;
 
-    // Permitir solamente los campos del formulario.
     @InitBinder("empleado")
     public void configurarFormulario(WebDataBinder binder) {
         binder.setAllowedFields(
@@ -46,7 +45,6 @@ public class EmpleadoController {
                 "activo"
         );
 
-        // Interpretar fechas del formulario en formato yyyy-MM-dd.
         binder.registerCustomEditor(
                 LocalDate.class,
                 new java.beans.PropertyEditorSupport() {
@@ -63,7 +61,6 @@ public class EmpleadoController {
         );
     }
 
-    // Mostrar los empleados y el formulario de registro.
     @GetMapping("/listado")
     public String listado(Model model) {
 
@@ -78,7 +75,6 @@ public class EmpleadoController {
         return "empleado/listado";
     }
 
-    // Mostrar el formulario para modificar un empleado.
     @GetMapping("/modificar/{id}")
     public String modificar(
             @PathVariable("id") Integer id,
@@ -106,7 +102,6 @@ public class EmpleadoController {
         }
     }
 
-    // Registrar o modificar un empleado.
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("empleado") Empleado empleado,
@@ -170,7 +165,6 @@ public class EmpleadoController {
         return "redirect:/empleado/listado";
     }
 
-    // Eliminar un empleado.
     @PostMapping("/eliminar")
     public String eliminar(
             @RequestParam("idEmpleado") Integer idEmpleado,
@@ -217,7 +211,6 @@ public class EmpleadoController {
         return "redirect:/empleado/listado";
     }
 
-    // Cargar los datos utilizados por las vistas.
     private void cargarDatos(Model model) {
 
         model.addAttribute("seccionAdmin", "empleados");
@@ -239,7 +232,6 @@ public class EmpleadoController {
         return empresaService.esGerente();
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

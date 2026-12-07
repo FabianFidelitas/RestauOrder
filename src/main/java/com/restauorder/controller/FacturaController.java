@@ -25,7 +25,6 @@ public class FacturaController {
     private final PedidoService pedidoService;
     private final MessageSource messageSource;
 
-    // Mostrar las facturas y los pedidos pagados.
     @GetMapping("/listado")
     public String listado(Model model, Authentication cuenta) {
 
@@ -52,7 +51,6 @@ public class FacturaController {
         return "factura/listado";
     }
 
-    // Mostrar una factura.
     @GetMapping("/ver/{id}")
     public String ver(
             @PathVariable("id") Integer id,
@@ -82,7 +80,6 @@ public class FacturaController {
         }
     }
 
-    // Generar una factura a partir de un pedido pagado.
     @PostMapping("/generar")
     public String generar(
             @RequestParam("idPedido") Integer idPedido,
@@ -135,7 +132,6 @@ public class FacturaController {
         return "redirect:/factura/listado";
     }
 
-    // Anular una factura emitida.
     @PostMapping("/anular")
     public String anular(
             @RequestParam("idFactura") Integer idFactura,
@@ -184,7 +180,6 @@ public class FacturaController {
         model.addAttribute("correoAdministrador", cuenta == null ? "Administrador" : cuenta.getName());
     }
 
-    // Consultar messages.properties con un texto de respaldo.
     private String mensaje(String codigo, String textoPredeterminado) {
 
         return messageSource.getMessage(

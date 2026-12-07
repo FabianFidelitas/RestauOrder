@@ -37,7 +37,6 @@ public class UsuarioService {
     private final BCryptPasswordEncoder passwordEncoder;
     private final EmpresaService empresaContext;
 
-    // Obtener todos los usuarios o solamente los activos.
     @Transactional(readOnly = true)
     public List<Usuario> getUsuarios(boolean activo) {
         Integer empresaId = empresaContext.getEmpresaIdActual();
@@ -54,7 +53,6 @@ public class UsuarioService {
         return usuarios;
     }
 
-    // Obtener un usuario por ID.
     @Transactional(readOnly = true)
     public Optional<Usuario> getUsuario(Integer id) {
         validarId(id);
@@ -64,7 +62,6 @@ public class UsuarioService {
                                 && empresaContext.esSucursalGerenteActual(u.getEmpleado().getSucursal().getId()))));
     }
 
-    // Obtener un usuario por correo.
     @Transactional(readOnly = true)
     public Optional<Usuario> getUsuarioPorCorreo(String correo) {
 
@@ -87,7 +84,6 @@ public class UsuarioService {
         });
     }
 
-    // Registrar o modificar una cuenta desde la administración.
     @Transactional
     public void save(Usuario usuario) {
 
@@ -122,7 +118,6 @@ public class UsuarioService {
         boolean tieneEmpleado = empleadoId != null;
         boolean tieneCliente = clienteId != null;
 
-        // Debe tener exactamente una de las dos relaciones.
         if (tieneEmpleado == tieneCliente) {
             throw new IllegalArgumentException(
                     "Debe seleccionar un empleado o un cliente, "
@@ -130,7 +125,6 @@ public class UsuarioService {
             );
         }
 
-        // No permitir que una cuenta existente cambie de propietario.
         if (usuarioGuardar.getId() != null) {
 
             Integer empleadoActualId =
@@ -189,7 +183,6 @@ public class UsuarioService {
                 );
             }
 
-            // Utilizar el rol real del empleado.
             rol = empleado.getRol();
 
             if (!Rol.esDeEmpleado(rol)) {
@@ -221,11 +214,15 @@ public class UsuarioService {
             rol = "CLIENTE";
         }
 
-        String correo = limpiarTexto(usuario.getCorreo());
+        String correo = usuarioGuardar.getId() == null
+                ? limpiarTexto(tieneEmpleado ? empleado.getCorreo() : cliente.getCorreo())
+                : limpiarTexto(usuario.getCorreo());
 
         if (correo == null) {
             throw new IllegalArgumentException(
-                    "El correo es obligatorio."
+                    usuarioGuardar.getId() == null
+                            ? "Registre un correo en la ficha de la persona antes de crear su cuenta."
+                            : "El correo es obligatorio."
             );
         }
 
@@ -246,8 +243,6 @@ public class UsuarioService {
             );
         }
 
-        // La contraseña recibida debe ser texto nuevo,
-        // nunca el hash que ya está almacenado.
         String contrasenaNueva = usuario.getContrasena();
         String contrasenaGuardar = usuarioGuardar.getContrasena();
 
@@ -259,7 +254,6 @@ public class UsuarioService {
                 );
             }
 
-            // En una modificación, conservar la contraseña actual.
 
         } else {
 
@@ -269,7 +263,6 @@ public class UsuarioService {
                 );
             }
 
-            // BCrypt admite como máximo 72 bytes de entrada.
             if (contrasenaNueva.getBytes(StandardCharsets.UTF_8).length > 72) {
                 throw new IllegalArgumentException(
                         "La contraseña supera el máximo de 72 bytes. "
@@ -277,11 +270,9 @@ public class UsuarioService {
                 );
             }
 
-            // No eliminar espacios ni modificar la contraseña.
             contrasenaGuardar = passwordEncoder.encode(contrasenaNueva);
         }
 
-        // Validar los datos que realmente se almacenarán.
         Usuario datos = new Usuario();
 
         datos.setEmpleado(empleado);
@@ -321,7 +312,6 @@ public class UsuarioService {
         }
     }
 
-    // Eliminar una cuenta de usuario.
     @Transactional
     public void delete(Integer id) {
 

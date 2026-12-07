@@ -28,6 +28,7 @@
             <div class="ck-recetas-categorias" id="categoriasCocina">
                 <button type="button" th:each="c : ${categorias}" class="ck-receta-categoria" data-cat-card
                         th:attr="data-categoria=${c.id}">
+                    <img th:if="${c.tieneImagen}" th:src="@{/catalogo/imagenes/categoria/{id}(id=${c.id})}" class="ck-receta-foto" alt="">
                     <span class="ck-categoria-texto"><strong th:text="${c.nombre}">Categoría</strong><small th:text="${c.descripcion != null and !#strings.isEmpty(c.descripcion) ? c.descripcion : 'Explorar productos'}">Productos</small></span>
                     <span class="ck-categoria-accion">Ver productos <svg class="ck-ico"><use href="#ck-arrow"/></svg></span>
                 </button>
@@ -41,8 +42,10 @@
                 </div>
             </div>
             <div class="ck-recetas-grid" id="gridRecetas">
-                <article class="ck-receta-card" th:each="p,iter : ${productos}" th:attr="data-nombre=${p.nombre},data-descripcion=${p.descripcion},data-categoria=${p.categoria.id},data-stock=${existencias.get(p.id) ?: 0}">
-                    <div class="ck-receta-imagen" th:classappend="| ck-receta-foto-${(iter.index % 4) + 1}|" role="img" aria-label="Fotografía de comida ilustrativa"><span class="ck-receta-chip" th:text="${p.categoria.nombre}">Categoría</span></div>
+                <article class="ck-receta-card" th:each="p : ${productos}" th:attr="data-nombre=${p.nombre},data-descripcion=${p.descripcion},data-categoria=${p.categoria.id},data-stock=${existencias.get(p.id) ?: 0}">
+                    <div class="ck-receta-imagen">
+                        <img th:if="${p.tieneImagen}" th:src="@{/catalogo/imagenes/producto/{id}(id=${p.id})}" class="ck-receta-foto" loading="lazy" alt="">
+                        <span class="ck-receta-chip" th:text="${p.categoria.nombre}">Categoría</span></div>
                     <div class="ck-receta-cuerpo"><h3 th:text="${p.nombre}">Producto</h3>
                         <p th:text="${p.descripcion != null and !#strings.isEmpty(p.descripcion) ? p.descripcion : 'Sin descripción registrada.'}">Descripción</p>
                         <div class="ck-receta-extra"><span th:text="|₡${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}|">₡0.00</span>

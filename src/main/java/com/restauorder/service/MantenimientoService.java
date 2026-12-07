@@ -28,7 +28,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Indicadores reales de la operación empresarial y seguimiento de mantenimiento. */
 @Service
 @RequiredArgsConstructor
 public class MantenimientoService {
@@ -77,7 +76,6 @@ public class MantenimientoService {
     }
 
 
-    /** Datos observados en las tablas operativas. No incluyen métricas del sitio web. */
     @Getter
     @AllArgsConstructor
     public static class DiaPedidos {
@@ -159,7 +157,6 @@ public class MantenimientoService {
         return resultado == null ? BigDecimal.ZERO : resultado;
     }
 
-    /** Añade el filtro de sucursal a consultas que ya unen sucursal con alias s. */
     private String filtrarSucursal(String sql, Integer sucursalId) {
         if (sucursalId == null) return sql;
         int indice = sql.length();

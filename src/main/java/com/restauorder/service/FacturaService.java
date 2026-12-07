@@ -11,7 +11,10 @@ import jakarta.validation.Validator;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
+import java.text.Normalizer;
+import java.util.Locale;
+import com.restauorder.domain.Sucursal;
+import org.springframework.jdbc.core.JdbcTemplate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -23,17 +26,16 @@ public class FacturaService {
 
     private final FacturaRepository facturaRepository;
     private final PedidoRepository pedidoRepository;
+    private final JdbcTemplate jdbc;
     private final Validator validator;
     private final EmpresaService empresaContext;
 
-    // Obtener todas las facturas.
     @Transactional(readOnly = true)
     public List<Factura> getFacturas() {
         return facturaRepository.findByPedido_Sucursal_Empresa_Id(empresaContext.getEmpresaIdActual()).stream()
                 .filter(f -> empresaContext.esSucursalGerenteActual(f.getPedido().getSucursal().getId())).toList();
     }
 
-    // Obtener una factura por ID.
     @Transactional(readOnly = true)
     public Factura getFactura(Integer id) {
         validarId(id);
@@ -45,7 +47,6 @@ public class FacturaService {
                 ));
     }
 
-    // Obtener la factura de un pedido.
     @Transactional(readOnly = true)
     public Factura getFacturaPorPedido(Integer idPedido) {
         validarId(idPedido);
@@ -59,7 +60,6 @@ public class FacturaService {
                 ));
     }
 
-    // Obtener una factura por su número.
     @Transactional(readOnly = true)
     public Factura getFacturaPorNumero(String numeroFactura) {
 
@@ -78,7 +78,6 @@ public class FacturaService {
                 ));
     }
 
-    // Obtener facturas por estado.
     @Transactional(readOnly = true)
     public List<Factura> getFacturasPorEstado(String estado) {
 
@@ -92,7 +91,6 @@ public class FacturaService {
         return getFacturas().stream().filter(f -> estado.equals(f.getEstado())).toList();
     }
 
-    // Generar una factura para un pedido pagado.
     @Transactional
     public Factura generarFactura(Integer idPedido) {
 
@@ -110,8 +108,6 @@ public class FacturaService {
             );
         }
 
-        // Incluye las facturas anuladas, porque la base de datos
-        // permite solamente una factura por pedido.
         if (facturaRepository.existsByPedido_Id(idPedido)) {
             throw new IllegalStateException(
                     "Este pedido ya tiene una factura registrada."
@@ -121,14 +117,13 @@ public class FacturaService {
         Factura factura = new Factura();
 
         factura.setPedido(pedido);
-        factura.setNumeroFactura(generarNumeroFactura());
+        factura.setNumeroFactura(generarNumeroFactura(pedido.getSucursal()));
         factura.setFechaHora(LocalDateTime.now());
         factura.setSubtotal(pedido.getSubtotal());
         factura.setImpuesto(pedido.getImpuesto());
         factura.setTotal(pedido.getTotal());
         factura.setEstado("EMITIDA");
 
-        // Validar los campos declarados en Factura.java.
         Set<ConstraintViolation<Factura>> errores =
                 validator.validate(factura);
 
@@ -138,7 +133,6 @@ public class FacturaService {
             );
         }
 
-        // Comprobar la coherencia de los totales del pedido.
         if (factura.getSubtotal()
                 .add(factura.getImpuesto())
                 .compareTo(factura.getTotal()) != 0) {
@@ -161,7 +155,6 @@ public class FacturaService {
         }
     }
 
-    // Anular una factura.
     @Transactional
     public Factura anularFactura(Integer id) {
 
@@ -184,9 +177,30 @@ public class FacturaService {
         return facturaRepository.saveAndFlush(factura);
     }
 
-    // Generar un número sin depender de la hora de creación.
-    private String generarNumeroFactura() {
-        return "FAC-" + UUID.randomUUID().toString();
+    private String generarNumeroFactura(Sucursal sucursal) {
+        String nombre = sucursal.getNombre();
+        String localidad = nombre.substring(nombre.lastIndexOf('·') + 1);
+        String prefijo = abreviar(sucursal.getEmpresa().getNombreEmpresa(), "EMP")
+                + "-" + abreviar(localidad, "SUC");
+        int id = sucursal.getId();
+
+        String crearSerie = "INSERT INTO consecutivo_factura (sucursal_id, prefijo) VALUES (?, ?) "
+                + "ON DUPLICATE KEY UPDATE ultimo = ultimo";
+        jdbc.update(crearSerie, id, prefijo);
+        String avanzar = "UPDATE consecutivo_factura SET ultimo = ultimo + 1 WHERE sucursal_id = ?";
+        if (jdbc.update(avanzar, id) == 0) {
+            jdbc.update(crearSerie, id, prefijo + "-" + id);
+            jdbc.update(avanzar, id);
+        }
+        return jdbc.queryForObject(
+                "SELECT prefijo, ultimo FROM consecutivo_factura WHERE sucursal_id = ? FOR UPDATE",
+                (fila, indice) -> String.format(Locale.ROOT, "%s-%06d",
+                        fila.getString("prefijo"), fila.getLong("ultimo")), id);
     }
 
+    private static String abreviar(String nombre, String respaldo) {
+        String letras = Normalizer.normalize(nombre, Normalizer.Form.NFD)
+                .toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+        return letras.isEmpty() ? respaldo : letras.substring(0, Math.min(3, letras.length()));
+    }
 }

@@ -32,7 +32,6 @@ public class EmpleadoService {
     private final Validator validator;
     private final EmpresaService empresaContext;
 
-    // Obtener todos los empleados o solamente los activos.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleados(boolean activo) {
         Integer empresaId = empresaContext.getEmpresaIdActual();
@@ -45,7 +44,6 @@ public class EmpleadoService {
                 : empleadoRepository.findBySucursal_Empresa_Id(empresaId);
     }
 
-    // Obtener un empleado por ID.
     @Transactional(readOnly = true)
     public Optional<Empleado> getEmpleado(Integer id) {
         validarId(id);
@@ -53,7 +51,6 @@ public class EmpleadoService {
                 .filter(e -> empresaContext.esSucursalGerenteActual(e.getSucursal().getId()));
     }
 
-    // Obtener empleados de una sucursal.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosPorSucursal(Integer sucursalId) {
         validarId(sucursalId);
@@ -64,7 +61,6 @@ public class EmpleadoService {
         return empleadoRepository.findBySucursal_IdAndSucursal_Empresa_Id(sucursalId, empresaId);
     }
 
-    // Obtener empleados activos de una sucursal.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosActivosPorSucursal(
             Integer sucursalId) {
@@ -78,7 +74,6 @@ public class EmpleadoService {
         return empleadoRepository.findBySucursal_IdAndSucursal_Empresa_IdAndActivoTrue(sucursalId, empresaId);
     }
 
-    // Obtener empleados por rol.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosPorRol(String rol) {
         validarRol(rol);
@@ -91,7 +86,6 @@ public class EmpleadoService {
                 .filter(e -> rol.equals(e.getRol())).toList();
     }
 
-    // Obtener empleados por sucursal y rol.
     @Transactional(readOnly = true)
     public List<Empleado> getEmpleadosPorSucursalYRol(
             Integer sucursalId,
@@ -107,7 +101,6 @@ public class EmpleadoService {
         return empleadoRepository.findBySucursal_IdAndRolAndSucursal_Empresa_Id(sucursalId, rol, empresaId);
     }
 
-    // Registrar o modificar un empleado.
     @Transactional
     public void save(Empleado empleado) {
 
@@ -131,7 +124,6 @@ public class EmpleadoService {
                     ));
         }
 
-        // Validar la sucursal seleccionada.
         if (empleado.getSucursal() == null
                 || empleado.getSucursal().getId() == null) {
             throw new IllegalArgumentException(
@@ -147,8 +139,6 @@ public class EmpleadoService {
                         "La sucursal seleccionada no existe."
                 ));
 
-        // Mantener la sucursal para conservar la coherencia
-        // con compras, pedidos y movimientos anteriores.
         if (empleadoGuardar.getId() != null
                 && !empleadoGuardar.getSucursal().getId()
                         .equals(sucursalId)) {
@@ -158,7 +148,6 @@ public class EmpleadoService {
             );
         }
 
-        // Limpiar los textos recibidos.
         String nombre = limpiarTexto(empleado.getNombre());
         String primerApellido =
                 limpiarTexto(empleado.getPrimerApellido());
@@ -173,8 +162,6 @@ public class EmpleadoService {
                     "Un gerente no puede asignar los roles ADMIN o GERENTE.");
         }
 
-        // Preparar los datos para validarlos antes de modificar
-        // el registro existente.
         Empleado datos = new Empleado();
 
         datos.setSucursal(sucursal);
@@ -196,7 +183,6 @@ public class EmpleadoService {
             );
         }
 
-        // Actualizar solamente los campos permitidos.
         empleadoGuardar.setSucursal(sucursal);
         empleadoGuardar.setNombre(nombre);
         empleadoGuardar.setPrimerApellido(primerApellido);
@@ -207,20 +193,17 @@ public class EmpleadoService {
         empleadoGuardar.setFechaIngreso(empleado.getFechaIngreso());
         empleadoGuardar.setActivo(empleado.isActivo());
 
-        // Mantener el mismo rol en su cuenta de usuario.
         Usuario usuario = empleadoGuardar.getUsuario();
 
         if (usuario != null) {
             usuario.setRol(rolRepository.getReferenceById(rol));
 
-            // Desactivar su cuenta si se desactiva al empleado.
             if (!empleadoGuardar.isActivo()) {
                 usuario.setActivo(false);
             }
         }
 
         try {
-            // Ejecutar el guardado para detectar restricciones SQL.
             empleadoRepository.saveAndFlush(empleadoGuardar);
 
             if (usuario != null) {
@@ -237,7 +220,6 @@ public class EmpleadoService {
         }
     }
 
-    // Eliminar un empleado.
     @Transactional
     public void delete(Integer id) {
 
@@ -264,7 +246,6 @@ public class EmpleadoService {
     }
 
 
-    // Validar los roles permitidos para empleados.
     private void validarRol(String rol) {
         if (!Rol.esDeEmpleado(rol)) {
             throw new IllegalArgumentException(

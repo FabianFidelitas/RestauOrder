@@ -1,4 +1,3 @@
-/* Interacciones de interfaz del módulo de Mantenimiento. Las escrituras se hacen en el backend. */
 document.addEventListener('DOMContentLoaded', () => {
     const abrir = (id) => {
         const panel = document.getElementById(id);

@@ -1,4 +1,3 @@
-/* Perfil reutilizable del usuario autenticado. Se mantiene igual al cambiar de módulo. */
 .ro-perfil-usuario {
     width: 100%;
     min-width: 0;
@@ -75,7 +74,6 @@
     line-height: 1;
 }
 
-/* Variante vertical para la barra estrecha de Cocina. */
 .ck-nav-abajo { width: 100%; }
 .ro-perfil-compacto { width: 100%; }
 
@@ -106,7 +104,6 @@
 
 .ro-perfil-compacto .ro-perfil-chevron { display: none; }
 
-/* Modal de datos del usuario. */
 .ro-perfil-modal { color: var(--ro-ink); }
 .ro-perfil-modal .modal-content {
     overflow: hidden;
@@ -221,7 +218,6 @@
 }
 
 
-/* Cierre de sesión común para todos los dashboards oscuros. */
 .ro-sidebar-logout-form {
     width: 100%;
     margin: 0;
@@ -258,7 +254,6 @@
 }
 
 
-/* Pie compartido: el perfil y el botón de salida ocupan el mismo espacio en cada dashboard. */
 .ro-sidebar-footer {
     display: grid;
     align-items: stretch;

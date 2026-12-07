@@ -27,7 +27,6 @@ public class ProveedorService {
     private final Validator validator;
     private final EmpresaService empresaContext;
 
-    // Obtener todos los proveedores o solamente los activos.
     @Transactional(readOnly = true)
     public List<Proveedor> getProveedores(boolean activo) {
         Integer empresaId = empresaContext.getEmpresaIdActual();
@@ -35,14 +34,12 @@ public class ProveedorService {
                 : proveedorRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Obtener un proveedor por ID.
     @Transactional(readOnly = true)
     public Optional<Proveedor> getProveedor(Integer id) {
         validarId(id);
         return proveedorRepository.findByIdAndEmpresa_Id(id, empresaContext.getEmpresaIdActual());
     }
 
-    // Obtener proveedores de una empresa.
     @Transactional(readOnly = true)
     public List<Proveedor> getProveedoresPorEmpresa(Integer empresaId) {
         validarId(empresaId);
@@ -51,7 +48,6 @@ public class ProveedorService {
         return proveedorRepository.findByEmpresa_Id(empresaId);
     }
 
-    // Obtener proveedores activos de una empresa.
     @Transactional(readOnly = true)
     public List<Proveedor> getProveedoresActivosPorEmpresa(
             Integer empresaId) {
@@ -62,7 +58,6 @@ public class ProveedorService {
         return proveedorRepository.findByEmpresa_IdAndActivoTrue(empresaId);
     }
 
-    // Registrar o modificar un proveedor.
     @Transactional
     public void save(Proveedor proveedor) {
 
@@ -89,14 +84,11 @@ public class ProveedorService {
         Integer empresaId = empresaContext.getEmpresaIdActual();
         validarId(empresaId);
 
-        // Recuperar la empresa desde la base de datos.
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "La empresa seleccionada no existe."
                 ));
 
-        // Conservar la empresa para mantener la coherencia
-        // con las compras anteriores del proveedor.
         if (proveedorGuardar.getId() != null
                 && !Objects.equals(
                         proveedorGuardar.getEmpresa().getId(),
@@ -107,7 +99,6 @@ public class ProveedorService {
             );
         }
 
-        // Limpiar los textos recibidos.
         String nombre = limpiarTexto(proveedor.getNombre());
         String identificacion =
                 limpiarTexto(proveedor.getIdentificacion());
@@ -115,7 +106,6 @@ public class ProveedorService {
         String correo = limpiarTexto(proveedor.getCorreo());
         String direccion = limpiarTexto(proveedor.getDireccion());
 
-        // Validar antes de modificar el registro existente.
         Proveedor datos = new Proveedor();
 
         datos.setEmpresa(empresa);
@@ -135,7 +125,6 @@ public class ProveedorService {
             );
         }
 
-        // Actualizar los datos sin reemplazar la lista de compras.
         proveedorGuardar.setEmpresa(empresa);
         proveedorGuardar.setNombre(nombre);
         proveedorGuardar.setIdentificacion(identificacion);
@@ -156,7 +145,6 @@ public class ProveedorService {
         }
     }
 
-    // Eliminar un proveedor.
     @Transactional
     public void delete(Integer id) {
 

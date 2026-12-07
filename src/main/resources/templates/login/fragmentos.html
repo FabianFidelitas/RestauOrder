@@ -9,21 +9,19 @@
         <h1>Todo listo para una<br class="salto-escritorio"> hamburguesa!</h1>
         <p>Tu perfil es muy importante para nosotros y para beneficio tuyo con notificaciones de descuentos y más.</p>
     </div>
-    <!-- Tarjetas de muestra del diseño. -->
-    <div class="sucursales-presentacion" aria-label="Sucursales de muestra">
-        <article class="tarjeta-sucursal">
-            <div class="sucursal-fila"><span class="sucursal-icono"><svg class="icono " aria-hidden="true"><use href="#icono-flame"></use></svg></span>
-                <div class="sucursal-datos"><h2>Sucursal Mall Paseo Metrópoli</h2><p>Horario: 10:00 a. m. a 9:00 p. m.</p></div>
-                <span class="estado-sucursal"><span class="punto-luz" aria-hidden="true"></span>SISTEMAS ACTIVOS</span>
-            </div><div class="sucursal-linea"></div>
+    <section class="empresas-presentacion" aria-label="Empresas activas">
+        <article class="tarjeta-empresa" th:each="empresa : ${empresasActivas}">
+            <div class="empresa-fila">
+                <span class="empresa-icono" aria-hidden="true"><svg class="icono"><use href="#icono-flame"></use></svg></span>
+                <div class="empresa-datos">
+                    <h2 th:text="${empresa.nombreEmpresa}"></h2>
+                    <p th:text="${empresa.descripcion}"></p>
+                </div>
+                <span class="estado-empresa"><span class="punto-luz" aria-hidden="true"></span>EMPRESA ACTIVA</span>
+            </div>
         </article>
-        <article class="tarjeta-sucursal">
-            <div class="sucursal-fila"><span class="sucursal-icono"><svg class="icono " aria-hidden="true"><use href="#icono-flame"></use></svg></span>
-                <div class="sucursal-datos"><h2>Sucursal Centro</h2><p>Horario: 10:00 a. m. a 6:00 p. m.</p></div>
-                <span class="estado-sucursal"><span class="punto-luz" aria-hidden="true"></span>SISTEMAS ACTIVOS</span>
-            </div><div class="sucursal-linea"></div>
-        </article>
-    </div>
+        <p class="tarjeta-empresa" th:if="${#lists.isEmpty(empresasActivas)}">No hay empresas activas.</p>
+    </section>
 </aside>
 <section th:fragment="formulario" class="tarjeta-acceso" aria-labelledby="tituloLogin">
     <h2 id="tituloLogin">Hola de nuevo</h2>
@@ -45,9 +43,7 @@
             </div>
             <p class="aviso-mayusculas" id="avisoMayusculas" hidden>Bloq Mayús está activado.</p>
         </div>
-        <div class="opciones-acceso">
-            <button class="enlace-ayuda" type="button" data-bs-toggle="modal" data-bs-target="#ayudaAcceso">¿Olvidaste tu contraseña?</button>
-        </div>
+        
         <button class="btn btn-primary boton-ingresar" id="botonIngresar" type="submit"><span id="textoIngresar">Ingresar</span><svg class="icono " aria-hidden="true"><use href="#icono-arrow"></use></svg></button>
     </form>
 </section>
